@@ -51,6 +51,7 @@ import CommandSearch, { type QuickAction } from "./command-search";
 import { MoreMenu } from "./more-menu";
 import { requestCreate } from "./create-request";
 import { ErrorReporter } from "./error-reporter";
+import { CallProvider } from "./call-provider";
 import CalendarOff from "lucide-react/icons/calendar-off";
 import { OPEN_TASK_EVENT, useNavCounts } from "./sidebar-nav";
 import { PortalGlassNav } from "./portal-glass-nav";
@@ -425,6 +426,7 @@ export default function Home() {
   ];
 
   return (
+    <CallProvider>
     <div className="app-shell">
       {currentUser?.active && <ErrorReporter />}
       <aside className={`sidebar glass-menu ${mobileMenu ? "open" : ""} ${menuExpanded ? "expanded" : ""}`}
@@ -576,5 +578,6 @@ export default function Home() {
       {trip && <ShoppingTrip lines={shopping} items={items} onClose={() => setTrip(false)} onDone={(count) => { setTrip(false); void load(); setNotice(`${count} ${count === 1 ? "compra registrada" : "compras registradas"}.`); window.setTimeout(() => setNotice(""), 3200); }} />}
       {modal && <Modal state={modal} items={items} schedule={schedule} currentUser={currentUser} saving={saving} onClose={() => { setModal(null); setError(""); }} onSubmit={submit} />}
     </div>
+    </CallProvider>
   );
 }

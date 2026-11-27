@@ -44,6 +44,10 @@ import ImageIcon from "lucide-react/icons/image";
 import { wallpaperStyle } from "./chat-wallpaper";
 import { isActive } from "./live";
 import { ChatWallpaperPicker, useChatWallpaper } from "./chat-wallpaper-picker";
+import Phone from "lucide-react/icons/phone";
+import VideoCall from "lucide-react/icons/video";
+import type { CallState } from "./call-rules";
+import { useCall } from "./call-provider";
 
 export type Status = PersonStatus & { untilLabel: string | null };
 export type Person = { id: number; name: string; jobTitle?: string; avatarIcon: string; avatarKey: string | null; teamColor?: string | null; teamName?: string | null; online?: boolean; status?: Status | null };
@@ -470,6 +474,9 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
   const [outbox, setOutbox] = useState<{ key: number; body: string; images: number }[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const [wallpaper, setWallpaper] = useChatWallpaper();
+  // Chamada de voz/vídeo desta conversa: quem está nela (vem com as mensagens) e a chamada desta aba.
+  const [callState, setCallState] = useState<CallState | null>(null);
+  const voice = useCall();
   const [pickingWallpaper, setPickingWallpaper] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const stickToBottom = useRef(true);
@@ -497,7 +504,7 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
       const first = !synced.current;
       const after = full || first ? null : messagesRef.current[messagesRef.current.length - 1]?.id ?? 0;
       const response = await fetch(`/api/chat?topic=${topicId}${after === null ? "" : `&after=${after}`}`, { cache: "no-store" });
-      const json = await response.json() as { messages: Message[]; hasMore: boolean; lastReadId: number; peerReadId?: number | null; typing: string[]; channel?: ChannelInfo; pinned?: PinnedMessage[]; scheduled?: Scheduled[]; error?: string };
+      const json = await response.json() as { messages: Message[]; hasMore: boolean; lastReadId: number; peerReadId?: number | null; typing: string[]; channel?: ChannelInfo; pinned?: PinnedMessage[]; scheduled?: Scheduled[]; call?: CallState | null; error?: string };
       if (!response.ok) { threadCache.delete(cacheKey); throw new Error(json.error || "Não foi possível carregar as mensagens."); }
       const box = listRef.current;
       stickToBottom.current = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 160;
@@ -507,6 +514,7 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
       const names = json.typing ?? [];
       setTyping((current) => (current.join("|") === names.join("|") ? current : names));
       setPeerReadId(json.peerReadId ?? null);
+      setCallState((current) => (JSON.stringify(current) === JSON.stringify(json.call ?? null) ? current : json.call ?? null));
       if (after === null) {
         if (json.channel) setChannel(json.channel);
         setPinned(json.pinned ?? []);
@@ -654,10 +662,18 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
         {channel && <small>{isDm ? (peer?.status ? statusText(peer.status) : peer?.online ? "Online agora" : peer?.jobTitle || "Conversa particular") : channel.description || "Canal aberto a toda a equipe"}</small>}
       </div>
       {channel && actions?.(channel)}
+      {channel && !channel.archived && <>
+        <button className="cv-icon-button" onClick={() => void voice.join(topicId, where, false)} aria-label="Chamada de voz" title="Chamada de voz"><Phone size={16} /></button>
+        <button className="cv-icon-button" onClick={() => void voice.join(topicId, where, true)} aria-label="Chamada de vídeo" title="Chamada de vídeo"><VideoCall size={16} /></button>
+      </>}
       <button className="cv-icon-button" onClick={() => setPickingWallpaper(true)} aria-label="Fundo das conversas" title="Fundo das conversas"><ImageIcon size={16} /></button>
       {onOpenFull && <button className="cv-icon-button" onClick={onOpenFull} aria-label="Abrir em tela cheia" title="Abrir em tela cheia"><Maximize2 size={16} /></button>}
       {onClose && <button className="cv-icon-button" onClick={onClose} aria-label="Fechar chat" title="Fechar chat"><X size={18} /></button>}
     </header>
+    {callState && voice.active?.topicId !== topicId && <div className="cv-callbar" role="status">
+      <Phone size={15} /><span><b>Chamada em andamento</b> · {callState.names.slice(0, 3).join(", ")}{callState.count > 3 ? ` e mais ${callState.count - 3}` : ""}</span>
+      <button type="button" className="primary-button" onClick={() => void voice.join(topicId, where, false)}>Entrar</button>
+    </div>}
     {pickingWallpaper && <ChatWallpaperPicker wallpaper={wallpaper} onChange={setWallpaper} onClose={() => setPickingWallpaper(false)} upload={(file) => uploadImage(file, "chat")} />}
     {pinned.length > 0 && <div className="cv-pinbar">
       <button className="cv-pinbar-main" onClick={() => void jumpTo(pinned[0].id)} title="Ir até a mensagem fixada"><Pin size={14} /><span><b>{pinned[0].authorName.split(/\s+/)[0]}:</b> {pinned[0].text || "Imagem"}</span></button>

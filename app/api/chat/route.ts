@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { absences, chatChannels, chatMessages, chatPresence, chatReactions, chatReminders, chatScheduled, chatTopicReads, chatTopics, members, notifications, polls, tasks, teamMembers, teams } from "../../../db/schema";
+import { absences, appSettings, chatChannels, chatMessages, chatPresence, chatReactions, chatReminders, chatScheduled, chatTopicReads, chatTopics, members, notifications, polls, tasks, teamMembers, teams } from "../../../db/schema";
 import { loadPolls } from "../../poll-store";
 import { deliverScheduled, MAX_SCHEDULED_PER_MEMBER, scheduleError } from "../../chat-scheduled";
 import { cleanPollOptions, MAX_POLL_QUESTION, pollClosesAt, pollError } from "../../wall-tools";
@@ -11,6 +11,7 @@ import { cleanMultiline } from "../../tasks";
 import { findMentions, snippet } from "../../notifications";
 import { channelSlug, dmKey, dmMembers, groupReactions, isReaction, isStatusKind, MAX_MESSAGE, ONLINE_MS, parseChatAttachments, personStatus, reminderError, statusUntil, TYPING_MS, untilText, type ChatAttachment } from "../../social-tools";
 import { describeAbsence, isAbsenceKind } from "../../absences";
+import { callStateKey, parseCallState } from "../../call-rules";
 import { taskCode } from "../../tasks";
 
 type Db = ReturnType<typeof getDb>;
@@ -162,6 +163,8 @@ export async function GET(request: Request) {
       const light = after !== null;
       const peerId = channel.kind === "dm" ? dmMembers(channel.dmKey).find((id) => id !== member.id) ?? null : null;
       const typingSince = new Date(now.getTime() - TYPING_MS).toISOString();
+      // Quem está na chamada desta conversa (gravado pela sala; vem junto, sem consulta a mais no navegador).
+      const callRow = db.select({ value: appSettings.value }).from(appSettings).where(eq(appSettings.key, callStateKey(topic.id))).limit(1).catch(() => []);
       // Tudo de uma vez: cada consulta em fila custa uma viagem até o banco.
       const [result, readRows, typing, peerReadRows, peerRows, scheduled, pinned] = await Promise.all([
         messagesOf(db, topic.id, member.id, before, member.role === "admin", after),
@@ -193,9 +196,11 @@ export async function GET(request: Request) {
       }
       const peerReadId = channel.kind === "dm" ? (peerId ? peerReadRows[0]?.lastReadId ?? 0 : null) : null;
       const typingNames = typing.map((row) => row.name);
-      if (light) return json({ ...result, light: true, lastReadId, peerReadId, typing: typingNames });
+      const call = parseCallState((await callRow)[0]?.value);
+      if (light) return json({ ...result, light: true, lastReadId, peerReadId, typing: typingNames, call });
       return json({
         ...result,
+        call,
         channel: channel.kind === "dm"
           ? { id: channel.id, kind: channel.kind, name: peerRows[0]?.name ?? "Pessoa", description: "", archived: channel.archived, peerId: peerId ?? member.id, canManage: false }
           : { id: channel.id, kind: channel.kind, name: channel.name, description: channel.topic, archived: channel.archived, peerId: null, canManage: member.role === "admin" || channel.createdById === member.id },

@@ -4805,3 +4805,37 @@ select option:disabled { color: var(--text-muted); }
 .news-day li { color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.5; }
 .news-day li strong { color: var(--text); }
 .news-day li em { color: var(--text-muted); font-style: normal; }
+
+/* Chamadas do chat (call-provider.tsx): janela flutuante escura nos dois temas, como numa sala de vídeo. */
+.community .cv-callbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 20px; border-bottom: 1px solid var(--cv-line); color: var(--ink); background: color-mix(in srgb, var(--success-soft) 70%, var(--cv-bg)); font-size: var(--fs-sm); }
+.community .cv-callbar svg { flex: none; color: var(--success-text); }
+.community .cv-callbar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.community .cv-callbar .primary-button { min-height: 32px; padding: 0 14px; }
+.call-window { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: grid; gap: 10px; width: min(380px, calc(100vw - 24px)); padding: 12px; border: 1px solid #2a3442; border-radius: 16px; color: #f0f1f3; background: #0f141b; box-shadow: 0 18px 48px rgba(0, 0, 0, .45); }
+.call-window.big { inset: 72px 20px 20px auto; width: min(980px, calc(100vw - 40px)); grid-template-rows: auto auto 1fr auto; }
+.call-window header { display: flex; align-items: center; gap: 10px; }
+.call-window header > div { display: grid; flex: 1; min-width: 0; }
+.call-window header strong { overflow: hidden; font-size: var(--fs-base); text-overflow: ellipsis; white-space: nowrap; }
+.call-window header small { color: #aab3c0; font-size: var(--fs-xs); }
+.call-icon { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; color: #c9d0da; background: transparent; cursor: pointer; }
+.call-icon:hover, .call-icon:focus-visible { color: #fff; background: #1f2834; }
+.call-error { margin: 0; color: #fca5a5; font-size: var(--fs-sm); }
+.call-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.call-grid.count-1 { grid-template-columns: 1fr; }
+.call-window.big .call-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-content: center; }
+.call-tile { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin: 0; overflow: hidden; border-radius: 12px; background: #1b2430; }
+.call-tile video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.call-tile.screen video { object-fit: contain; }
+.call-tile video.mirrored { transform: scaleX(-1); }
+.call-tile-initial { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; background: var(--brand); font-size: var(--fs-lg); font-weight: 700; }
+.call-tile figcaption { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 16px); padding: 2px 8px; overflow: hidden; border-radius: 999px; color: #fff; background: rgba(0, 0, 0, .62); font-size: var(--fs-xs); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.call-tile figcaption svg { flex: none; color: #fca5a5; }
+.call-window footer { display: flex; justify-content: center; gap: 10px; }
+.call-control { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #f0f1f3; background: #252f3c; cursor: pointer; }
+.call-control:hover, .call-control:focus-visible { background: #313d4d; }
+.call-control.on { color: #fff; background: var(--brand); }
+.call-control.off { color: #fff; background: #7f1d1d; }
+.call-control.hangup { color: #fff; background: #dc2626; }
+.call-control.hangup:hover, .call-control.hangup:focus-visible { background: #b91c1c; }
+@media (max-width: 760px) { .call-window, .call-window.big { inset: auto 12px 12px 12px; width: auto; } }
+.call-unblock { position: absolute; inset: auto 8px 36px; z-index: 1; min-height: 32px; border: 0; border-radius: 8px; color: #fff; background: var(--brand); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }

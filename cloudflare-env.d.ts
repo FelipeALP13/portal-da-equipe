@@ -8,5 +8,7 @@ declare namespace Cloudflare {
     ENCRYPTION_KEY?: string;
     /** Código secreto para criar o primeiro administrador na hospedagem própria (wrangler secret put SETUP_TOKEN). */
     SETUP_TOKEN?: string;
+    /** Salas das chamadas de voz/vídeo do chat (Durable Object CallRoom, uma por conversa). */
+    CALLS?: DurableObjectNamespace<import("./worker/call-room").CallRoom>;
   }
 }

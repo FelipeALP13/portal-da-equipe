@@ -18,6 +18,9 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
+  // Salas das chamadas do chat (Durable Object com SQLite: incluído no plano gratuito).
+  durable_objects: { bindings: [{ name: "CALLS", class_name: "CallRoom" }] },
+  migrations: [{ tag: "calls-v1", new_sqlite_classes: ["CallRoom"] }],
   d1_databases: d1
     ? [
         {

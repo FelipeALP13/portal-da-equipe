@@ -2,6 +2,9 @@ import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 import { bumpLiveVersion, isLiveRequest, liveResponse } from "./live";
+import { CALL_SOCKET_PATH, callSocket } from "./call-socket";
+
+export { CallRoom } from "./call-room";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
@@ -32,6 +35,7 @@ const worker = {
       return Response.redirect(url.toString(), 308);
     }
     if (isLiveRequest(url) && request.method === "GET") return liveResponse(env).then((response) => withSecurityHeaders(response, https));
+    if (url.pathname === CALL_SOCKET_PATH) return callSocket(request, env, url);
     return Promise.resolve(runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx))).then((response) => {
       bumpLiveVersion(request, response, env, ctx);
       return withSecurityHeaders(apiNotFound(url, response), https);
@@ -53,8 +57,8 @@ function withSecurityHeaders(response: Response, https: boolean) {
   const secured = new Response(response.body, response);
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  // A câmera fica liberada só para o próprio Portal (leitor de código do estoque).
-  secured.headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=()");
+  // Câmera, microfone e tela só para o próprio Portal (leitor de código do estoque e chamadas do chat).
+  secured.headers.set("Permissions-Policy", "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=()");
   // Ninguém abre o Portal dentro de outro site (evita clique enganado por cima de uma página falsa).
   secured.headers.set("X-Frame-Options", "DENY");
   if (!secured.headers.has("Content-Security-Policy")) secured.headers.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
