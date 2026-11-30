@@ -100,7 +100,7 @@ Clique em **Fundo das conversas** (ícone de imagem no topo da conversa) para tr
 - escolha um fundo pronto: **Padrão**, **Liso**, **Pontos**, **Traço** ou **Degradê**;
 - ou clique em **Sua foto** e escolha uma imagem do computador (PNG, JPG, GIF ou WebP de até 8 MB). Com foto, use **Foto mais suave** para deixar a foto mais clara ou mais escura atrás do texto.
 
-O fundo vale para todas as conversas, só para você e só no navegador onde você escolheu. Em outro computador ou no celular, escolha de novo.
+O fundo vale para todas as conversas, só para você, e acompanha você em qualquer computador ou celular onde entrar no Portal.
 
 ## Meu status
 

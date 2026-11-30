@@ -4,24 +4,55 @@
 import { useEffect, useRef, useState } from "react";
 import ImagePlus from "lucide-react/icons/image-plus";
 import X from "lucide-react/icons/x";
-import { CHAT_WALLPAPER_EVENT, CHAT_WALLPAPER_KEY, PHOTO_VEIL_DEFAULT, PHOTO_VEIL_MAX, PHOTO_VEIL_MIN, clampVeil, parseWallpaper, wallpaperPresets, wallpaperStyle, type ChatWallpaper } from "./chat-wallpaper";
+import { CHAT_WALLPAPER_EVENT, CHAT_WALLPAPER_KEY, DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, PHOTO_VEIL_MAX, PHOTO_VEIL_MIN, clampVeil, parseWallpaper, wallpaperPresets, wallpaperStyle, type ChatWallpaper } from "./chat-wallpaper";
 
 function readStored() { try { return parseWallpaper(window.localStorage.getItem(CHAT_WALLPAPER_KEY)); } catch { return parseWallpaper(null); } }
 
 /** Fundo escolhido, igual em todas as conversas abertas (chat e painel lateral). */
+function storeLocal(next: ChatWallpaper) {
+  try { window.localStorage.setItem(CHAT_WALLPAPER_KEY, JSON.stringify(next)); } catch { /* sem armazenamento: vale até fechar */ }
+  window.dispatchEvent(new Event(CHAT_WALLPAPER_EVENT));
+}
+
+// A escolha fica no servidor (acompanha a pessoa em qualquer aparelho) e numa cópia no navegador, para o
+// fundo aparecer na hora. O servidor é lido uma vez por página aberta; salvar espera a pessoa parar de mexer.
+let serverLoad: Promise<void> | null = null;
+let saveTimer: number | null = null;
+function loadFromServer() {
+  serverLoad ??= fetch("/api/chat-wallpaper", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() as Promise<{ wallpaper: ChatWallpaper | null }> : { wallpaper: null }))
+    .then(({ wallpaper }) => {
+      const local = readStored();
+      if (wallpaper && JSON.stringify(wallpaper) !== JSON.stringify(local)) storeLocal(wallpaper);
+      // Escolhido antes de existir a cópia no servidor: sobe a escolha deste navegador.
+      else if (!wallpaper && JSON.stringify(local) !== JSON.stringify(DEFAULT_WALLPAPER)) saveToServer(local);
+    })
+    .catch(() => { serverLoad = null; });
+  return serverLoad;
+}
+function saveToServer(next: ChatWallpaper) {
+  if (saveTimer) window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    saveTimer = null;
+    void fetch("/api/chat-wallpaper", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wallpaper: next }) }).catch(() => {});
+  }, 600);
+}
+
+/** Fundo escolhido, igual em todas as conversas abertas (chat e painel lateral) e em todos os aparelhos. */
 export function useChatWallpaper(): [ChatWallpaper, (next: ChatWallpaper) => void] {
   const [wallpaper, setWallpaper] = useState<ChatWallpaper>(() => parseWallpaper(null));
   useEffect(() => {
     const sync = () => setWallpaper(readStored());
     const first = window.setTimeout(sync, 0);
+    void loadFromServer();
     window.addEventListener(CHAT_WALLPAPER_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => { window.clearTimeout(first); window.removeEventListener(CHAT_WALLPAPER_EVENT, sync); window.removeEventListener("storage", sync); };
   }, []);
   const save = (next: ChatWallpaper) => {
-    try { window.localStorage.setItem(CHAT_WALLPAPER_KEY, JSON.stringify(next)); } catch { /* sem armazenamento: vale até fechar */ }
     setWallpaper(next);
-    window.dispatchEvent(new Event(CHAT_WALLPAPER_EVENT));
+    storeLocal(next);
+    saveToServer(next);
   };
   return [wallpaper, save];
 }
@@ -41,7 +72,7 @@ export function ChatWallpaperPicker({ wallpaper, onChange, onClose, upload }: { 
   }
 
   return <div className="modal-layer"><button className="backdrop" onClick={onClose} aria-label="Fechar janela" /><section className="modal chat-wallpaper-modal" role="dialog" aria-label="Fundo das conversas">
-    <div className="modal-head"><div><h2>Fundo das conversas</h2><p>Vale para todos os canais e conversas, só para você e neste navegador.</p></div><button type="button" onClick={onClose} aria-label="Fechar"><X /></button></div>
+    <div className="modal-head"><div><h2>Fundo das conversas</h2><p>Vale para todos os canais e conversas, só para você, em qualquer computador ou celular.</p></div><button type="button" onClick={onClose} aria-label="Fechar"><X /></button></div>
     <div className="chat-wallpaper-body">
     <div className="chat-wallpaper-grid" role="group" aria-label="Fundos prontos">
       {wallpaperPresets.map((preset) => { const on = wallpaper.kind === "preset" && wallpaper.id === preset.id; return <button key={preset.id} type="button" className={on ? "active" : ""} aria-pressed={on} onClick={() => onChange({ kind: "preset", id: preset.id })}>
