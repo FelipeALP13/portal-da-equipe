@@ -24,7 +24,7 @@ test("bilhete de entrada vale uma vez e por pouco tempo", () => {
 });
 
 test("estado da chamada para o chat", () => {
-  assert.deepEqual(parseCallState(JSON.stringify({ count: 2, names: ["Ana", "Bruno", 3], since: "2026-11-27T10:00:00Z" })), { count: 2, names: ["Ana", "Bruno"], since: "2026-11-27T10:00:00Z" });
+  assert.deepEqual(parseCallState(JSON.stringify({ count: 2, names: ["Ana", "Bruno", 3], memberIds: [1, 2, "x"], since: "2026-11-27T10:00:00Z" })), { count: 2, names: ["Ana", "Bruno"], memberIds: [1, 2], since: "2026-11-27T10:00:00Z" });
   assert.equal(parseCallState(JSON.stringify({ count: 0 })), null, "sala vazia não aparece");
   assert.equal(parseCallState("{"), null);
 });

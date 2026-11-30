@@ -5,7 +5,7 @@
 
 const PREFIX = "live:";
 /** Rotas que mudam o tempo todo e já se atualizam sozinhas (ou que não mudam dados de tela). */
-const IGNORED = ["/api/chat", "/api/notifications", "/api/push", "/api/link-preview", "/api/auth", "/api/live", "/api/gifs", "/api/media", "/api/activity", "/api/client-errors", "/api/calls", "/api/search", "/api/counts", "/api/mcp", "/api/api-tokens"];
+const IGNORED = ["/api/chat", "/api/notifications", "/api/push", "/api/link-preview", "/api/auth", "/api/live", "/api/gifs", "/api/media", "/api/activity", "/api/client-errors", "/api/search", "/api/counts", "/api/mcp", "/api/api-tokens"];
 
 export function isLiveRequest(url: URL) {
   return url.pathname === "/api/live";

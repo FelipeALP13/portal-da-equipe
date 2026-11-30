@@ -59,7 +59,25 @@ Dá para conversar por voz ou vídeo e mostrar a sua tela, sem sair do Portal. C
 2. No topo, clique em **Chamada de voz** (telefone) ou **Chamada de vídeo** (câmera).
 3. Na primeira vez, o navegador pergunta se o Portal pode usar o microfone e a câmera. Clique em **Permitir**.
 
-Numa conversa direta, a outra pessoa recebe um aviso no sino: "Está te ligando". Quem abre a conversa enquanto há uma chamada vê a barra **Chamada em andamento**, com os nomes de quem está nela, e o botão **Entrar**.
+Num canal, quem abre a conversa enquanto há uma chamada vê a barra **Chamada em andamento**, com os nomes de quem está nela, e o botão **Entrar**.
+
+### Ligar para uma pessoa (conversa direta)
+
+Numa conversa direta, a chamada **toca** para a outra pessoa, em qualquer tela do Portal:
+
+- aparece no topo da tela "Ana Souza **está te ligando…**", com um toque de telefone repetido;
+- o sino e o aviso do computador ou do celular também avisam (se você ativou os avisos).
+
+Quem recebe escolhe **Atender**, **Atender com vídeo** ou **Recusar**. Enquanto toca, quem ligou vê **Chamando…**.
+
+### Chamada perdida
+
+Se a pessoa não atender em 45 segundos, a chamada termina sozinha e quem ligou vê "Ninguém atendeu". O mesmo vale se quem ligou desistir antes de a pessoa atender. Nos dois casos:
+
+- a conversa direta ganha a mensagem **📞 Chamada perdida**;
+- quem não atendeu recebe no sino "Chamada perdida. Abra a conversa para ligar de volta".
+
+O toque de ligação toca mesmo com o som do sino desligado. Para parar, clique em **Recusar**.
 
 ### Durante a chamada
 

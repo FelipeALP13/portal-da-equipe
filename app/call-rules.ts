@@ -19,7 +19,11 @@ export const ICE_SERVERS: RTCIceServer[] = [
 export type CallMedia = { mic: boolean; cam: boolean; screen: boolean };
 export type CallPeer = { peerId: string; memberId: number; name: string; media: CallMedia };
 /** O que a sala grava para o chat mostrar "Chamada em andamento". */
-export type CallState = { count: number; names: string[]; since: string };
+export type CallState = { count: number; names: string[]; memberIds: number[]; since: string };
+/** Por quanto tempo uma ligação numa conversa direta toca para a outra pessoa; sem resposta, vira chamada perdida. */
+export const RING_MS = 45_000;
+/** Texto da mensagem que fica na conversa direta quando ninguém atende. */
+export const MISSED_CALL_TEXT = "📞 Chamada perdida";
 
 /** Mensagens do navegador para a sala. */
 export type ClientMessage =
@@ -74,7 +78,7 @@ export function parseCallState(stored: string | null | undefined): CallState | n
     const value = JSON.parse(stored) as Record<string, unknown>;
     const count = Number(value.count);
     if (!Number.isInteger(count) || count <= 0) return null;
-    return { count, names: Array.isArray(value.names) ? value.names.filter((name): name is string => typeof name === "string").slice(0, MAX_CALL_PEERS) : [], since: typeof value.since === "string" ? value.since : "" };
+    return { count, names: Array.isArray(value.names) ? value.names.filter((name): name is string => typeof name === "string").slice(0, MAX_CALL_PEERS) : [], memberIds: Array.isArray(value.memberIds) ? value.memberIds.filter((id): id is number => Number.isInteger(id)).slice(0, MAX_CALL_PEERS) : [], since: typeof value.since === "string" ? value.since : "" };
   } catch { return null; }
 }
 

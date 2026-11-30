@@ -14,6 +14,11 @@ import Maximize2 from "lucide-react/icons/maximize-2";
 import Minimize2 from "lucide-react/icons/minimize-2";
 import { CallSession, type CallSnapshot } from "./call-session";
 import { askConfirm } from "./confirm-dialog";
+import Phone from "lucide-react/icons/phone";
+import PhoneIncoming from "lucide-react/icons/phone-incoming";
+import { RING_MS } from "./call-rules";
+import { useLiveRefresh } from "./live";
+import { desktopNotify, playRing } from "./notify-sound";
 
 type ActiveCall = { topicId: number; title: string };
 type CallApi = { active: ActiveCall | null; snapshot: CallSnapshot | null; join: (topicId: number, title: string, video: boolean) => Promise<void>; leave: () => void };
@@ -26,12 +31,33 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState<ActiveCall | null>(null);
   const [snapshot, setSnapshot] = useState<CallSnapshot | null>(null);
 
+  // Ligação numa conversa direta que ninguém atendeu: registra "Chamada perdida" uma vez só.
+  const missedSent = useRef(false);
+  const reportMissed = useCallback(() => {
+    const current = session.current?.snapshot();
+    if (!active || !current?.ringing || current.answered || missedSent.current) return;
+    missedSent.current = true;
+    void fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "missed", topicId: active.topicId }), keepalive: true }).catch(() => {});
+  }, [active]);
+
   const leave = useCallback(() => {
+    reportMissed();
     session.current?.hangUp();
     session.current = null;
     setActive(null);
     setSnapshot(null);
-  }, []);
+  }, [reportMissed]);
+
+  // Quem liga: 45 s chamando sem ninguém atender, a chamada termina sozinha e vira chamada perdida.
+  const ringing = Boolean(snapshot?.ringing && snapshot.status === "in-call" && !snapshot.answered);
+  useEffect(() => {
+    if (!ringing) return;
+    const timer = window.setTimeout(() => {
+      reportMissed();
+      session.current?.endWith("Ninguém atendeu. Ficou como chamada perdida na conversa.");
+    }, RING_MS);
+    return () => window.clearTimeout(timer);
+  }, [ringing, reportMissed]);
 
   const join = useCallback(async (topicId: number, title: string, video: boolean) => {
     if (session.current) {
@@ -41,6 +67,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
     const next = new CallSession(topicId, (value) => { if (session.current === next) setSnapshot(value); });
     session.current = next;
+    missedSent.current = false;
     setActive({ topicId, title });
     setSnapshot(next.snapshot());
     await next.start(video);
@@ -48,17 +75,68 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
   // Fechar a aba sai da chamada na hora (os outros não ficam esperando).
   useEffect(() => {
-    const onUnload = () => session.current?.hangUp(false);
+    const onUnload = () => { reportMissed(); session.current?.hangUp(false); };
     window.addEventListener("pagehide", onUnload);
     return () => window.removeEventListener("pagehide", onUnload);
-  }, []);
+  }, [reportMissed]);
 
   const value = useMemo(() => ({ active, snapshot, join, leave }), [active, snapshot, join, leave]);
   const controls = useMemo<Controls>(() => ({ mic: () => session.current?.toggleMic(), camera: () => void session.current?.toggleCamera(), screen: () => void session.current?.toggleScreen() }), []);
   return <CallContext.Provider value={value}>
     {children}
     {active && snapshot && <CallWindow title={active.title} snapshot={snapshot} controls={controls} onLeave={leave} />}
+    <IncomingCalls busyTopic={active?.topicId ?? null} onAnswer={(topicId, name, video) => void join(topicId, name, video)} />
   </CallContext.Provider>;
+}
+
+type Ringing = { topicId: number; callerName: string; since: string };
+
+/** Quem recebe: "Fulano está te ligando", com toque repetido, até atender, recusar ou parar de tocar. */
+function IncomingCalls({ busyTopic, onAnswer }: { busyTopic: number | null; onAnswer: (topicId: number, name: string, video: boolean) => void }) {
+  const [ringing, setRinging] = useState<Ringing[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const check = useCallback(async () => {
+    try {
+      const response = await fetch("/api/calls", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json() as { ringing?: Ringing[] };
+      setRinging((current) => (JSON.stringify(current) === JSON.stringify(data.ringing ?? []) ? current : data.ringing ?? []));
+    } catch { /* tenta de novo na próxima */ }
+  }, []);
+  // Alguém começou uma ligação: a atualização ao vivo avisa a área "calls" e aqui confere se é para você.
+  useLiveRefresh(check, ["calls"]);
+  useEffect(() => {
+    const first = window.setTimeout(() => { void check(); }, 1500);
+    const onFocus = () => { void check(); };
+    window.addEventListener("focus", onFocus);
+    return () => { window.clearTimeout(first); window.removeEventListener("focus", onFocus); };
+  }, [check]);
+
+  const call = ringing.find((entry) => entry.topicId !== busyTopic && !dismissed.includes(`${entry.topicId}:${entry.since}`)) ?? null;
+  const key = call ? `${call.topicId}:${call.since}` : "";
+  // Tocando: toque a cada 3 s, aviso do sistema se a aba estiver escondida, e nova conferência a cada 5 s
+  // (para parar de tocar quando quem ligou desistir). Para sozinho quando passa o tempo da ligação.
+  useEffect(() => {
+    if (!call) return;
+    playRing();
+    desktopNotify("Portal da Equipe", `📞 ${call.callerName} está te ligando`);
+    const ring = window.setInterval(playRing, 3000);
+    const recheck = window.setInterval(() => { void check(); }, 5000);
+    const stop = window.setTimeout(() => setDismissed((current) => [...current, key]), Math.max(0, RING_MS - (Date.now() - Date.parse(call.since))));
+    return () => { window.clearInterval(ring); window.clearInterval(recheck); window.clearTimeout(stop); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (!call) return null;
+  const answer = (video: boolean) => { setDismissed((current) => [...current, key]); onAnswer(call.topicId, call.callerName, video); };
+  return <section className="call-incoming" role="alertdialog" aria-label={`${call.callerName} está te ligando`}>
+    <span className="call-incoming-icon" aria-hidden="true"><PhoneIncoming size={22} /></span>
+    <div><strong>{call.callerName}</strong><small>está te ligando…</small></div>
+    <div className="call-incoming-actions">
+      <button type="button" className="call-control hangup" onClick={() => setDismissed((current) => [...current, key])} aria-label="Recusar" title="Recusar"><PhoneOff size={18} /></button>
+      <button type="button" className="call-control" onClick={() => answer(true)} aria-label="Atender com vídeo" title="Atender com vídeo"><Video size={18} /></button>
+      <button type="button" className="call-control answer" onClick={() => answer(false)} aria-label="Atender" title="Atender"><Phone size={18} /></button>
+    </div>
+  </section>;
 }
 
 function Tile({ stream, name, muted, mirrored, mic, showVideo, screen }: { stream: MediaStream | null; name: string; muted: boolean; mirrored?: boolean; mic: boolean; showVideo: boolean; screen?: boolean }) {
@@ -85,7 +163,7 @@ function CallWindow({ title, snapshot, controls, onLeave }: { title: string; sna
   const [big, setBig] = useState(false);
   const { status, media, peers, local, error } = snapshot;
   const finished = status === "ended" || status === "full" || status === "error";
-  const label = status === "connecting" ? "Conectando…" : status === "in-call" ? (peers.length ? `${peers.length + 1} na chamada` : "Esperando alguém entrar…") : status === "full" ? "Chamada cheia" : status === "ended" ? "Chamada encerrada" : "Não foi possível conectar";
+  const label = status === "connecting" ? "Conectando…" : status === "in-call" ? (peers.length ? `${peers.length + 1} na chamada` : snapshot.ringing ? "Chamando…" : "Esperando alguém entrar…") : status === "full" ? "Chamada cheia" : status === "ended" ? "Chamada encerrada" : "Não foi possível conectar";
   return <section className={`call-window ${big ? "big" : ""}`} aria-label={`Chamada em ${title}`}>
     <header><div><strong>{title}</strong><small aria-live="polite">{label}</small></div>
       <button type="button" className="call-icon" onClick={() => setBig((value) => !value)} aria-label={big ? "Diminuir a chamada" : "Aumentar a chamada"} title={big ? "Diminuir" : "Aumentar"}>{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>

@@ -93,7 +93,7 @@ export class CallRoom extends DurableObject<Cloudflare.Env> {
       const previous = await db.prepare("select value from app_settings where key = ?").bind(key).first<{ value: string }>();
       let since = new Date().toISOString();
       try { const old = previous ? JSON.parse(previous.value) as { since?: string } : null; if (old?.since) since = old.since; } catch { /* novo */ }
-      const value = JSON.stringify({ count: peers.length, names: [...new Set(peers.map((peer) => peer.name))], since });
+      const value = JSON.stringify({ count: peers.length, names: [...new Set(peers.map((peer) => peer.name))], memberIds: [...new Set(peers.map((peer) => peer.memberId))], since });
       await db.prepare("insert into app_settings (key, value, updated_at) values (?, ?, ?) on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at").bind(key, value, new Date().toISOString()).run();
     } catch (error) { console.error("call state save failed", error); }
   }

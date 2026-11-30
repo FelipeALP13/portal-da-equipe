@@ -7,7 +7,8 @@ import { ICE_SERVERS, isPolite, type CallMedia, type CallPeer, type ServerMessag
 
 export type RemotePeer = CallPeer & { stream: MediaStream };
 export type CallStatus = "connecting" | "in-call" | "full" | "ended" | "error";
-export type CallSnapshot = { status: CallStatus; error: string; media: CallMedia; local: MediaStream | null; peers: RemotePeer[] };
+/** ringing: ligação numa conversa direta esperando a outra pessoa; answered: alguém já entrou nesta chamada. */
+export type CallSnapshot = { status: CallStatus; error: string; media: CallMedia; local: MediaStream | null; peers: RemotePeer[]; ringing: boolean; answered: boolean };
 
 type Link = { pc: RTCPeerConnection; peer: CallPeer; stream: MediaStream; makingOffer: boolean; ignoreOffer: boolean; video: RTCRtpSender | null };
 
@@ -22,11 +23,13 @@ export class CallSession {
   private media: CallMedia = { mic: true, cam: false, screen: false };
   private status: CallStatus = "connecting";
   private error = "";
+  private ringing = false;
+  private answered = false;
 
   constructor(private topicId: number, private onChange: (snapshot: CallSnapshot) => void) {}
 
   snapshot(): CallSnapshot {
-    return { status: this.status, error: this.error, media: { ...this.media }, local: this.local, peers: [...this.links.values()].map((link) => ({ ...link.peer, stream: link.stream })) };
+    return { status: this.status, error: this.error, media: { ...this.media }, local: this.local, peers: [...this.links.values()].map((link) => ({ ...link.peer, stream: link.stream })), ringing: this.ringing, answered: this.answered };
   }
   private emit() { this.onChange(this.snapshot()); }
   private fail(message: string) { this.status = "error"; this.error = message; this.emit(); this.hangUp(false); }
@@ -43,8 +46,9 @@ export class CallSession {
     }
     try {
       const response = await fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ticket", topicId: this.topicId }) });
-      const data = await response.json() as { ticket?: string; error?: string };
+      const data = await response.json() as { ticket?: string; ringTo?: number | null; error?: string };
       if (!response.ok || !data.ticket) return this.fail(data.error || "Não foi possível entrar na chamada.");
+      this.ringing = Boolean(data.ringTo);
       const url = new URL("/api/calls/socket", window.location.href);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       url.searchParams.set("ticket", data.ticket);
@@ -67,10 +71,11 @@ export class CallSession {
       this.send({ type: "media", media: this.media });
       // Quem chega oferece a conexão a cada um que já estava; quem já estava só responde (sem pedido cruzado).
       for (const peer of message.peers) this.connect(peer, true);
+      if (message.peers.length) { this.answered = true; this.ringing = false; }
       this.emit();
       return;
     }
-    if (message.type === "joined") { this.connect(message.peer, false); this.emit(); return; }
+    if (message.type === "joined") { this.connect(message.peer, false); this.answered = true; this.ringing = false; this.emit(); return; }
     if (message.type === "left") { this.disconnect(message.peerId); this.emit(); return; }
     if (message.type === "media") { const link = this.links.get(message.peerId); if (link) { link.peer = { ...link.peer, media: message.media }; this.emit(); } return; }
     if (message.type === "signal") await this.signal(message.from, message.data as { description?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit });
@@ -175,6 +180,14 @@ export class CallSession {
       this.screen = track;
       await this.pushVideo();
     } catch { /* cancelou a escolha da tela */ }
+  }
+
+  /** Encerra por conta própria, com um recado na janela (ex.: ninguém atendeu). */
+  endWith(message: string) {
+    this.status = "ended";
+    this.error = message;
+    this.hangUp(false);
+    this.emit();
   }
 
   hangUp(notify = true) {

@@ -79,3 +79,26 @@ export function desktopNotify(title: string, body: string) {
 }
 
 export const canAskDesktop = () => typeof Notification !== "undefined" && Notification.permission === "default";
+
+/** Toque de ligação (como um telefone): duas notas repetidas. Toca mesmo com o sino no mudo; quem não quer atender recusa. */
+export function playRing() {
+  const ctx = audio();
+  if (!ctx) return;
+  if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
+  const start = ctx.currentTime + 0.02;
+  for (let ring = 0; ring < 2; ring += 1) {
+    [659, 523, 659, 523].forEach((frequency, index) => {
+      const at = start + ring * 0.9 + index * 0.12;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.28, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 0.12);
+    });
+  }
+}
