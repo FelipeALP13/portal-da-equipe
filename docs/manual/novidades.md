@@ -15,6 +15,8 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-11-30
 
+- **Chat**: a ligação toca na outra pessoa em um ou dois segundos (antes podia demorar uns 20), mesmo com o Portal numa aba escondida ([Chat](09-chat.md#ligar-para-uma-pessoa-conversa-direta)).
+- **Chat**: ao **Mostrar minha tela**, a sua câmera continua aparecendo; a tela fica em destaque e as câmeras ao lado. A janela grande da chamada agora ocupa quase a tela toda ([Chat](09-chat.md#durante-a-chamada)).
 - **Chat**: chamadas de voz e vídeo, com **Mostrar minha tela**, para até 6 pessoas. Clique em **Chamada de voz** ou **Chamada de vídeo** no topo da conversa; quem está na conversa vê **Chamada em andamento** e o botão **Entrar** ([Chat](09-chat.md#chamadas-de-voz-e-vídeo)).
 - **Chat**: **Fundo das conversas** troca o fundo atrás das mensagens por um fundo pronto ou por uma foto sua ([Chat](09-chat.md#fundo-das-conversas)).
 - **Chat**: ligação numa conversa direta agora **toca** para a outra pessoa, em qualquer tela, com **Atender**, **Atender com vídeo** e **Recusar**. Sem resposta em 45 segundos, fica como **Chamada perdida** na conversa e no sino ([Chat](09-chat.md#chamada-perdida)).

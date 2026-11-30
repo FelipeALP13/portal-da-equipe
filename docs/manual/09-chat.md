@@ -65,7 +65,7 @@ Num canal, quem abre a conversa enquanto há uma chamada vê a barra **Chamada e
 
 Numa conversa direta, a chamada **toca** para a outra pessoa, em qualquer tela do Portal:
 
-- aparece no topo da tela "Ana Souza **está te ligando…**", com um toque de telefone repetido;
+- em um ou dois segundos aparece no topo da tela "Ana Souza **está te ligando…**", com um toque de telefone repetido, mesmo com o Portal numa aba escondida;
 - o sino e o aviso do computador ou do celular também avisam (se você ativou os avisos).
 
 Quem recebe escolhe **Atender**, **Atender com vídeo** ou **Recusar**. Enquanto toca, quem ligou vê **Chamando…**.
@@ -85,11 +85,13 @@ A chamada fica numa janela no canto da tela e continua aberta enquanto você usa
 
 - **Ligar microfone** / **Desligar microfone**;
 - **Ligar câmera** / **Desligar câmera**;
-- **Mostrar minha tela**: o navegador pergunta qual tela, janela ou aba mostrar. **Parar de mostrar a tela** volta para a câmera;
-- **Aumentar** / **Diminuir**: deixa a janela grande ou pequena;
+- **Mostrar minha tela**: o navegador pergunta qual tela, janela ou aba mostrar. A sua câmera continua ligada junto. **Parar de mostrar a tela** encerra o compartilhamento;
+- **Aumentar** / **Diminuir**: deixa a janela grande (o vídeo ocupa quase a tela toda) ou pequena, no canto;
 - **Sair da chamada**.
 
-Se aparecer **Ativar som e vídeo** em cima de alguém, clique para ouvir e ver a pessoa (o navegador às vezes bloqueia o som até você clicar).
+Quando alguém mostra a tela, ela aparece **em destaque** e as câmeras de todos ficam numa faixa ao lado (ou embaixo, na janela pequena).
+
+Se aparecer **Ativar som** no topo da janela, clique para ouvir as pessoas (o navegador às vezes bloqueia o som até você clicar).
 
 Só dá para estar em uma chamada por vez. Ao entrar em outra, o Portal pergunta se você quer sair da atual. Fechar a aba do Portal também tira você da chamada.
 

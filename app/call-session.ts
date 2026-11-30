@@ -5,12 +5,14 @@
 // lados pedem conexão ao mesmo tempo, um cede, e ninguém trava.
 import { ICE_SERVERS, isPolite, type CallMedia, type CallPeer, type ServerMessage } from "./call-rules";
 
-export type RemotePeer = CallPeer & { stream: MediaStream };
+/** De cada pessoa: o som, a câmera e a tela chegam em canais separados (câmera e tela podem vir juntas). */
+export type RemotePeer = CallPeer & { audio: MediaStream; cam: MediaStream | null; screen: MediaStream | null };
 export type CallStatus = "connecting" | "in-call" | "full" | "ended" | "error";
 /** ringing: ligação numa conversa direta esperando a outra pessoa; answered: alguém já entrou nesta chamada. */
-export type CallSnapshot = { status: CallStatus; error: string; media: CallMedia; local: MediaStream | null; peers: RemotePeer[]; ringing: boolean; answered: boolean };
+export type CallSnapshot = { status: CallStatus; error: string; media: CallMedia; local: { cam: MediaStream | null; screen: MediaStream | null }; peers: RemotePeer[]; ringing: boolean; answered: boolean };
 
-type Link = { pc: RTCPeerConnection; peer: CallPeer; stream: MediaStream; makingOffer: boolean; ignoreOffer: boolean; video: RTCRtpSender | null };
+// Canais de cada conexão, sempre nesta ordem: 0 som, 1 câmera, 2 tela.
+type Link = { pc: RTCPeerConnection; peer: CallPeer; audio: MediaStream; cam: MediaStream | null; screen: MediaStream | null; makingOffer: boolean; ignoreOffer: boolean; camSender: RTCRtpSender | null; screenSender: RTCRtpSender | null };
 
 export class CallSession {
   private socket: WebSocket | null = null;
@@ -19,7 +21,8 @@ export class CallSession {
   private audio: MediaStreamTrack | null = null;
   private camera: MediaStreamTrack | null = null;
   private screen: MediaStreamTrack | null = null;
-  private local = new MediaStream();
+  private localCam: MediaStream | null = null;
+  private localScreen: MediaStream | null = null;
   private media: CallMedia = { mic: true, cam: false, screen: false };
   private status: CallStatus = "connecting";
   private error = "";
@@ -29,7 +32,7 @@ export class CallSession {
   constructor(private topicId: number, private onChange: (snapshot: CallSnapshot) => void) {}
 
   snapshot(): CallSnapshot {
-    return { status: this.status, error: this.error, media: { ...this.media }, local: this.local, peers: [...this.links.values()].map((link) => ({ ...link.peer, stream: link.stream })), ringing: this.ringing, answered: this.answered };
+    return { status: this.status, error: this.error, media: { ...this.media }, local: { cam: this.localCam, screen: this.localScreen }, peers: [...this.links.values()].map((link) => ({ ...link.peer, audio: link.audio, cam: link.cam, screen: link.screen })), ringing: this.ringing, answered: this.answered };
   }
   private emit() { this.onChange(this.snapshot()); }
   private fail(message: string) { this.status = "error"; this.error = message; this.emit(); this.hangUp(false); }
@@ -84,15 +87,22 @@ export class CallSession {
   private connect(peer: CallPeer, offerer: boolean) {
     if (this.links.has(peer.peerId)) return;
     const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-    const link: Link = { pc, peer, stream: new MediaStream(), makingOffer: false, ignoreOffer: false, video: null };
+    const link: Link = { pc, peer, audio: new MediaStream(), cam: null, screen: null, makingOffer: false, ignoreOffer: false, camSender: null, screenSender: null };
     this.links.set(peer.peerId, link);
-    // Sempre um canal de áudio e um de vídeo: ligar câmera ou tela depois só troca a faixa, sem renegociar.
-    // Quem oferece cria os dois canais; quem responde usa os canais que chegam na oferta (ver signal()).
+    // Sempre três canais (som, câmera, tela): ligar câmera ou tela depois só troca a faixa, sem renegociar.
+    // Quem oferece cria os canais; quem responde usa os canais que chegam na oferta (ver signal()).
     if (offerer) {
-      pc.addTransceiver(this.audio ?? "audio", { direction: "sendrecv", streams: [this.local] });
-      link.video = pc.addTransceiver(this.videoTrack() ?? "video", { direction: "sendrecv", streams: [this.local] }).sender;
+      pc.addTransceiver(this.audio ?? "audio", { direction: "sendrecv" });
+      link.camSender = pc.addTransceiver(this.camera ?? "video", { direction: "sendrecv" }).sender;
+      link.screenSender = pc.addTransceiver(this.screen ?? "video", { direction: "sendrecv" }).sender;
     }
-    pc.ontrack = (event) => { if (!link.stream.getTracks().includes(event.track)) link.stream.addTrack(event.track); this.emit(); };
+    pc.ontrack = (event) => {
+      const slot = pc.getTransceivers().indexOf(event.transceiver);
+      if (slot === 0) { if (!link.audio.getTracks().includes(event.track)) link.audio.addTrack(event.track); }
+      else if (slot === 1) link.cam = new MediaStream([event.track]);
+      else if (slot === 2) link.screen = new MediaStream([event.track]);
+      this.emit();
+    };
     pc.onicecandidate = (event) => { if (event.candidate) this.send({ type: "signal", to: peer.peerId, data: { candidate: event.candidate.toJSON() } }); };
     pc.onnegotiationneeded = async () => {
       try {
@@ -116,10 +126,11 @@ export class CallSession {
         await pc.setRemoteDescription(data.description);
         if (data.description.type === "offer") {
           // Primeira oferta recebida: liga o microfone e o vídeo nos canais que vieram nela.
-          if (!link.video) {
-            const [audio, video] = pc.getTransceivers();
-            if (audio) { audio.direction = "sendrecv"; await audio.sender.replaceTrack(this.audio); audio.sender.setStreams(this.local); }
-            if (video) { video.direction = "sendrecv"; await video.sender.replaceTrack(this.videoTrack()); video.sender.setStreams(this.local); link.video = video.sender; }
+          if (!link.camSender) {
+            const [audio, cam, screen] = pc.getTransceivers();
+            if (audio) { audio.direction = "sendrecv"; await audio.sender.replaceTrack(this.audio); }
+            if (cam) { cam.direction = "sendrecv"; await cam.sender.replaceTrack(this.camera); link.camSender = cam.sender; }
+            if (screen) { screen.direction = "sendrecv"; await screen.sender.replaceTrack(this.screen); link.screenSender = screen.sender; }
           }
           await pc.setLocalDescription();
           this.send({ type: "signal", to: from, data: { description: pc.localDescription?.toJSON() } });
@@ -137,16 +148,17 @@ export class CallSession {
     this.links.delete(peerId);
   }
 
-  private videoTrack() { return this.screen ?? this.camera; }
   private rebuildLocal() {
-    const tracks = [this.audio, this.videoTrack()].filter((track): track is MediaStreamTrack => Boolean(track));
-    this.local = new MediaStream(tracks);
+    this.localCam = this.camera ? new MediaStream([this.camera]) : null;
+    this.localScreen = this.screen ? new MediaStream([this.screen]) : null;
   }
   private async pushVideo() {
     this.rebuildLocal();
-    const track = this.videoTrack();
-    await Promise.all([...this.links.values()].map((link) => link.video?.replaceTrack(track).catch((error) => console.error("call video swap failed", error))));
-    this.media = { ...this.media, cam: Boolean(this.camera) && !this.screen, screen: Boolean(this.screen) };
+    await Promise.all([...this.links.values()].flatMap((link) => [
+      link.camSender?.replaceTrack(this.camera).catch((error) => console.error("call camera swap failed", error)),
+      link.screenSender?.replaceTrack(this.screen).catch((error) => console.error("call screen swap failed", error)),
+    ]));
+    this.media = { ...this.media, cam: Boolean(this.camera), screen: Boolean(this.screen) };
     this.send({ type: "media", media: this.media });
     this.emit();
   }
@@ -194,6 +206,7 @@ export class CallSession {
     for (const peerId of [...this.links.keys()]) this.disconnect(peerId);
     for (const track of [this.audio, this.camera, this.screen]) track?.stop();
     this.audio = this.camera = this.screen = null;
+    this.localCam = this.localScreen = null;
     const socket = this.socket;
     this.socket = null;
     if (socket && socket.readyState <= WebSocket.OPEN) socket.close(1000, "Saiu");

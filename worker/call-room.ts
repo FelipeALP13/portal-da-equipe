@@ -2,12 +2,16 @@
 // mensagens de conexão (oferta, resposta, caminhos de rede). Áudio, vídeo e tela vão direto entre os
 // navegadores; nada disso passa por aqui. Usa a hibernação de WebSocket: sala parada não custa nada.
 import { DurableObject } from "cloudflare:workers";
-import { callStateKey, MAX_CALL_PEERS, parseClientMessage, type CallPeer, type ServerMessage } from "../app/call-rules";
+import { callStateKey, LOBBY_PING, LOBBY_PONG, MAX_CALL_PEERS, parseClientMessage, type CallPeer, type LobbyMessage, type ServerMessage } from "../app/call-rules";
 
 type Attachment = CallPeer & { topicId: number };
 
+type LobbyAttachment = { lobby: true; memberId: number };
+
 export class CallRoom extends DurableObject<Cloudflare.Env> {
   async fetch(request: Request) {
+    // Portaria (instância "lobby"): conexões paradas de quem está com o Portal aberto, para tocar na hora.
+    if (request.headers.get("X-Call-Lobby") === "1") return this.lobby(request);
     const memberId = Number(request.headers.get("X-Call-Member"));
     const topicId = Number(request.headers.get("X-Call-Topic"));
     const name = decodeURIComponent(request.headers.get("X-Call-Name") ?? "").slice(0, 80);
@@ -33,7 +37,36 @@ export class CallRoom extends DurableObject<Cloudflare.Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  private async lobby(request: Request) {
+    const url = new URL(request.url);
+    // Aviso vindo da rota /api/calls (só código do próprio Portal chega aqui): manda para as pessoas certas.
+    if (url.pathname === "/notify" && request.method === "POST") {
+      const { to, message } = await request.json() as { to: number[]; message: LobbyMessage };
+      const text = JSON.stringify(message);
+      let sent = 0;
+      for (const socket of this.ctx.getWebSockets()) {
+        const who = this.lobbyInfo(socket);
+        if (who && to.includes(who.memberId)) { try { socket.send(text); sent += 1; } catch { /* caiu */ } }
+      }
+      return Response.json({ sent });
+    }
+    const memberId = Number(request.headers.get("X-Call-Member"));
+    if (request.headers.get("Upgrade") !== "websocket" || !memberId) return new Response("Pedido inválido.", { status: 400 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ lobby: true, memberId } satisfies LobbyAttachment);
+    // "ping" do navegador é respondido sem acordar a sala (não custa nada).
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(LOBBY_PING, LOBBY_PONG));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  private lobbyInfo(socket: WebSocket) {
+    try { const value = socket.deserializeAttachment() as LobbyAttachment | null; return value?.lobby ? value : null; } catch { return null; }
+  }
+
   async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer) {
+    if (this.lobbyInfo(socket)) return;
     const me = this.info(socket);
     if (!me || typeof raw !== "string") return;
     const message = parseClientMessage(raw);
@@ -51,6 +84,7 @@ export class CallRoom extends DurableObject<Cloudflare.Env> {
   async webSocketError(socket: WebSocket) { await this.leave(socket); }
 
   private async leave(socket: WebSocket) {
+    if (this.lobbyInfo(socket)) { try { socket.close(1000, "Saiu"); } catch { /* já fechada */ } return; }
     const me = this.info(socket);
     if (!me) return;
     socket.serializeAttachment(null);
@@ -67,7 +101,7 @@ export class CallRoom extends DurableObject<Cloudflare.Env> {
   }
 
   private info(socket: WebSocket) {
-    try { return socket.deserializeAttachment() as Attachment | null; } catch { return null; }
+    try { const value = socket.deserializeAttachment() as Attachment | null; return value && "peerId" in value ? value : null; } catch { return null; }
   }
 
   private peers() {

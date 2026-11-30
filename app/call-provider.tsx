@@ -16,7 +16,7 @@ import { CallSession, type CallSnapshot } from "./call-session";
 import { askConfirm } from "./confirm-dialog";
 import Phone from "lucide-react/icons/phone";
 import PhoneIncoming from "lucide-react/icons/phone-incoming";
-import { RING_MS } from "./call-rules";
+import { LOBBY_PING, LOBBY_PING_MS, RING_MS, parseLobbyMessage } from "./call-rules";
 import { useLiveRefresh } from "./live";
 import { desktopNotify, playRing } from "./notify-sound";
 
@@ -95,13 +95,56 @@ type Ringing = { topicId: number; callerName: string; since: string };
 function IncomingCalls({ busyTopic, onAnswer }: { busyTopic: number | null; onAnswer: (topicId: number, name: string, video: boolean) => void }) {
   const [ringing, setRinging] = useState<Ringing[]>([]);
   const [dismissed, setDismissed] = useState<string[]>([]);
+  // Toques que chegaram pela portaria valem por uns segundos mesmo antes de a sala registrar quem ligou.
+  const fresh = useRef(new Map<number, number>());
   const check = useCallback(async () => {
     try {
       const response = await fetch("/api/calls", { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json() as { ringing?: Ringing[] };
-      setRinging((current) => (JSON.stringify(current) === JSON.stringify(data.ringing ?? []) ? current : data.ringing ?? []));
+      const server = data.ringing ?? [];
+      setRinging((current) => {
+        const keep = current.filter((entry) => Date.now() - (fresh.current.get(entry.topicId) ?? 0) < 8000 && !server.some((other) => other.topicId === entry.topicId));
+        const next = [...server, ...keep];
+        return JSON.stringify(current) === JSON.stringify(next) ? current : next;
+      });
     } catch { /* tenta de novo na próxima */ }
+  }, []);
+
+  // Portaria: conexão parada com o servidor que avisa "está te ligando" na hora (e "parou de tocar").
+  // Se cair (rede, servidor novo), reconecta sozinha, cada vez esperando um pouco mais.
+  useEffect(() => {
+    let stopped = false;
+    let socket: WebSocket | null = null;
+    let ping: number | null = null;
+    let retry: number | null = null;
+    let wait = 3000;
+    const connect = async () => {
+      if (stopped) return;
+      try {
+        const response = await fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "lobby" }) });
+        const data = await response.json() as { ticket?: string };
+        if (!response.ok || !data.ticket || stopped) throw new Error("sem bilhete");
+        const url = new URL("/api/calls/socket", window.location.href);
+        url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+        url.searchParams.set("ticket", data.ticket);
+        socket = new WebSocket(url);
+        socket.onopen = () => { wait = 3000; ping = window.setInterval(() => { if (socket?.readyState === WebSocket.OPEN) socket.send(LOBBY_PING); }, LOBBY_PING_MS); };
+        socket.onmessage = (event) => {
+          if (typeof event.data !== "string") return;
+          const message = parseLobbyMessage(event.data);
+          if (!message) return;
+          if (message.type === "ring") {
+            fresh.current.set(message.topicId, Date.now());
+            setRinging((current) => [...current.filter((entry) => entry.topicId !== message.topicId), { topicId: message.topicId, callerName: message.callerName, since: message.since }]);
+          } else setRinging((current) => current.filter((entry) => entry.topicId !== message.topicId));
+        };
+        socket.onclose = () => { if (ping) window.clearInterval(ping); ping = null; schedule(); };
+      } catch { schedule(); }
+    };
+    const schedule = () => { if (stopped) return; retry = window.setTimeout(() => { void connect(); }, wait); wait = Math.min(wait * 2, 60000); };
+    void connect();
+    return () => { stopped = true; if (retry) window.clearTimeout(retry); if (ping) window.clearInterval(ping); socket?.close(); };
   }, []);
   // Alguém começou uma ligação: a atualização ao vivo avisa a área "calls" e aqui confere se é para você.
   useLiveRefresh(check, ["calls"]);
@@ -139,40 +182,72 @@ function IncomingCalls({ busyTopic, onAnswer }: { busyTopic: number | null; onAn
   </section>;
 }
 
-function Tile({ stream, name, muted, mirrored, mic, showVideo, screen }: { stream: MediaStream | null; name: string; muted: boolean; mirrored?: boolean; mic: boolean; showVideo: boolean; screen?: boolean }) {
+
+/** Um quadro da chamada: câmera (ou a inicial de quem está sem câmera) ou a tela compartilhada. Sempre sem som:
+ * o som de cada pessoa toca à parte (PeerAudio), para não tocar duas vezes quando há câmera e tela. */
+function Tile({ stream, name, mic, showVideo, screen, mirrored, main }: { stream: MediaStream | null; name: string; mic: boolean; showVideo: boolean; screen?: boolean; mirrored?: boolean; main?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
-  // O navegador pode barrar som e vídeo que começam sozinhos: aí aparece um botão para liberar com um clique.
-  const [blocked, setBlocked] = useState(false);
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
     if (video.srcObject !== stream) video.srcObject = stream;
-    video.play().then(() => setBlocked(false)).catch(() => { if (!muted) setBlocked(true); });
-  }, [stream, muted, showVideo]);
-  return <figure className={`call-tile ${showVideo ? "video" : ""} ${screen ? "screen" : ""}`}>
-    <video ref={ref} autoPlay playsInline muted={muted} className={mirrored && !screen ? "mirrored" : undefined} hidden={!showVideo} />
-    {blocked && <button type="button" className="call-unblock" onClick={() => { void ref.current?.play().then(() => setBlocked(false)).catch(() => {}); }}>Ativar som e vídeo</button>}
+    if (stream) void video.play().catch(() => {});
+  }, [stream, showVideo]);
+  return <figure className={`call-tile ${showVideo ? "video" : ""} ${screen ? "screen" : ""} ${main ? "main" : ""}`}>
+    <video ref={ref} autoPlay playsInline muted className={mirrored && !screen ? "mirrored" : undefined} hidden={!showVideo} />
     {!showVideo && <span className="call-tile-initial" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>}
-    <figcaption>{!mic && <MicOff size={12} aria-label="Microfone desligado" />}{name}{screen ? " · tela" : ""}</figcaption>
+    <figcaption>{!screen && !mic && <MicOff size={12} aria-label="Microfone desligado" />}{screen ? (name === "Você" ? "Sua tela" : `Tela de ${name}`) : name}</figcaption>
   </figure>;
 }
 
+/** O som de uma pessoa. Se o navegador barrar o som que começa sozinho, avisa para liberar com um clique. */
+function PeerAudio({ stream, onBlocked }: { stream: MediaStream; onBlocked: (blocked: boolean) => void }) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const tracks = stream.getAudioTracks().length;
+  useEffect(() => {
+    const audio = ref.current;
+    if (!audio || !tracks) return;
+    if (audio.srcObject !== stream) audio.srcObject = stream;
+    audio.play().then(() => onBlocked(false)).catch(() => onBlocked(true));
+  }, [stream, tracks, onBlocked]);
+  return <audio ref={ref} autoPlay />;
+}
+
 type Controls = { mic: () => void; camera: () => void; screen: () => void };
+type Frame = { key: string; stream: MediaStream | null; name: string; mic: boolean; showVideo: boolean; screen?: boolean; mirrored?: boolean };
 
 function CallWindow({ title, snapshot, controls, onLeave }: { title: string; snapshot: CallSnapshot; controls: Controls; onLeave: () => void }) {
   const [big, setBig] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const onBlocked = useCallback((value: boolean) => setBlocked(value), []);
   const { status, media, peers, local, error } = snapshot;
   const finished = status === "ended" || status === "full" || status === "error";
   const label = status === "connecting" ? "Conectando…" : status === "in-call" ? (peers.length ? `${peers.length + 1} na chamada` : snapshot.ringing ? "Chamando…" : "Esperando alguém entrar…") : status === "full" ? "Chamada cheia" : status === "ended" ? "Chamada encerrada" : "Não foi possível conectar";
+
+  // Câmeras de todos e, à parte, as telas compartilhadas. Com tela, ela fica em destaque e as câmeras ao lado.
+  const cameras: Frame[] = [
+    { key: "me", stream: local.cam, name: "Você", mic: media.mic, showVideo: media.cam && Boolean(local.cam), mirrored: true },
+    ...peers.map((peer) => ({ key: peer.peerId, stream: peer.cam, name: peer.name, mic: peer.media.mic, showVideo: peer.media.cam && Boolean(peer.cam) })),
+  ];
+  const screens: Frame[] = [
+    ...peers.filter((peer) => peer.media.screen && peer.screen).map((peer) => ({ key: `${peer.peerId}-tela`, stream: peer.screen, name: peer.name, mic: true, showVideo: true, screen: true })),
+    ...(media.screen && local.screen ? [{ key: "me-tela", stream: local.screen, name: "Você", mic: true, showVideo: true, screen: true }] : []),
+  ];
+  const [spotlight, ...otherScreens] = screens;
+  const strip = [...otherScreens, ...cameras];
   return <section className={`call-window ${big ? "big" : ""}`} aria-label={`Chamada em ${title}`}>
     <header><div><strong>{title}</strong><small aria-live="polite">{label}</small></div>
+      {blocked && <button type="button" className="call-unblock" onClick={() => { document.querySelectorAll<HTMLAudioElement>(".call-window audio").forEach((audio) => { void audio.play().then(() => setBlocked(false)).catch(() => {}); }); }}>Ativar som</button>}
       <button type="button" className="call-icon" onClick={() => setBig((value) => !value)} aria-label={big ? "Diminuir a chamada" : "Aumentar a chamada"} title={big ? "Diminuir" : "Aumentar"}>{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
     </header>
     {error && <p className="call-error" role="alert">{error}</p>}
-    {!finished && <div className={`call-grid count-${Math.min(peers.length + 1, 6)}`}>
-      <Tile stream={local} name="Você" muted mirrored mic={media.mic} showVideo={media.cam || media.screen} screen={media.screen} />
-      {peers.map((peer) => <Tile key={peer.peerId} stream={peer.stream} name={peer.name} muted={false} mic={peer.media.mic} showVideo={peer.media.cam || peer.media.screen} screen={peer.media.screen} />)}
-    </div>}
+    {!finished && (spotlight
+      ? <div className="call-stage spotlight">
+        <Tile stream={spotlight.stream} name={spotlight.name} mic={spotlight.mic} showVideo screen main />
+        <div className="call-strip">{strip.map(({ key, ...frame }) => <Tile key={key} {...frame} />)}</div>
+      </div>
+      : <div className={`call-stage grid count-${Math.min(cameras.length, 6)}`}>{cameras.map(({ key, ...frame }) => <Tile key={key} {...frame} />)}</div>)}
+    {!finished && peers.map((peer) => <PeerAudio key={peer.peerId} stream={peer.audio} onBlocked={onBlocked} />)}
     <footer>
       {!finished ? <>
         <button type="button" className={`call-control ${media.mic ? "" : "off"}`} onClick={controls.mic} aria-pressed={!media.mic} aria-label={media.mic ? "Desligar microfone" : "Ligar microfone"} title={media.mic ? "Desligar microfone" : "Ligar microfone"}>{media.mic ? <Mic size={18} /> : <MicOff size={18} />}</button>

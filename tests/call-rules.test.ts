@@ -14,7 +14,7 @@ test("mensagens do navegador para a sala são conferidas", () => {
 test("bilhete de entrada vale uma vez e por pouco tempo", () => {
   const now = 1_000_000;
   const stored = JSON.stringify({ memberId: 3, name: "Ana", topicId: 7, expires: now + 1000 });
-  assert.deepEqual(readTicket(stored, now), { memberId: 3, name: "Ana", topicId: 7 });
+  assert.deepEqual(readTicket(stored, now), { memberId: 3, name: "Ana", topicId: 7, lobby: false });
   assert.equal(readTicket(stored, now + 2000), null, "vencido");
   assert.equal(readTicket(null, now), null, "já usado (apagado)");
   assert.equal(readTicket(JSON.stringify({ memberId: 0, name: "x", topicId: 7, expires: now + 1 }), now), null);
@@ -31,4 +31,16 @@ test("estado da chamada para o chat", () => {
 
 test("só um lado cede quando os dois pedem conexão juntos", () => {
   assert.notEqual(isPolite("a", "b"), isPolite("b", "a"));
+});
+
+test("portaria: bilhete e mensagens de toque", async () => {
+  const { parseLobbyMessage } = await import("../app/call-rules.ts");
+  const now = 1_000_000;
+  assert.deepEqual(readTicket(JSON.stringify({ memberId: 3, name: "Ana", topicId: 0, lobby: true, expires: now + 1000 }), now), { memberId: 3, name: "Ana", topicId: 0, lobby: true });
+  assert.equal(readTicket(JSON.stringify({ memberId: 3, name: "Ana", topicId: 0, expires: now + 1000 }), now), null, "sem conversa só vale para a portaria");
+  assert.equal(readTicket(JSON.stringify({ memberId: 3, name: "Ana", topicId: 7, lobby: true, expires: now + 1000 }), now), null, "bilhete de portaria não abre sala de conversa");
+  assert.deepEqual(parseLobbyMessage(JSON.stringify({ type: "ring", topicId: 7, callerName: "Ana Souza", since: "2026-11-30T10:00:00Z" })), { type: "ring", topicId: 7, callerName: "Ana Souza", since: "2026-11-30T10:00:00Z" });
+  assert.deepEqual(parseLobbyMessage(JSON.stringify({ type: "stop", topicId: 7 })), { type: "stop", topicId: 7 });
+  assert.equal(parseLobbyMessage("pong"), null);
+  assert.equal(parseLobbyMessage(JSON.stringify({ type: "ring", topicId: -1 })), null);
 });

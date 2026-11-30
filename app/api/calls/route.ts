@@ -9,7 +9,8 @@ import { hasTrustedOrigin } from "../../request-security";
 import { readJsonBody } from "../../api-input";
 import { dmMembers } from "../../social-tools";
 import { flushPush } from "../../web-push";
-import { CALL_STATE_PREFIX, CALL_TICKET_MS, MISSED_CALL_TEXT, RING_MS, callStateKey, parseCallState, ticketKey } from "../../call-rules";
+import { env } from "cloudflare:workers";
+import { CALL_STATE_PREFIX, CALL_TICKET_MS, LOBBY_ROOM, MISSED_CALL_TEXT, RING_MS, callStateKey, parseCallState, ticketKey, type LobbyMessage } from "../../call-rules";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -19,6 +20,14 @@ const newTicket = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
+
+/** Avisa na hora, pela portaria, quem está com o Portal aberto (sem portaria, o aviso chega pela consulta). */
+async function notifyLobby(to: number[], message: LobbyMessage) {
+  const calls = (env as unknown as Cloudflare.Env).CALLS;
+  if (!calls) return;
+  try { await calls.get(calls.idFromName(LOBBY_ROOM)).fetch("https://lobby/notify", { method: "POST", headers: { "X-Call-Lobby": "1", "Content-Type": "application/json" }, body: JSON.stringify({ to, message }) }); }
+  catch (error) { console.error("call lobby notify failed", error); }
+}
 
 type Db = ReturnType<typeof getDb>;
 async function conversation(db: Db, topicId: number) {
@@ -54,7 +63,13 @@ export async function POST(request: Request) {
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
     const body = await readJsonBody(request);
     if (body instanceof Response) return body;
-    if (body.action !== "ticket" && body.action !== "missed") return json({ error: "Ação desconhecida." }, 400);
+    if (body.action !== "ticket" && body.action !== "missed" && body.action !== "lobby") return json({ error: "Ação desconhecida." }, 400);
+    // Bilhete da portaria: a conexão parada que recebe "está te ligando" na hora.
+    if (body.action === "lobby") {
+      const ticket = newTicket();
+      await db.insert(appSettings).values({ key: ticketKey(ticket), value: JSON.stringify({ memberId: member.id, name: member.name, topicId: 0, lobby: true, expires: Date.now() + CALL_TICKET_MS }), updatedAt: new Date().toISOString() });
+      return json({ ticket });
+    }
     const topicId = Number(body.topicId);
     if (!Number.isInteger(topicId) || topicId <= 0) return json({ error: "Conversa inválida." }, 400);
     const channel = await conversation(db, topicId);
@@ -70,6 +85,7 @@ export async function POST(request: Request) {
     if (body.action === "missed") {
       if (!isDm || !peer) return json({ error: "Chamada perdida só vale para conversa direta." }, 400);
       await db.insert(chatMessages).values({ channelId: channel.id, topicId, memberId: member.id, authorName: member.name, body: MISSED_CALL_TEXT, attachments: "[]", replyToId: null, createdAt: stamp });
+      await notifyLobby([peer], { type: "stop", topicId });
       await db.insert(notifications).values({ memberId: peer, kind: "chat_message", actorName: member.name, body: "📞 Chamada perdida. Abra a conversa para ligar de volta.", createdAt: stamp }).catch((error) => console.error("missed call notification failed", error));
       await flushPush(db, new URL(request.url).origin).catch((error) => console.error("push flush failed", error));
       return json({ ok: true });
@@ -81,6 +97,8 @@ export async function POST(request: Request) {
     await db.insert(appSettings).values({ key: ticketKey(ticket), value: JSON.stringify({ memberId: member.id, name: member.name, topicId, expires: now + CALL_TICKET_MS }), updatedAt: stamp });
     // Conversa direta sem ninguém na chamada: a outra pessoa recebe o aviso no sino e no celular.
     if (isDm && !active && peer) {
+      // Primeiro o toque na hora (portaria); depois o sino e o celular.
+      await notifyLobby([peer], { type: "ring", topicId, callerName: member.name, since: stamp });
       await db.insert(notifications).values({ memberId: peer, kind: "chat_message", actorName: member.name, body: "📞 Está te ligando. Abra o Portal para atender.", createdAt: stamp }).catch((error) => console.error("call notification failed", error));
       await flushPush(db, new URL(request.url).origin).catch((error) => console.error("push flush failed", error));
     }

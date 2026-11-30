@@ -62,14 +62,39 @@ export function parseClientMessage(text: string): ClientMessage | null {
 }
 
 /** Bilhete gravado pela rota /api/calls: ainda vale? */
-export function readTicket(stored: string | null | undefined, now: number): { memberId: number; name: string; topicId: number } | null {
+export function readTicket(stored: string | null | undefined, now: number): { memberId: number; name: string; topicId: number; lobby: boolean } | null {
   if (!stored) return null;
   try {
     const value = JSON.parse(stored) as Record<string, unknown>;
     const memberId = Number(value.memberId), topicId = Number(value.topicId), expires = Number(value.expires);
-    if (!Number.isInteger(memberId) || memberId <= 0 || !Number.isInteger(topicId) || topicId <= 0 || !(expires > now) || typeof value.name !== "string") return null;
-    return { memberId, name: value.name.slice(0, 80), topicId };
+    const lobby = value.lobby === true;
+    if (!Number.isInteger(memberId) || memberId <= 0 || !Number.isInteger(topicId) || (lobby ? topicId !== 0 : topicId <= 0) || !(expires > now) || typeof value.name !== "string") return null;
+    return { memberId, name: value.name.slice(0, 80), topicId, lobby };
   } catch { return null; }
+}
+
+/**
+ * Portaria das ligações: cada pessoa com o Portal aberto fica conectada (WebSocket parado, sem custo) e
+ * recebe na hora "está te ligando" e "parou de tocar". O nome da sala no servidor é fixo.
+ */
+export const LOBBY_ROOM = "lobby";
+/** O navegador manda "ping" a cada tanto para a conexão não cair; a sala responde "pong" sem acordar. */
+export const LOBBY_PING = "ping";
+export const LOBBY_PONG = "pong";
+export const LOBBY_PING_MS = 30_000;
+export type LobbyMessage =
+  | { type: "ring"; topicId: number; callerName: string; since: string }
+  | { type: "stop"; topicId: number };
+
+export function parseLobbyMessage(text: string): LobbyMessage | null {
+  try {
+    const value = JSON.parse(text) as Record<string, unknown>;
+    const topicId = Number(value.topicId);
+    if (!Number.isInteger(topicId) || topicId <= 0) return null;
+    if (value.type === "stop") return { type: "stop", topicId };
+    if (value.type === "ring" && typeof value.callerName === "string" && typeof value.since === "string") return { type: "ring", topicId, callerName: value.callerName.slice(0, 80), since: value.since };
+  } catch { /* ignora */ }
+  return null;
 }
 
 export function parseCallState(stored: string | null | undefined): CallState | null {
