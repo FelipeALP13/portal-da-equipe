@@ -1,9 +1,9 @@
 // Daily assíncrona: só na segunda-feira, cada pessoa responde "semana passada / esta semana / bloqueios";
-// o time vê tudo junto. Nos outros dias não há daily (nem consulta ao banco).
+// cada time (Suporte, Desenvolvimento...) vê a sua daily separada, numa aba. Nos outros dias não há daily (nem consulta ao banco).
 // Bloqueio novo avisa os líderes dos times da pessoa (ou os administradores, se não houver líder).
 import { and, desc, eq, inArray, lt, ne } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { members, notifications, standups, teamMembers } from "../../../db/schema";
+import { members, notifications, standups, teamMembers, teams } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { hasTrustedOrigin } from "../../request-security";
 import { isDailyDay, nextDailyDay } from "../../standup-rules";
@@ -38,16 +38,23 @@ export async function GET() {
     const entries = await db.select({ memberId: standups.memberId, yesterday: standups.yesterday, today: standups.today, blockers: standups.blockers, updatedAt: standups.updatedAt, name: members.name })
       .from(standups).innerJoin(members, eq(members.id, standups.memberId)).where(eq(standups.day, day)).orderBy(desc(standups.updatedAt));
     const team = await db.select({ id: members.id, name: members.name, role: members.role }).from(members).where(eq(members.active, true));
+    // Times de cada pessoa, para separar a daily por time.
+    const memberships = await db.select({ teamId: teamMembers.teamId, memberId: teamMembers.memberId, name: teams.name }).from(teamMembers).innerJoin(teams, eq(teams.id, teamMembers.teamId));
+    const teamsOf = (id: number) => memberships.filter((row) => row.memberId === id).map((row) => row.teamId);
+    const people = new Set(team.filter((person) => person.role !== "viewer").map((person) => person.id));
+    const usedTeams = [...new Map(memberships.filter((row) => people.has(row.memberId)).map((row) => [row.teamId, { id: row.teamId, name: row.name }])).values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     // Para preencher "ontem": o que a pessoa disse que faria na última daily.
     const [previous] = await db.select({ today: standups.today, day: standups.day }).from(standups).where(and(eq(standups.memberId, member.id), lt(standups.day, day))).orderBy(desc(standups.day)).limit(1);
     return json({
       day,
       isDailyDay: true,
       canWrite: member.role !== "viewer",
+      teams: usedTeams,
+      myTeams: teamsOf(member.id),
       mine: entries.find((entry) => entry.memberId === member.id) ?? null,
       previousPlan: previous?.today ?? "",
-      entries,
-      missing: team.filter((person) => person.role !== "viewer" && !entries.some((entry) => entry.memberId === person.id)).map((person) => ({ id: person.id, name: person.name })),
+      entries: entries.map((entry) => ({ ...entry, teamIds: teamsOf(entry.memberId) })),
+      missing: team.filter((person) => person.role !== "viewer" && !entries.some((entry) => entry.memberId === person.id)).map((person) => ({ id: person.id, name: person.name, teamIds: teamsOf(person.id) })),
     });
   } catch (error) {
     console.error("standups request failed", error);

@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-11-30
 
+- **Visão geral**: a **Daily de segunda** fica separada por time, uma aba para cada (ex.: Suporte e Desenvolvimento), com as respostas e os pendentes só daquele time ([Visão geral](02-visao-geral.md#daily-de-segunda)).
 - **Chat**: a janela grande da chamada se encaixa no Portal: fica abaixo da barra do topo e ao lado do menu, e se ajusta quando o menu abre ou quando o painel do chat está aberto ([Chat](09-chat.md#durante-a-chamada)).
 - **Chat**: a ligação toca na outra pessoa em um ou dois segundos (antes podia demorar uns 20), mesmo com o Portal numa aba escondida ([Chat](09-chat.md#ligar-para-uma-pessoa-conversa-direta)).
 - **Chat**: ao **Mostrar minha tela**, a sua câmera continua aparecendo; a tela fica em destaque e as câmeras ao lado. A janela grande da chamada agora ocupa quase a tela toda ([Chat](09-chat.md#durante-a-chamada)).

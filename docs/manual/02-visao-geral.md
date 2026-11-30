@@ -63,6 +63,8 @@ A daily assíncrona substitui a reunião de início de semana. Ela acontece **s�
 
 Se você escrever um bloqueio, o líder do seu time recebe um aviso. O cartão mostra também a daily dos colegas.
 
+A daily fica **separada por time**: cada time (ex.: **Suporte** e **Desenvolvimento**) tem a sua aba, com as respostas, os bloqueios e quem ainda não respondeu só daquele time. A aba mostra quantos já responderam (ex.: "Suporte 3/5"). A aba do seu time abre primeiro, e dá para clicar nas outras para ver a daily delas. Quem não está em nenhum time aparece em **Sem time**. Os times são os de **Pessoas** (aba **Times**, veja [Pessoas e times](11-pessoas.md#times)).
+
 ## Mural da equipe: elogios e enquetes
 
 **Elogiar um colega:**

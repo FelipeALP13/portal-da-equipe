@@ -4021,6 +4021,9 @@ html[data-theme="dark"] .community {
 .standup-blockers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .standup-blockers li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: var(--radius); color: var(--danger-text); background: var(--danger-soft); font-size: var(--fs-sm); }
 .standup-blockers svg { flex: none; margin-top: 2px; }
+.standup-teams { flex-wrap: wrap; justify-self: start; max-width: 100%; }
+.standup-teams small { color: var(--muted); font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.standup-teams button.active small { color: var(--ink); }
 .standup-toggle { display: inline-flex; align-items: center; justify-self: start; gap: 4px; padding: 4px 0; border: 0; color: var(--brand-text); background: none; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
 .standup-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .standup-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
