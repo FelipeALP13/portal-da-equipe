@@ -1,7 +1,7 @@
 "use client";
 
 // Administração → Marca: nome, frase, logo e cor do Portal (white label). Vale para todos na hora.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Palette from "lucide-react/icons/palette";
 import Upload from "lucide-react/icons/upload";
 import { ImageCropper } from "./image-cropper";
@@ -19,6 +19,20 @@ async function post(body: BodyInit, json: boolean) {
   return data.brand;
 }
 
+/** O tema escuro está ligado agora? (acompanha a troca de tema sem recarregar) */
+function useDarkTheme() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setDark(root.getAttribute("data-theme") === "dark");
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+  return dark;
+}
+
 export function BrandPanel() {
   const { brand, setBrand } = useBrand();
   const [form, setForm] = useState({ name: brand.name, shortName: brand.shortName, tagline: brand.tagline, color: brand.color });
@@ -29,7 +43,9 @@ export function BrandPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const color = isHexColor(form.color) ? form.color : brand.color;
-  const palette = brandPalette(color).light;
+  // A pré-visualização segue o tema da tela (no escuro, a paleta escura: links e etiquetas legíveis).
+  const dark = useDarkTheme();
+  const palette = brandPalette(color)[dark ? "dark" : "light"];
   const lightColor = contrast("#ffffff", color) < 3;
   const changed = form.name !== brand.name || form.shortName !== brand.shortName || form.tagline !== brand.tagline || form.color !== brand.color;
 
