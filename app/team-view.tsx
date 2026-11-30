@@ -11,8 +11,10 @@ import Trash2 from "lucide-react/icons/trash-2";
 import UserPlus from "lucide-react/icons/user-plus";
 import Users from "lucide-react/icons/users";
 import { type MemberRole, type Member, type CurrentUser, MemberVisual } from "./dashboard-shared";
+import { LayoutToggle, useStoredLayout } from "./layout-toggle";
 
 export function TeamView({ members, currentUser, saving, onAddMember, onEditMember, onDeleteMember, onUpdateRole, onUpdateActive }: { members: Member[]; currentUser: CurrentUser | null; saving: boolean; onAddMember: () => void; onEditMember: (member: Member) => void; onDeleteMember: (member: Member) => void; onUpdateRole: (userId: string, role: MemberRole) => void; onUpdateActive: (userId: string, active: boolean) => void }) {
+  const [layout, setLayout] = useStoredLayout("portal.users.layout", "list");
   return (
     <>
       <div className="team-intro">
@@ -25,8 +27,8 @@ export function TeamView({ members, currentUser, saving, onAddMember, onEditMemb
         <article><strong>Somente leitura</strong><p>Consulta demandas, chamados, escala, estoque e pessoas, sem alterar nada.</p></article>
       </div>
       <div className="team-panel">
-        <div className="section-heading team-heading"><div><h2>Usuários cadastrados</h2><p>Crie o usuário e a senha inicial e escolha o perfil. As permissões extras do estoque e da escala ficam na aba Permissões de cada pessoa.</p></div><div className="team-heading-actions"><span>{members.length} {members.length === 1 ? "usuário" : "usuários"}</span><button className="primary-button" onClick={onAddMember}><UserPlus size={16} /> Adicionar membro</button></div></div>
-        <div className="team-table">
+        <div className="section-heading team-heading"><div><h2>Usuários cadastrados</h2><p>Crie o usuário e a senha inicial e escolha o perfil. As permissões extras do estoque e da escala ficam na aba Permissões de cada pessoa.</p></div><div className="team-heading-actions"><span>{members.length} {members.length === 1 ? "usuário" : "usuários"}</span><LayoutToggle value={layout} onChange={setLayout} label="Como mostrar os usuários" /><button className="primary-button" onClick={onAddMember}><UserPlus size={16} /> Adicionar membro</button></div></div>
+        <div className={`team-table ${layout === "cards" ? "cards" : ""}`}>
           <div className="team-table-head"><span>Usuário</span><span>Permissão</span><span>Status</span><span>Entrada</span><span>Ações</span></div>
           {members.map((member) => <div className="team-row" key={member.userId}>
             <div className="member-cell"><MemberVisual member={member} /><div><strong>{member.name}</strong><small>@{member.username || "acesso-pendente"} · {member.email}{member.userId === currentUser?.userId ? " · você" : ""}</small></div></div>

@@ -23,6 +23,7 @@ import { PersonKudos } from "./team-wall";
 import { ActivityHeatmap } from "./activity-heatmap";
 import { PersonProfile } from "./person-profile";
 import { askConfirm } from "./confirm-dialog";
+import { LayoutToggle, useStoredLayout } from "./layout-toggle";
 
 export type Person = { id: number; name: string; email: string; role: "admin" | "member" | "viewer"; active: boolean; avatarIcon: string; avatarKey: string | null; jobTitle: string; phone: string; birthday?: string | null; startedOn?: string | null };
 
@@ -52,6 +53,7 @@ export default function PeopleView({ initialSearch = "", initialTab = "people" }
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const [search, setSearch] = useState(initialSearch);
   const [teamFilter, setTeamFilter] = useState("");
+  const [layout, setLayout] = useStoredLayout("portal.people.layout", "cards");
   const [editingPerson, setEditingPerson] = useState<Person | null>(null);
   const [viewing, setViewing] = useState<Person | null>(null);
   const closeProfile = useCallback(() => setViewing(null), [setViewing]);
@@ -110,13 +112,14 @@ export default function PeopleView({ initialSearch = "", initialTab = "people" }
           {data.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
           <option value="none">Sem time</option>
         </select>
+        <LayoutToggle value={layout} onChange={setLayout} label="Como mostrar as pessoas" />
       </> : data.me.isAdmin && <button className="primary-button people-new" onClick={() => setEditingTeam("new")}><Plus size={16} /> Novo time</button>}
     </div>
 
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
 
     {tab === "assets" ? <AssetsView /> : tab === "onboarding" ? <OnboardingView /> : tab === "absences" ? <AbsencesView people={data.people} /> : tab === "people" ? (
-      people.length ? <div className="people-grid">
+      people.length ? <div className={`people-grid ${layout === "list" ? "list" : ""}`}>
         {people.map((person) => {
           const memberships = teamsOf(person.id);
           const canEdit = data.me.isAdmin || person.id === data.me.id;

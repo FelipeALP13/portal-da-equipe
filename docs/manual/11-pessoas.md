@@ -13,6 +13,7 @@ O diretório da empresa: nome, cargo, contato, times, aniversário, tempo de cas
 ### Como usar
 
 - Busque por nome, cargo ou e-mail e filtre por time.
+- Use **Cartões** ou **Lista** para escolher como ver as pessoas: em cartões (com aniversário e elogios) ou numa lista compacta, uma pessoa por linha. O Portal lembra a sua escolha neste navegador.
 - Clique numa pessoa para abrir o **perfil** (painel lateral): **Disponível hoje** ou ausente, e-mail, **Ligar**, times, contato, aniversário, data de entrada, férias e ausências marcadas, **elogios** recebidos e a atividade do último ano (mapa de calor com demandas concluídas, chamados resolvidos e horas lançadas).
 
 ### Como uma pessoa entra no diretório

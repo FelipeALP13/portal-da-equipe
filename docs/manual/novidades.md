@@ -19,6 +19,7 @@ Como registrar (para quem altera o Portal):
 - **Chat**: **Fundo das conversas** troca o fundo atrás das mensagens por um fundo pronto ou por uma foto sua ([Chat](09-chat.md#fundo-das-conversas)).
 - **Chat**: ligação numa conversa direta agora **toca** para a outra pessoa, em qualquer tela, com **Atender**, **Atender com vídeo** e **Recusar**. Sem resposta em 45 segundos, fica como **Chamada perdida** na conversa e no sino ([Chat](09-chat.md#chamada-perdida)).
 - **Chat**: o **Fundo das conversas** agora acompanha você em qualquer computador ou celular ([Chat](09-chat.md#fundo-das-conversas)).
+- **Pessoas** e **Usuários**: escolha entre **Cartões** e **Lista** ([Pessoas](11-pessoas.md#como-usar), [Administração](17-administracao.md)).
 
 ## 2026-11-27
 

@@ -8,6 +8,8 @@ Este capítulo é para **administradores**. O grupo **Administração** do menu 
 
 Cada pessoa entra com a própria conta, e tudo o que ela faz fica registrado no nome dela. Cargo, telefone e times ficam na área **Pessoas**.
 
+Em **Usuários cadastrados**, **Lista** mostra os usuários numa tabela e **Cartões** mostra um cartão por pessoa, com as mesmas opções (perfil, ativo ou desativado e ações).
+
 ### Cadastrar um usuário
 
 1. Abra **Usuários** e clique em **Adicionar membro**.
