@@ -14,7 +14,7 @@ Este manual explica como usar o Portal da Equipe no dia a dia. Ele foi escrito p
 6. [Projetos e Sprints](06-projetos-e-sprints.md): projetos com farol e linha do tempo, sprints, gráfico de queima e retrospectivas
 7. [Clientes e Incidentes](07-clientes-e-incidentes.md): ficha do cliente, acessos aos sistemas, monitor e incidentes
 8. [Base de conhecimento](08-base-de-conhecimento.md): artigos com as soluções da equipe
-9. [Chat](09-chat.md): canais, conversas diretas, imagens, enquetes, lembretes e mensagens agendadas
+9. [Chat](09-chat.md): canais, conversas diretas, imagens, enquetes, lembretes, mensagens agendadas, chamadas de voz e vídeo e fundo das conversas
 10. [Escala de atendimento](10-escala.md): semanas, equipes, trocas de semana e passagem de plantão
 11. [Pessoas e times](11-pessoas.md): diretório, times, férias e ausências, integração de quem chega, equipamentos e licenças
 12. [Avaliações e metas](12-avaliacoes-e-metas.md): avaliação trimestral, metas, 1:1 e desenvolvimento, pesquisa de clima

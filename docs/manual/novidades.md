@@ -13,6 +13,11 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-11-30
+
+- **Chat**: chamadas de voz e vídeo, com **Mostrar minha tela**, para até 6 pessoas. Clique em **Chamada de voz** ou **Chamada de vídeo** no topo da conversa; quem está na conversa vê **Chamada em andamento** e o botão **Entrar** ([Chat](09-chat.md#chamadas-de-voz-e-vídeo)).
+- **Chat**: **Fundo das conversas** troca o fundo atrás das mensagens por um fundo pronto ou por uma foto sua ([Chat](09-chat.md#fundo-das-conversas)).
+
 ## 2026-11-27
 
 - **Daily**: agora é só na segunda-feira (**Daily de segunda**), com "o que fiz na semana passada" e "o que vou fazer esta semana". Nos outros dias o cartão não aparece ([Visão geral](02-visao-geral.md#daily-de-segunda)).

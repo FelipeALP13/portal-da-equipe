@@ -4,7 +4,7 @@
 
 ## Para que serve
 
-Conversar com a equipe sem sair do Portal: **canais** abertos para todos e **conversas diretas** com uma pessoa. Dá para mandar fotos e GIFs, formatar texto, reagir, criar enquetes, fixar mensagens, agendar envio e transformar uma mensagem em demanda.
+Conversar com a equipe sem sair do Portal: **canais** abertos para todos e **conversas diretas** com uma pessoa. Dá para mandar fotos e GIFs, formatar texto, reagir, criar enquetes, fixar mensagens, agendar envio, transformar uma mensagem em demanda e fazer **chamadas de voz e vídeo** com transmissão de tela.
 
 ## Onde fica
 
@@ -49,6 +49,41 @@ Passe o mouse sobre a mensagem para:
 - **Me lembrar desta mensagem**: escolha **Dia e hora do lembrete** e o sino avisa você;
 - **Virar demanda**: abre uma demanda nova com a mensagem na descrição; escolha **Título**, **Responsável**, **Prazo** e **Prioridade**. A conversa mostra o link para a demanda.
 
+## Chamadas de voz e vídeo
+
+Dá para conversar por voz ou vídeo e mostrar a sua tela, sem sair do Portal. Cabem até **6 pessoas** por chamada.
+
+### Começar ou entrar numa chamada
+
+1. Abra a conversa (canal ou direta).
+2. No topo, clique em **Chamada de voz** (telefone) ou **Chamada de vídeo** (câmera).
+3. Na primeira vez, o navegador pergunta se o Portal pode usar o microfone e a câmera. Clique em **Permitir**.
+
+Numa conversa direta, a outra pessoa recebe um aviso no sino: "Está te ligando". Quem abre a conversa enquanto há uma chamada vê a barra **Chamada em andamento**, com os nomes de quem está nela, e o botão **Entrar**.
+
+### Durante a chamada
+
+A chamada fica numa janela no canto da tela e continua aberta enquanto você usa outras telas do Portal. Nela você tem:
+
+- **Ligar microfone** / **Desligar microfone**;
+- **Ligar câmera** / **Desligar câmera**;
+- **Mostrar minha tela**: o navegador pergunta qual tela, janela ou aba mostrar. **Parar de mostrar a tela** volta para a câmera;
+- **Aumentar** / **Diminuir**: deixa a janela grande ou pequena;
+- **Sair da chamada**.
+
+Se aparecer **Ativar som e vídeo** em cima de alguém, clique para ouvir e ver a pessoa (o navegador às vezes bloqueia o som até você clicar).
+
+Só dá para estar em uma chamada por vez. Ao entrar em outra, o Portal pergunta se você quer sair da atual. Fechar a aba do Portal também tira você da chamada.
+
+## Fundo das conversas
+
+Clique em **Fundo das conversas** (ícone de imagem no topo da conversa) para trocar o fundo atrás das mensagens:
+
+- escolha um fundo pronto: **Padrão**, **Liso**, **Pontos**, **Traço** ou **Degradê**;
+- ou clique em **Sua foto** e escolha uma imagem do computador (PNG, JPG, GIF ou WebP de até 8 MB). Com foto, use **Foto mais suave** para deixar a foto mais clara ou mais escura atrás do texto.
+
+O fundo vale para todas as conversas, só para você e só no navegador onde você escolheu. Em outro computador ou no celular, escolha de novo.
+
 ## Meu status
 
 Em **Meu status**, escolha **Em reunião**, **Almoço**, **Atendendo cliente** ou **Ausente** e por quanto tempo vale (**Vale por**: 30 minutos, 1 hora, 2 horas, até o fim do dia ou sem prazo). Os colegas veem ao lado do seu nome. **Tirar status** limpa. Quem está com o Portal aberto aparece como **Online**.
@@ -62,6 +97,7 @@ O Portal publica sozinho no chat: aniversários, tempo de casa, boas-vindas a qu
 - Conversas diretas só aparecem para as duas pessoas. Nem administradores leem.
 - Administradores podem apagar mensagens de canais (moderação).
 - As conversas ficam fora da cópia de segurança.
+- Chamadas não são gravadas. O som, o vídeo e a tela vão direto entre os computadores de quem está na chamada.
 
 ## Quem pode
 
@@ -72,4 +108,6 @@ O Portal publica sozinho no chat: aniversários, tempo de casa, boas-vindas a qu
 | Editar e arquivar um canal | Qualquer canal | Os que criou | Os que criou |
 | Editar e apagar mensagens | Apaga qualquer mensagem de canal; edita só as suas | As suas | As suas |
 | Criar enquetes e virar demanda | Sim | Sim | Não |
+| Fazer e entrar em chamadas de voz e vídeo | Sim | Sim | Sim |
+| Trocar o fundo das conversas | Sim | Sim | Sim |
 | Configurar a chave de GIFs | Sim | Não | Não |

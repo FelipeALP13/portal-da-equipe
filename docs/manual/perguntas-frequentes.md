@@ -66,6 +66,12 @@ Não. Conversas diretas só aparecem para as duas pessoas. Administradores podem
 **A busca de GIFs não funciona.**
 Ela precisa de uma chave gratuita configurada por um administrador. Enquanto isso, anexe GIFs do computador pelo clipe.
 
+**A chamada não liga o microfone ou a câmera.**
+O navegador precisa de permissão. Clique no cadeado ao lado do endereço do Portal, permita **Microfone** e **Câmera** e entre de novo na chamada ([Chat](09-chat.md#chamadas-de-voz-e-vídeo)).
+
+**A chamada fica em "Conectando…" ou não ouço a outra pessoa.**
+Algumas redes (rede da empresa muito fechada ou internet do celular) bloqueiam a conexão direta entre os computadores. Tente outra rede. Se acontecer sempre, avise o administrador do Portal. Se aparecer **Ativar som e vídeo**, clique nele.
+
 ## Avaliações e clima
 
 **A avaliação é mesmo anônima?**
