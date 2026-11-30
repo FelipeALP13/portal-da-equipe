@@ -4881,4 +4881,15 @@ select option:disabled { color: var(--text-muted); }
 .call-window.big .call-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; }
 .call-window.big .call-strip .call-tile { flex: 0 0 auto; aspect-ratio: 16 / 10; }
 .call-window.big .call-strip .call-tile-initial { width: 52px; height: 52px; font-size: var(--fs-lg); }
+/* A chamada se encaixa na tela do Portal: grande, ocupa só a área de conteúdo (abaixo do topo, ao lado do menu,
+   acompanhando o menu quando ele abre); com o painel de chat aberto, fica ao lado dele. */
+@media (min-width: 761px) {
+  .call-window { transition: left .2s ease, right .2s ease, top .2s ease; }
+  .call-window.big { inset: var(--call-top, 100px) 16px 16px 104px; }
+  .app-shell:has(> .sidebar.glass-menu.expanded) ~ .call-window.big { left: 296px; }
+  .app-shell:has(.community.chat-panel) ~ .call-window { right: calc(min(420px, 100vw) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .call-window { transition: none; } }
+/* No celular, o menu aberto fica por cima da chamada. */
+@media (max-width: 760px) { .app-shell:has(> .sidebar.open) ~ .call-window { z-index: 25; } }
 @media (max-width: 760px) { .call-window.big { inset: 64px 8px 8px 8px; } .call-window.big .call-stage.spotlight { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .call-window.big .call-strip { flex-direction: row; overflow-x: auto; } .call-window.big .call-strip .call-tile { flex: 0 0 120px; } }

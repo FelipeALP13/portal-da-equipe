@@ -81,12 +81,12 @@ O toque de ligação toca mesmo com o som do sino desligado. Para parar, clique 
 
 ### Durante a chamada
 
-A chamada fica numa janela no canto da tela e continua aberta enquanto você usa outras telas do Portal. Nela você tem:
+A chamada fica numa janela no canto da tela e continua aberta enquanto você usa outras telas do Portal. Com o painel do chat aberto ao lado, a janela fica à esquerda dele. Nela você tem:
 
 - **Ligar microfone** / **Desligar microfone**;
 - **Ligar câmera** / **Desligar câmera**;
 - **Mostrar minha tela**: o navegador pergunta qual tela, janela ou aba mostrar. A sua câmera continua ligada junto. **Parar de mostrar a tela** encerra o compartilhamento;
-- **Aumentar** / **Diminuir**: deixa a janela grande (o vídeo ocupa quase a tela toda) ou pequena, no canto;
+- **Aumentar** / **Diminuir**: deixa a janela grande ou pequena, no canto. Grande, ela ocupa a área das telas, abaixo da barra do topo, sem cobrir o menu: quando o menu abre, a chamada se ajusta ao lado dele;
 - **Sair da chamada**.
 
 Quando alguém mostra a tela, ela aparece **em destaque** e as câmeras de todos ficam numa faixa ao lado (ou embaixo, na janela pequena).

@@ -218,6 +218,17 @@ type Frame = { key: string; stream: MediaStream | null; name: string; mic: boole
 
 function CallWindow({ title, snapshot, controls, onLeave }: { title: string; snapshot: CallSnapshot; controls: Controls; onLeave: () => void }) {
   const [big, setBig] = useState(false);
+  const [topbar, setTopbar] = useState(0);
+  // Grande, a janela fica só na área de conteúdo: abaixo da barra do topo (a altura dela muda com a tela).
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".app-shell .topbar");
+    if (!big || !bar) return;
+    const measure = () => setTopbar(Math.round(bar.getBoundingClientRect().height));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [big]);
   const [blocked, setBlocked] = useState(false);
   const onBlocked = useCallback((value: boolean) => setBlocked(value), []);
   const { status, media, peers, local, error } = snapshot;
@@ -235,7 +246,7 @@ function CallWindow({ title, snapshot, controls, onLeave }: { title: string; sna
   ];
   const [spotlight, ...otherScreens] = screens;
   const strip = [...otherScreens, ...cameras];
-  return <section className={`call-window ${big ? "big" : ""}`} aria-label={`Chamada em ${title}`}>
+  return <section className={`call-window ${big ? "big" : ""}`} style={big && topbar ? { "--call-top": `${topbar + 12}px` } as React.CSSProperties : undefined} aria-label={`Chamada em ${title}`}>
     <header><div><strong>{title}</strong><small aria-live="polite">{label}</small></div>
       {blocked && <button type="button" className="call-unblock" onClick={() => { document.querySelectorAll<HTMLAudioElement>(".call-window audio").forEach((audio) => { void audio.play().then(() => setBlocked(false)).catch(() => {}); }); }}>Ativar som</button>}
       <button type="button" className="call-icon" onClick={() => setBig((value) => !value)} aria-label={big ? "Diminuir a chamada" : "Aumentar a chamada"} title={big ? "Diminuir" : "Aumentar"}>{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>

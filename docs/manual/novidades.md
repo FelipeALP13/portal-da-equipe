@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-11-30
 
+- **Chat**: a janela grande da chamada se encaixa no Portal: fica abaixo da barra do topo e ao lado do menu, e se ajusta quando o menu abre ou quando o painel do chat está aberto ([Chat](09-chat.md#durante-a-chamada)).
 - **Chat**: a ligação toca na outra pessoa em um ou dois segundos (antes podia demorar uns 20), mesmo com o Portal numa aba escondida ([Chat](09-chat.md#ligar-para-uma-pessoa-conversa-direta)).
 - **Chat**: ao **Mostrar minha tela**, a sua câmera continua aparecendo; a tela fica em destaque e as câmeras ao lado. A janela grande da chamada agora ocupa quase a tela toda ([Chat](09-chat.md#durante-a-chamada)).
 - **Chat**: chamadas de voz e vídeo, com **Mostrar minha tela**, para até 6 pessoas. Clique em **Chamada de voz** ou **Chamada de vídeo** no topo da conversa; quem está na conversa vê **Chamada em andamento** e o botão **Entrar** ([Chat](09-chat.md#chamadas-de-voz-e-vídeo)).
