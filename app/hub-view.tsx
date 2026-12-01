@@ -60,6 +60,11 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     { key: "stock", icon: <Archive />, label: "Copa: para comprar", value: lowItems.length, detail: lowItems.length ? lowItems.slice(0, 2).map((item) => item.name).join(", ") : "estoque em dia", alert: false, warn: lowItems.length > 0, action: () => onOpen("stock") },
   ];
 
+  // Barra de "em dia" nos dois primeiros números (só no visual novo): quanto do total não está vencido.
+  const barOf: Record<string, number | null> = {
+    tasks: counts && counts.tasks > 0 ? 1 - counts.tasksOverdue / counts.tasks : null,
+    tickets: counts && counts.tickets > 0 ? 1 - counts.ticketsLate / counts.tickets : null,
+  };
   const firstName = currentUser?.name.trim().split(/\s+/)[0] ?? "";
   const lateTickets = counts?.ticketsLate ?? 0;
   const lateTasks = counts?.tasksOverdue ?? 0;
@@ -95,7 +100,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
     <div className="hub-summary">
       {summary.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
-        <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value ?? "—"}</strong><em>{tile.detail}</em></span>
+        <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={glass} />}</strong><em>{tile.detail}</em>{glass && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
         <span className="hub-stat-go" aria-hidden="true">→</span>
       </button>)}
     </div>
@@ -152,7 +157,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
   return <div className="hub">
     {hero}
-    {glass ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje">{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
+    {glass ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje"><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
   </div>;
 }
 
@@ -172,6 +177,47 @@ function HubAgenda({ events, today, onOpen }: { events: AgendaEvent[]; today: st
       </li>;
     })}{list.length > 4 && <li className="more"><button onClick={() => onOpen()}>e mais {list.length - 4}</button></li>}</ul>
   </article>;
+}
+
+/** Número que sobe até o valor (visual novo). Sem animação no clássico nem para quem pede menos movimento. */
+function CountUp({ value, animate }: { value: number; animate: boolean }) {
+  const still = !animate || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [progress, setProgress] = useState(still ? 1 : 0);
+  useEffect(() => {
+    if (still) return;
+    let frame = 0;
+    const started = performance.now(), duration = 700;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - started) / duration);
+      setProgress(1 - Math.pow(1 - t, 3));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, still]);
+  return <>{still ? value : Math.round(value * progress)}</>;
+}
+
+const WEEK_DAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+/** Faixa da semana (visual novo): hoje em destaque e pontinhos nos dias com compromisso. */
+function HubWeek({ events, today, onOpen }: { events: AgendaEvent[]; today: string; onOpen: (eventId?: number) => void }) {
+  const noon = Date.parse(`${today}T12:00:00-03:00`);
+  const weekday = (new Date(noon).getUTCDay() + 6) % 7;
+  const days = WEEK_DAYS.map((label, index) => {
+    const iso = new Date(noon + (index - weekday) * 86400000).toISOString().slice(0, 10);
+    const start = Date.parse(`${iso}T00:00:00-03:00`);
+    const count = expandAgenda(events, start, start + 86400000 - 1).filter((event) => !event.done).length;
+    return { label, iso, day: Number(iso.slice(8, 10)), count };
+  });
+  return <section className="hub-week" aria-label="Semana">
+    <div className="hub-week-head"><h3>Hoje</h3><small suppressHydrationWarning>{todayLong()}</small></div>
+    <ol>{days.map((day) => <li key={day.iso} className={day.iso === today ? "today" : ""}>
+      <button type="button" onClick={() => onOpen()} aria-label={`${day.label}, dia ${day.day}: ${day.count} ${day.count === 1 ? "compromisso" : "compromissos"}`} aria-current={day.iso === today ? "date" : undefined}>
+        <small>{day.label}</small><b>{day.day}</b><span aria-hidden="true">{Array.from({ length: Math.min(day.count, 3) }, (_, dot) => <i key={dot} />)}</span>
+      </button>
+    </li>)}</ol>
+  </section>;
 }
 
 /** Integração em andamento de quem está logado (como quem chega ou como padrinho). */
