@@ -67,6 +67,8 @@ O que muda no visual novo:
 
 - vidro fosco nos cartões, fundo na cor da marca, fonte nova e números grandes;
 - na **Visão geral**, a faixa de boas-vindas e os quatro números em destaque, com a **agenda de hoje** e o **Mural de avisos** numa coluna ao lado;
+- o menu lateral vira uma coluna escura e flutuante, só com ícones (passe o mouse para ver os nomes);
+- o topo mostra a saudação e a data à esquerda e, à direita, a busca, o chat, o sino, a sua foto (abre o **Meu perfil**) e o botão de sair;
 - o menu fica com menos telas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Dentro de cada uma, use as abas no topo da tela para trocar. As telas continuam as mesmas, e os atalhos (como **Ctrl+K**) e os avisos do sino levam ao mesmo lugar.
 
 ## Conectar uma IA (MCP)

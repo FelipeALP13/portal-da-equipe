@@ -33,7 +33,7 @@ import { BrandStroke, WeekStroke } from "./brand-stroke";
 import Smile from "lucide-react/icons/smile";
 import { type CurrentUser, type Item, type Movement, type Schedule, movementCopy, fmt, toForecast, exactDate, ItemVisual, todayLong, isoDateInSaoPaulo, weekLabel, findTeam } from "./dashboard-shared";
 
-function greeting() {
+export function greeting() {
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
   return hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 }
@@ -68,14 +68,19 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     : "nada fora do prazo";
 
   // Visual novo: duas colunas (a principal e a lateral "Hoje", com a agenda); no clássico, tudo na ordem de sempre.
-  const glass = useSkin() === "glass";
   const agendaCard = <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />;
+  const glass = useSkin() === "glass";
   const hero = (
       <section className="hub-hero brand-band">
         <BrandStroke />
         <div className="brand-band-copy">
-          <h2 suppressHydrationWarning>{greeting()}{firstName ? `, ${firstName}` : ""}</h2>
-          <p suppressHydrationWarning>{todayLong()}{pulse ? ` · ${pulse}` : ""}</p>
+          {glass ? <>
+            <h2 suppressHydrationWarning>{pulse ? pulse.charAt(0).toUpperCase() + pulse.slice(1) : "Carregando seu dia"}</h2>
+            <p suppressHydrationWarning>{counts ? `${counts.tasks} ${counts.tasks === 1 ? "demanda sua em aberto" : "demandas suas em aberto"} · ${counts.tickets} ${counts.tickets === 1 ? "chamado" : "chamados"} na fila do time` : "Buscando seus números…"}</p>
+          </> : <>
+            <h2 suppressHydrationWarning>{greeting()}{firstName ? `, ${firstName}` : ""}</h2>
+            <p suppressHydrationWarning>{todayLong()}{pulse ? ` · ${pulse}` : ""}</p>
+          </>}
         </div>
         <WeekStroke today={today} />
         <div className="hub-actions">
