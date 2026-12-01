@@ -6,6 +6,7 @@ import { MyTicketsPanel } from "./tickets-view";
 import LifeBuoy from "lucide-react/icons/life-buoy";
 import NoticeBoard from "./notice-board";
 import { StandupCard } from "./standup-card";
+import { useSkin } from "./use-skin";
 import TeamWall from "./team-wall";
 import CelebrationsCard from "./celebrations-card";
 import { OnboardingCard, useOnboardings } from "./onboarding-view";
@@ -66,20 +67,26 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     ? [lateTickets ? `${lateTickets} ${lateTickets === 1 ? "chamado" : "chamados"} fora do prazo` : "", lateTasks ? `${lateTasks} ${lateTasks === 1 ? "demanda vencida" : "demandas vencidas"}` : ""].filter(Boolean).join(" e ")
     : "nada fora do prazo";
 
-  return <div className="hub">
-    <section className="hub-hero brand-band">
-      <BrandStroke />
-      <div className="brand-band-copy">
-        <h2 suppressHydrationWarning>{greeting()}{firstName ? `, ${firstName}` : ""}</h2>
-        <p suppressHydrationWarning>{todayLong()}{pulse ? ` · ${pulse}` : ""}</p>
-      </div>
-      <WeekStroke today={today} />
-      <div className="hub-actions">
-        {canEdit && <button className="primary-button" onClick={onNewTask}><Plus size={16} /> Nova demanda</button>}
-        {canEdit && <button className="secondary-button" onClick={onNewTicket}><LifeBuoy size={16} /> Abrir chamado</button>}
-        <button className="secondary-button" onClick={onMyDay}><Sun size={16} /> Meu dia</button>
-      </div>
-    </section>
+  // Visual novo: duas colunas (a principal e a lateral "Hoje", com a agenda); no clássico, tudo na ordem de sempre.
+  const glass = useSkin() === "glass";
+  const agendaCard = <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />;
+  const hero = (
+      <section className="hub-hero brand-band">
+        <BrandStroke />
+        <div className="brand-band-copy">
+          <h2 suppressHydrationWarning>{greeting()}{firstName ? `, ${firstName}` : ""}</h2>
+          <p suppressHydrationWarning>{todayLong()}{pulse ? ` · ${pulse}` : ""}</p>
+        </div>
+        <WeekStroke today={today} />
+        <div className="hub-actions">
+          {canEdit && <button className="primary-button" onClick={onNewTask}><Plus size={16} /> Nova demanda</button>}
+          {canEdit && <button className="secondary-button" onClick={onNewTicket}><LifeBuoy size={16} /> Abrir chamado</button>}
+          <button className="secondary-button" onClick={onMyDay}><Sun size={16} /> Meu dia</button>
+        </div>
+      </section>
+  );
+  // Parte de cima: números, mural e agenda (no visual novo, em duas colunas). Parte de baixo: trabalho, equipe e Copa.
+  const top = (<>
 
     <div className="hub-summary">
       {summary.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
@@ -94,13 +101,15 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     <HubPulse enabled={Boolean(currentUser?.active)} onOpen={onOpenPulse} />
 
     <div className="hub-quiet">
-      <NoticeBoard />
+      {!glass && <NoticeBoard />}
       <TeamWall />
-      <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />
+      {!glass && agendaCard}
     </div>
 
     <HubOnboarding enabled={Boolean(currentUser?.active)} onOpen={() => onOpen("people")} />
 
+  </>);
+  const bottom = (<>
     <h3 className="hub-heading">Meu trabalho</h3>
     <div className="hub-work-grid">
       <MyTasksPanel onOpen={onOpenTask} />
@@ -134,6 +143,11 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
         {movements.length ? movements.slice(0, 3).map((movement) => <div className="hub-activity-row" key={movement.id}><span>{movementCopy[movement.type].label.slice(0, 1)}</span><div><strong>{movementCopy[movement.type].label} · {movement.itemName}</strong><small>{movement.createdByName || "Equipe"} · {exactDate(movement.createdAt)}</small></div><b>{fmt(Math.abs(movement.quantity))} {movement.unit}</b></div>) : <p className="hub-calm">Nenhuma movimentação ainda.</p>}
       </article>
     </div>
+  </>);
+
+  return <div className="hub">
+    {hero}
+    {glass ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje">{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
   </div>;
 }
 

@@ -48,7 +48,7 @@ Clique no seu nome no menu lateral (ou busque "Meu perfil" com **Ctrl+K**). Ali 
 - muda a sua **foto ou ícone**, nome, e-mail, cargo e telefone;
 - vê os **seus times** (quem inclui você num time é o administrador);
 - **altera a senha**: preencha a senha atual e a nova (8 ou mais caracteres, com letras e números). Deixe os dois campos vazios para manter a senha;
-- escolhe a **Aparência** (claro, escuro ou automático);
+- escolhe a **Aparência** (claro, escuro ou automático) e o **Visual** (Clássico ou Novo, em teste);
 - liga a **verificação em duas etapas**;
 - liga os **avisos no celular**;
 - vê os **aparelhos conectados** e pode **Sair de todos**;
@@ -58,6 +58,16 @@ Clique no seu nome no menu lateral (ou busque "Meu perfil" com **Ctrl+K**). Ali 
 ## Tema claro e escuro
 
 Em **Meu perfil → Aparência**, escolha **Claro**, **Escuro** ou **Automático** (segue o modo do computador ou do celular). A escolha vale para o navegador em que você está.
+
+## Visual novo (teste)
+
+Em **Meu perfil → Visual**, escolha **Novo (teste)** para experimentar o novo visual do Portal; **Clássico** volta ao visual de sempre. A escolha vale só para o navegador em que você está e dá para trocar quando quiser.
+
+O que muda no visual novo:
+
+- vidro fosco nos cartões, fundo na cor da marca, fonte nova e números grandes;
+- na **Visão geral**, a faixa de boas-vindas e os quatro números em destaque, com a **agenda de hoje** e o **Mural de avisos** numa coluna ao lado;
+- o menu fica com menos telas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Dentro de cada uma, use as abas no topo da tela para trocar. As telas continuam as mesmas, e os atalhos (como **Ctrl+K**) e os avisos do sino levam ao mesmo lugar.
 
 ## Conectar uma IA (MCP)
 

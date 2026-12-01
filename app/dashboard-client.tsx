@@ -36,6 +36,9 @@ import HelpView from "./help-view";
 import PortalReportsView from "./portal-reports-view";
 import NewsDialog from "./news-dialog";
 import { useTabSession } from "./tab-session";
+import { useSkin } from "./use-skin";
+import { SectionTabs } from "./section-tabs";
+import { menuKeyFor, type MergedTab } from "./section-groups";
 import Bug from "lucide-react/icons/bug";
 import CircleHelp from "lucide-react/icons/circle-help";
 import CalendarView from "./calendar-view";
@@ -156,6 +159,13 @@ export default function Home() {
   }
   // Novidades do Portal: abre pelo aviso do sino (a janela também abre sozinha para quem não viu).
   const [newsRequest, setNewsRequest] = useState(0);
+  // Visual novo (teste): o menu junta telas parecidas numa entrada só, com abas no topo da tela.
+  const compactNav = useSkin() === "glass";
+  function goMerged(next: MergedTab) {
+    if (next === "agenda") openAgenda();
+    else if (next === "portalReports") openReports();
+    else go(next);
+  }
   function openView(view: typeof tab | "one_on_ones" | "pulse" | "incidents" | "assets" | "absences" | "chat" | "news") {
     if (view === "news") { setNewsRequest((value) => value + 1); return; }
     if (view === "chat") {
@@ -434,7 +444,7 @@ export default function Home() {
         onMouseLeave={mobileScreen ? undefined : (event) => { setMenuSoon(false); const focused = document.activeElement; if (focused instanceof HTMLElement && event.currentTarget.contains(focused)) focused.blur(); }}
         onFocus={mobileScreen ? undefined : (event) => { if (event.target.matches(":focus-visible")) setMenuSoon(true); }}
         onBlur={mobileScreen ? undefined : (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) setMenuSoon(false); }}>
-        <PortalGlassNav activeKey={tab} expanded={menuExpanded} onExpandedChange={() => { if (mobileScreen) setMobileMenu(false); else setMenuHover((open) => !open); }}
+        <PortalGlassNav activeKey={compactNav ? menuKeyFor(tab) : tab} expanded={menuExpanded} onExpandedChange={() => { if (mobileScreen) setMobileMenu(false); else setMenuHover((open) => !open); }}
           brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />}
           account={{ name: currentUser?.name || "Equipe", detail: currentUser ? `${roleLabel(currentUser.role)} · Meu perfil` : "Carregando acesso", avatar: currentUser ? <MemberVisual member={currentUser} /> : "EQ" }}
           onAccount={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }}
@@ -442,15 +452,15 @@ export default function Home() {
           sections={[
           { items: [
             { key: "hub", label: "Visão geral", icon: <LayoutDashboard />, onClick: () => go("hub") },
-            { key: "agenda", label: "Minha agenda", icon: <NotebookPen />, onClick: () => openAgenda() },
-            { key: "calendar", label: "Calendário", icon: <CalendarDays />, onClick: () => go("calendar") },
+            { key: "agenda", label: compactNav ? "Agenda" : "Minha agenda", icon: <NotebookPen />, onClick: () => openAgenda() },
+            ...(compactNav ? [] : [{ key: "calendar", label: "Calendário", icon: <CalendarDays />, onClick: () => go("calendar") }]),
             { key: "community", label: "Chat", icon: <MessagesSquare />, onClick: () => go("community"), badge: navCounts?.chat ? { count: navCounts.chat, tone: navCounts.chatDirect ? "danger" : "info", title: `${navCounts.chat} ${navCounts.chat === 1 ? "mensagem não lida" : "mensagens não lidas"}${navCounts.chatDirect ? ` (${navCounts.chatDirect} em conversa direta)` : ""}` } : null },
           ] },
           { label: "Trabalho", items: [
             { key: "tasks", label: "Demandas", icon: <ListTodo />, onClick: () => go("tasks"), badge: navCounts ? { count: navCounts.tasks, tone: navCounts.tasksOverdue ? "danger" : "info", title: navCounts.tasksOverdue ? `${navCounts.tasks} suas em aberto, ${navCounts.tasksOverdue} com prazo vencido` : `${navCounts.tasks} suas em aberto` } : null },
             { key: "tickets", label: "Chamados", icon: <LifeBuoy />, onClick: () => openTicket(), badge: navCounts ? { count: navCounts.tickets, tone: navCounts.ticketsLate ? "danger" : "info", title: `${navCounts.tickets} na fila do seu time${navCounts.ticketsUnassigned ? `, ${navCounts.ticketsUnassigned} sem dono` : ""}${navCounts.ticketsLate ? `, ${navCounts.ticketsLate} fora do prazo` : ""}` } : null },
-            { key: "sprints", label: "Sprints e retros", icon: <CalendarRange />, onClick: () => go("sprints") },
-            { key: "projects", label: "Projetos", icon: <FolderKanban />, onClick: () => go("projects") },
+            ...(compactNav ? [] : [{ key: "sprints", label: "Sprints e retros", icon: <CalendarRange />, onClick: () => go("sprints") }]),
+            { key: "projects", label: compactNav ? "Projetos e sprints" : "Projetos", icon: <FolderKanban />, onClick: () => go("projects") },
             { key: "clients", label: "Clientes", icon: <Building2 />, onClick: () => go("clients") },
             { key: "knowledge", label: "Base de conhecimento", icon: <BookOpen />, onClick: () => openKnowledge() },
           ] },
@@ -470,12 +480,12 @@ export default function Home() {
             ] },
           ] },
           { label: "Administração", items: isAdmin ? [
-            { key: "team", label: "Usuários", icon: <UserCog />, onClick: () => go("team") },
-            { key: "admin", label: "Marca e segurança", icon: <ShieldCheck />, onClick: () => go("admin") },
+            { key: "team", label: compactNav ? "Administração" : "Usuários", icon: compactNav ? <ShieldCheck /> : <UserCog />, onClick: () => go("team") },
+            ...(compactNav ? [] : [{ key: "admin", label: "Marca e segurança", icon: <ShieldCheck />, onClick: () => go("admin") }]),
           ] : [] },
           { items: [
             { key: "help", label: "Ajuda", icon: <CircleHelp />, onClick: () => go("help") },
-            { key: "portalReports", label: "Reportar problema", icon: <Bug />, onClick: () => openReports() },
+            ...(compactNav ? [] : [{ key: "portalReports", label: "Reportar problema", icon: <Bug />, onClick: () => openReports() }]),
           ] },
         ]} />
       </aside>
@@ -490,6 +500,7 @@ export default function Home() {
         <section key={dataVersion} className={`content ${tab === "community" ? "content-full" : ""}`}>
           {error && <div className="alert error"><TriangleAlert size={18} /><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
           {notice && <div className="toast"><PackageCheck size={18} />{notice}</div>}
+          {compactNav && <SectionTabs tab={tab} onGo={goMerged} />}
           {stockTab && stockTeams && (stockTeams.length ? <div className="stock-team-bar">
             {stockTeams.length > 1
               ? <label><span>Estoque do time</span><select value={stockTeamId ?? ""} onChange={(event) => chooseStockTeam(Number(event.target.value))}>{stockTeams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>

@@ -13,6 +13,10 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-01
+
+- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o novo visual (vidro fosco, fonte nova, números grandes e a **agenda de hoje** ao lado na Visão geral). Nele o menu fica com menos telas: **Agenda**, **Projetos e sprints**, **Administração** e **Ajuda** juntam duas telas cada, com abas no topo. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
+
 ## 2026-11-30
 
 - **Visão geral**: a **Daily de segunda** fica separada por time, uma aba para cada (ex.: Suporte e Desenvolvimento), com as respostas e os pendentes só daquele time ([Visão geral](02-visao-geral.md#daily-de-segunda)).
