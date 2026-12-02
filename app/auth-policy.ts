@@ -23,3 +23,24 @@ export function passwordPolicyError(value: string) {
 export function validatePassword(value: string) {
   return passwordPolicyError(value) === null;
 }
+
+export const MIN_SETUP_TOKEN_LENGTH = 24;
+
+/** Compara dois segredos pelo resumo (tempo igual, sem revelar onde diferem). */
+async function sameSecret(given: string, expected: string) {
+  const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  const [a, b] = await Promise.all([digest(given), digest(expected)]);
+  let diff = 0;
+  for (let index = 0; index < a.length; index += 1) diff |= a[index] ^ b[index];
+  return diff === 0;
+}
+
+/**
+ * Quem pode criar o primeiro administrador: no computador de desenvolvimento, qualquer um; no Portal publicado,
+ * só quem tem o código de instalação (SETUP_TOKEN, 24+ caracteres). Nada que o navegador mande em cabeçalho
+ * conta: cabeçalho qualquer pessoa inventa.
+ */
+export async function setupAllowed({ devLocal, expected, given }: { devLocal: boolean; expected: string; given: string }) {
+  if (devLocal) return true;
+  return expected.length >= MIN_SETUP_TOKEN_LENGTH && Boolean(given) && sameSecret(given, expected);
+}

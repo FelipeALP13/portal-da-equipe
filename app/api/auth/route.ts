@@ -8,7 +8,7 @@ import { deviceLabel } from "../../session-policy";
 import { isNewPlace, loginPlace, looksLikeRecoveryCode, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, otpauthUri, verifyTotp } from "../../totp";
 import { loadBrand } from "../../brand-store";
 import { writeAudit } from "../../audit";
-import { getChatGPTUser } from "../../chatgpt-auth";
+import { setupAllowed } from "../../auth-policy";
 import {
   checkRateLimit,
   cleanupAuthData,
@@ -42,22 +42,9 @@ function publicMember(member: typeof members.$inferSelect) {
 }
 
 async function setupIsAllowed(setupToken: string) {
-  // Atalho só para o ambiente de desenvolvimento; no site publicado vale o código de instalação.
   const host = (await headers()).get("host") ?? "";
-  if (import.meta.env?.DEV && (host.startsWith("127.0.0.1") || host.startsWith("localhost"))) return true;
-  // Hospedagem própria (Cloudflare): o código secreto definido com "wrangler secret put SETUP_TOKEN".
-  const expected = (env as unknown as { SETUP_TOKEN?: string }).SETUP_TOKEN ?? "";
-  if (expected.length >= 24 && setupToken && await sameSecret(setupToken, expected)) return true;
-  return Boolean(await getChatGPTUser());
-}
-
-/** Compara dois segredos pelo resumo (tempo igual, sem revelar onde diferem). */
-async function sameSecret(given: string, expected: string) {
-  const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-  const [a, b] = await Promise.all([digest(given), digest(expected)]);
-  let diff = 0;
-  for (let index = 0; index < a.length; index += 1) diff |= a[index] ^ b[index];
-  return diff === 0;
+  const devLocal = Boolean(import.meta.env?.DEV) && (host.startsWith("127.0.0.1") || host.startsWith("localhost"));
+  return setupAllowed({ devLocal, expected: (env as unknown as { SETUP_TOKEN?: string }).SETUP_TOKEN ?? "", given: setupToken });
 }
 
 export async function GET() {
