@@ -1,0 +1,34 @@
+import { getDb } from "../../../db";
+import { readJsonBody } from "../../api-input";
+import { writeAudit } from "../../audit";
+import { getSessionMember } from "../../auth-session";
+import { loadModules, saveModules } from "../../modules-store";
+import { hasTrustedOrigin } from "../../request-security";
+
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function GET() {
+  const db = getDb();
+  const member = await getSessionMember(db);
+  if (!member?.active) return json({ error: "Entre com seu usuário e senha." }, 401);
+  return json({ modules: await loadModules(db) });
+}
+
+export async function POST(request: Request) {
+  try {
+    if (!hasTrustedOrigin(request)) return json({ error: "Origem da solicitação não autorizada." }, 403);
+    const body = await readJsonBody(request);
+    if (body instanceof Response) return body;
+    const db = getDb();
+    const member = await getSessionMember(db);
+    if (!member?.active) return json({ error: "Entre com seu usuário e senha." }, 401);
+    if (member.role !== "admin") return json({ error: "Só administradores ligam e desligam módulos." }, 403);
+    if (body.action !== "save" || typeof body.copa !== "boolean" || typeof body.maintenance !== "boolean") return json({ error: "Dados inválidos." }, 400);
+    const modules = await saveModules(db, { copa: body.copa, maintenance: body.maintenance });
+    await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "modules_updated", targetType: "brand", details: `Copa ${modules.copa ? "ligada" : "desligada"}, Manutenção ${modules.maintenance ? "ligada" : "desligada"}` }).catch((error) => console.error("audit log failed", error));
+    return json({ modules });
+  } catch (error) {
+    console.error("modules request failed", error);
+    return json({ error: "Não foi possível salvar agora." }, 500);
+  }
+}

@@ -140,6 +140,11 @@ try {
   }
   await expectStatus("resultados de ciclo inexistente", "member", "GET", "/api/reviews?results=999999", null, 404);
 
+  // Módulos opcionais: só administrador liga e desliga.
+  await expectStatus("ver módulos sem login", null, "GET", "/api/modules", null, 401);
+  await expectStatus("membro desligando módulo", "member", "POST", "/api/modules", { action: "save", copa: false, maintenance: false }, 403);
+  await expectStatus("somente leitura desligando módulo", "viewer", "POST", "/api/modules", { action: "save", copa: false, maintenance: false }, 403);
+
   // 1:1 e plano de desenvolvimento, pesquisa de clima, equipamentos e incidentes.
   for (const path of ["/api/one-on-ones", "/api/pulse", "/api/assets", "/api/incidents", "/api/trends"]) await expectStatus(`ler ${path} sem login`, null, "GET", path, null, 401);
   await expectStatus("marcar 1:1 com quem não lidera", "member", "POST", "/api/one-on-ones", { action: "saveMeeting", memberId: 1, date: "2099-01-01" }, 403);

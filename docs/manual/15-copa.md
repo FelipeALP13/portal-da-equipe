@@ -2,6 +2,8 @@
 
 [← Índice](README.md)
 
+> Este módulo é opcional: um administrador liga ou desliga em [Administração](17-administracao.md#módulos). Se ele não aparece no menu, está desligado.
+
 ## Para que serve
 
 Controlar o que tem na copa (café, açúcar, biscoito, leite, chá...), saber o que comprar antes de acabar e receber os pedidos da equipe. No menu, abra **Estoque**: ele tem **Itens e saldos**, **Pedidos da equipe**, **Planejamento**, **Relatórios** e **Histórico**.

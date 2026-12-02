@@ -2,7 +2,7 @@ import { and, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { headers } from "next/headers";
 import { env } from "cloudflare:workers";
 import { getDb } from "../../../db";
-import { loginChallenges, loginPlaces, members, notifications } from "../../../db/schema";
+import { appSettings, loginChallenges, loginPlaces, members, notifications } from "../../../db/schema";
 import { sealSecret, openSecret } from "../../secret-key";
 import { deviceLabel } from "../../session-policy";
 import { isNewPlace, loginPlace, looksLikeRecoveryCode, newRecoveryCodes, newTotpSecret, normalizeRecoveryCode, otpauthUri, verifyTotp } from "../../totp";
@@ -29,6 +29,8 @@ import {
 } from "../../auth-session";
 import { clientIp, hasTrustedOrigin } from "../../request-security";
 import { readJsonBody } from "../../api-input";
+import { NEW_INSTALL_MODULES } from "../../modules";
+import { saveModules } from "../../modules-store";
 
 function publicMember(member: typeof members.$inferSelect) {
   return {
@@ -261,6 +263,9 @@ export async function POST(request: Request) {
       const [member] = existingAdmin
         ? await db.update(members).set({ name, email, username, passwordHash: hash, passwordSalt: salt, active: true }).where(eq(members.id, existingAdmin.id)).returning()
         : await db.insert(members).values({ userId: `admin:${crypto.randomUUID()}`, name, email, username, passwordHash: hash, passwordSalt: salt, role: "admin", permissions: "{}", active: true }).returning();
+      // Instalação nova nasce com os módulos opcionais desligados (quem já tinha escolhido mantém).
+      const [chosen] = await db.select({ key: appSettings.key }).from(appSettings).where(eq(appSettings.key, "modules")).limit(1);
+      if (!chosen && !existingAdmin) await saveModules(db, NEW_INSTALL_MODULES);
       await createSession(member.id, db);
       await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "initial_admin_configured", targetType: "member", targetId: member.id });
       return Response.json({ member: publicMember(member) }, { status: 201 });

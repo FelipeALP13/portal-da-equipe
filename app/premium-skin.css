@@ -366,3 +366,5 @@ html[data-skin="premium"] .login-input input[autocomplete="one-time-code"] { min
 html[data-skin="premium"] :is(.team-intro, .schedule-toolbar) { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 html[data-skin="premium"] .team-intro > div > p:last-child { color: var(--text-muted); }
 html[data-skin="premium"] .team-intro-icon { color: var(--brand-text); background: var(--brand-soft); box-shadow: none; }
+html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

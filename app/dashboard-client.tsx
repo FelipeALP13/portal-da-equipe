@@ -37,6 +37,7 @@ import PortalReportsView from "./portal-reports-view";
 import NewsDialog from "./news-dialog";
 import { useTabSession } from "./tab-session";
 import { useSkin } from "./use-skin";
+import { useModules } from "./modules-context";
 import { BottomBar, PremiumMenu, useMenuCollapsed } from "./premium-menu";
 import { SectionTabs } from "./section-tabs";
 import { menuKeyFor, type MergedTab } from "./section-groups";
@@ -142,6 +143,8 @@ export default function Home() {
 
   // Menu lateral: troca de tela (os itens do estoque mantêm o submenu aberto) e fecha o menu no celular.
   function go(next: typeof tab, keepStock = false) {
+    // Módulo desligado: atalhos antigos (avisos do sino, links) caem na Visão geral.
+    if ((!modules.copa && ["stock", "requests", "planning", "reports", "history"].includes(next)) || (!modules.maintenance && next === "maintenance")) next = "hub";
     if (next === "reviews") setReviewsTab((current) => ({ tab: "review", key: current.key + 1 }));
     setSubTab((current) => ({ clients: "clients", people: "people", key: current.key + 1 }));
     setTab(next);
@@ -162,6 +165,7 @@ export default function Home() {
   const [newsRequest, setNewsRequest] = useState(0);
   // Visual novo (teste): o menu junta telas parecidas numa entrada só, com abas no topo da tela.
   const premium = useSkin() === "premium";
+  const { modules } = useModules();
   const [menuCollapsed, setMenuCollapsed] = useMenuCollapsed();
   function goMerged(next: MergedTab) {
     if (next === "agenda") openAgenda();
@@ -408,7 +412,7 @@ export default function Home() {
     { id: "new-ticket", label: "Abrir chamado", hint: "Criar", keywords: "novo chamado pedido suporte ticket", icon: LifeBuoy, run: () => { openTicket(); setNewTicketRequest((value) => value + 1); } },
     { id: "new-event", label: "Novo compromisso", hint: "Criar", keywords: "criar agenda reuniao anotacao lembrete teams meet", icon: NotebookPen, run: () => { openAgenda(); requestCreate("agenda"); } },
     { id: "new-absence", label: "Pedir ausência", hint: "Criar", keywords: "ferias folga atestado ausencia licenca", icon: CalendarOff, run: () => { openView("absences"); requestCreate("absence"); } },
-    { id: "new-copa", label: "Pedido da copa", hint: "Criar", keywords: "copa cafe pedir item lanche faltando", icon: Coffee, run: () => { go("requests", true); requestCreate("copa"); } },
+    ...(modules.copa ? [{ id: "new-copa", label: "Pedido da copa", hint: "Criar", keywords: "copa cafe pedir item lanche faltando", icon: Coffee, run: () => { go("requests", true); requestCreate("copa"); } }] : []),
     { id: "new-report", label: "Reportar problema no Portal", hint: "Criar", keywords: "erro bug defeito sugestao melhoria problema sistema portal", icon: Bug, run: () => openReports(true) },
   ] : [];
   // O "+ Criar" não repete o que a tela aberta já cria com botão próprio (na Visão geral: demanda e chamado).
@@ -427,7 +431,7 @@ export default function Home() {
     { id: "go-knowledge", label: "Base de conhecimento", hint: "Ir para", keywords: "artigos tutorial ajuda", icon: BookOpen, run: () => openKnowledge() },
     { id: "go-projects", label: "Projetos", hint: "Ir para", keywords: "linha do tempo gantt", icon: FolderKanban, run: () => go("projects") },
     { id: "go-reviews", label: "Avaliações e metas", hint: "Ir para", keywords: "1:1 clima okr", icon: ClipboardCheck, run: () => go("reviews") },
-    { id: "go-stock", label: "Estoque da copa", hint: "Ir para", keywords: "cafe compras itens", icon: PackageCheck, run: () => go("stock", true) },
+    ...(modules.copa ? [{ id: "go-stock", label: "Estoque da copa", hint: "Ir para", keywords: "cafe compras itens", icon: PackageCheck, run: () => go("stock", true) }] : []),
     { id: "profile", label: "Meu perfil", hint: "Abrir", keywords: "senha foto tema escuro notificacoes", icon: UserCog, run: () => { if (currentUser) setModal({ kind: "profile" }); } },
     { id: "go-reports", label: "Problemas do Portal", hint: "Ir para", keywords: "erro bug defeito sugestao relato reportar", icon: Bug, run: () => openReports() },
     { id: "go-help", label: "Ajuda: manual do Portal", hint: "Ir para", keywords: "ajuda manual como usar duvida passo a passo permissao", icon: CircleHelp, run: () => go("help") },
@@ -459,16 +463,16 @@ export default function Home() {
             { key: "reviews", label: "Avaliações e metas", icon: <ClipboardCheck />, onClick: () => go("reviews") },
             { key: "people", label: "Pessoas", icon: <Contact />, onClick: () => { setPersonSearch(""); go("people"); } },
             { key: "panel", label: "Painel", icon: <Gauge />, onClick: () => go("panel") },
-            { key: "maintenance", label: "Manutenção", icon: <Wrench />, onClick: () => go("maintenance") },
+            ...(modules.maintenance ? [{ key: "maintenance", label: "Manutenção", icon: <Wrench />, onClick: () => go("maintenance") }] : []),
           ] },
-          { label: "Copa", items: [
+          { label: "Copa", items: modules.copa ? [
             { key: "stock-module", label: "Estoque", icon: <PackageCheck />, open: stockMenu, onClick: () => setStockMenu((open) => !open), children: [
               { key: "stock", label: "Itens e saldos", icon: null, onClick: () => go("stock", true) },
               { key: "requests", label: "Pedidos da equipe", icon: null, onClick: () => go("requests", true) },
               ...(permissions.viewPlanning ? [{ key: "planning", label: "Planejamento", icon: null, onClick: () => go("planning", true) }] : []),
               ...(permissions.viewHistory ? [{ key: "reports", label: "Relatórios", icon: null, onClick: () => go("reports", true) }, { key: "history", label: "Histórico", icon: null, onClick: () => go("history", true) }] : []),
             ] },
-          ] },
+          ] : [] },
           { label: "Administração", items: isAdmin ? [
             { key: "team", label: premium ? "Administração" : "Usuários", icon: premium ? <ShieldCheck /> : <UserCog />, onClick: () => go("team") },
             ...(premium ? [] : [{ key: "admin", label: "Marca e segurança", icon: <ShieldCheck />, onClick: () => go("admin") }]),

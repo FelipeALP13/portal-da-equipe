@@ -91,6 +91,7 @@ const actions: Record<string, { label: string; group: AuditGroup; sensitive?: bo
   data_exported: { label: "Exportou dados em planilha", group: "data", sensitive: true },
   data_imported: { label: "Importou dados de planilha", group: "data", sensitive: true },
   backup_downloaded: { label: "Baixou a cópia de segurança", group: "data", sensitive: true },
+  modules_updated: { label: "Ligou ou desligou módulos", group: "data", sensitive: true },
   brand_updated: { label: "Mudou a marca do Portal", group: "data", sensitive: true },
   brand_logo_updated: { label: "Mudou o logo do Portal", group: "data", sensitive: true },
   audit_exported: { label: "Exportou o histórico de ações", group: "data" },

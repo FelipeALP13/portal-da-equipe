@@ -11,6 +11,7 @@ import { IntegrationsPanel } from "./integrations-panel";
 import ExportPanel from "./export-panel";
 import { AiSettingsPanel } from "./ai-panels";
 import { BrandPanel } from "./brand-panel";
+import { ModulesPanel } from "./modules-panel";
 
 type Entry = { id: number; actorName: string; action: string; label: string; group: AuditGroup; sensitive: boolean; targetType: string; targetId: string | null; details: string; createdAt: string };
 
@@ -114,6 +115,7 @@ export default function AdminView() {
     </section>
 
     <BrandPanel />
+    <ModulesPanel />
     <IntegrationsPanel />
     <ExportPanel />
     <AiSettingsPanel />

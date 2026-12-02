@@ -61,6 +61,15 @@ Muda nome, logo e cor para toda a equipe, sem precisar publicar uma versão nova
 
 **Desfazer** volta ao que estava; **Restaurar padrão** volta à marca original.
 
+### Módulos
+
+Em **Marca e segurança → Módulos**, o administrador liga ou desliga as partes opcionais do Portal: **Copa: estoque e compras** e **Manutenção do escritório**.
+
+- Desligado, o módulo some do menu, da Visão geral, do **+ Criar** e da busca, para toda a equipe.
+- Nada é apagado: ao ligar de novo, os dados voltam como estavam.
+- Quem já está com o Portal aberto vê a mudança ao recarregar a página.
+- Numa instalação nova os dois vêm desligados. Em quem já usava o Portal, continuam ligados.
+
 ### Cópia de segurança
 
 O botão da **Cópia de segurança** gera um arquivo Excel com todos os dados do Portal, uma aba por tabela. Ficam de fora: senhas, chaves e sessões de login, as senhas dos sistemas dos clientes, as conversas do chat, a nota privada do 1:1 e o registro de quem já avaliou quem. Recomendado uma vez por semana.

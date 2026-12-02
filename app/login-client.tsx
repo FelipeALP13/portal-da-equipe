@@ -11,9 +11,11 @@ import { useRouter } from "next/navigation";
 import { BrandLogo, useBrand } from "./brand-context";
 import { markTabSignedIn } from "./tab-session";
 import { BrandStroke } from "./brand-stroke";
+import { useModules } from "./modules-context";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { modules } = useModules();
   const { brand } = useBrand();
   const [setupRequired, setSetupRequired] = useState<boolean | null>(null);
   const [name, setName] = useState("");
@@ -80,11 +82,11 @@ export default function LoginScreen() {
           <div className="login-brand"><span className={brand.logoUrl ? "has-logo" : undefined}><BrandLogo fallback={<UsersRound />} /></span><div><strong>{brand.name}</strong>{brand.tagline && <small>{brand.tagline}</small>}</div></div>
           
           <h1>{setupRequired ? "Vamos criar o primeiro acesso" : "Tudo da equipe em um só lugar"}</h1>
-          <p>{setupRequired ? "Cadastre o administrador. Depois você poderá criar os usuários da equipe e definir cada permissão." : "Demandas, chamados entre os times, escala e estoque da copa, sem depender de planilhas e grupos separados."}</p>
+          <p>{setupRequired ? "Cadastre o administrador. Depois você poderá criar os usuários da equipe e definir cada permissão." : `Demandas, chamados entre os times, ${modules.copa ? "escala e estoque da copa" : "clientes e escala"}, sem depender de planilhas e grupos separados.`}</p>
           <div className="login-benefits" aria-label="O que tem no portal">
             <span><Check size={15} /> Demandas e chamados entre os times</span>
             <span><Check size={15} /> Escala de atendimento e avisos</span>
-            <span><Check size={15} /> Estoque da copa e pessoas da empresa</span>
+            <span><Check size={15} /> {modules.copa ? "Estoque da copa e pessoas da empresa" : "Pessoas, projetos e base de conhecimento"}</span>
           </div>
         </div>
 

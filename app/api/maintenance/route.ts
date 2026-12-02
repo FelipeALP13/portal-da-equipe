@@ -8,6 +8,8 @@ import { cleanMultiline } from "../../tasks";
 import { hasPermission } from "../../member-permissions";
 import { snippet } from "../../notifications";
 import { canChangeStatus, isActiveMaintenance, isMaintenanceCategory, isMaintenancePriority, isMaintenanceStatus, maintenanceCategory, maintenanceStatusLabels, MAX_MAINTENANCE_LOCATION, MAX_MAINTENANCE_TEXT, MAX_MAINTENANCE_TITLE, sortMaintenance } from "../../maintenance-tools";
+import { MODULE_OFF_MESSAGE } from "../../modules";
+import { loadModules } from "../../modules-store";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -42,6 +44,7 @@ export async function GET() {
     const db = getDb();
     const member = await getSessionMember(db);
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
+    if (!(await loadModules(db)).maintenance) return json({ error: MODULE_OFF_MESSAGE }, 403);
     const since = new Date(Date.now() - 180 * 86400000).toISOString();
     const rows = await db.select().from(maintenanceRequests)
       .where(or(inArray(maintenanceRequests.status, ["open", "in_progress", "waiting"]), gte(maintenanceRequests.updatedAt, since)))
@@ -77,6 +80,7 @@ export async function POST(request: Request) {
     if (member.role === "viewer") return json({ error: "Seu perfil pode apenas visualizar." }, 403);
     const body = await readJsonBody(request);
     if (body instanceof Response) return body;
+    if (!(await loadModules(db)).maintenance) return json({ error: MODULE_OFF_MESSAGE }, 403);
     const action = String(body.action ?? "");
     const now = new Date().toISOString();
     const handler = isHandler(member);

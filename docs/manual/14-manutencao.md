@@ -2,6 +2,8 @@
 
 [← Índice](README.md)
 
+> Este módulo é opcional: um administrador liga ou desliga em [Administração](17-administracao.md#módulos). Se ele não aparece no menu, está desligado.
+
 ## Para que serve
 
 Pedir conserto de algo no escritório (ar-condicionado pingando, lâmpada queimada, internet caindo) e acompanhar até resolver. Quem cuida da manutenção recebe um aviso a cada pedido novo.

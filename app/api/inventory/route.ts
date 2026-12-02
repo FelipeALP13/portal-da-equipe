@@ -13,6 +13,8 @@ import { crossedLow, parseTripLines } from "../../copa-tools";
 import { alertLowStock } from "../../copa-alerts";
 import { loadStockTeams, resolveStockTeam } from "../../stock-teams";
 import { canUseStockTeam } from "../../stock-team-rules";
+import { MODULE_OFF_MESSAGE } from "../../modules";
+import { loadModules } from "../../modules-store";
 
 type MovementType = "purchase" | "open" | "consume" | "adjust";
 
@@ -234,6 +236,8 @@ export async function POST(request: Request) {
     const db = getDb();
     const currentMember = await requireMember(db);
     if (!currentMember.active) return Response.json({ error: "Seu acesso ao sistema está desativado." }, { status: 403 });
+    // Esta rota também cuida de pessoas e escala: só as ações de estoque dependem do módulo da Copa.
+    if (["addItem", "updateItem", "deleteItem", "movement", "purchaseBatch", "seed"].includes(action) && !(await loadModules(db)).copa) return Response.json({ error: MODULE_OFF_MESSAGE }, { status: 403 });
 
     if (action === "updateProfile") {
       const name = String(body.name ?? "").trim();

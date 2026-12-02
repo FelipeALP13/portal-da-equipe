@@ -12,6 +12,8 @@ import ModalAccessibility from "./modal-accessibility";
 import ConfirmHost from "./confirm-dialog";
 import { THEME_BOOT_SCRIPT } from "./theme";
 import { loadBrand } from "./brand-store";
+import { loadModules } from "./modules-store";
+import { ModulesProvider } from "./modules-context";
 import { DEFAULT_BRAND_COLOR, brandCss, brandIconUrl, brandLogoUrl, brandPalette } from "./brand-theme";
 import { BRAND_STYLE_ID, BrandProvider } from "./brand-context";
 
@@ -56,6 +58,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const brand = await loadBrand();
+  const modules = await loadModules();
   const initial = { name: brand.name, shortName: brand.shortName, tagline: brand.tagline, color: brand.color, logoUrl: brandLogoUrl(brand), updatedAt: brand.updatedAt };
   return (
     <html lang="pt-BR" suppressHydrationWarning>
@@ -64,7 +67,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <style id={BRAND_STYLE_ID} dangerouslySetInnerHTML={{ __html: brandCss(brand.color) }} />
       </head>
-      <body><BrandProvider initial={initial}>{children}</BrandProvider><PwaRegister /><ModalAccessibility /><ConfirmHost /></body>
+      <body><BrandProvider initial={initial}><ModulesProvider initial={modules}>{children}</ModulesProvider></BrandProvider><PwaRegister /><ModalAccessibility /><ConfirmHost /></body>
     </html>
   );
 }

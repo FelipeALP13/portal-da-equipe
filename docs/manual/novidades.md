@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-02
 
+- **Módulos opcionais**: o administrador pode ligar ou desligar a **Copa** e a **Manutenção** em Marca e segurança. Para quem já usava, nada muda: continuam ligados ([Administração](17-administracao.md#módulos)).
 - Textos mais gerais no **Painel da liderança**, na importação de planilhas e na integração com o atendimento automático, e a escala nasce vazia em instalações novas ([Administração](17-administracao.md)).
 
 ## 2026-12-01

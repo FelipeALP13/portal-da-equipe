@@ -7,6 +7,7 @@ import LifeBuoy from "lucide-react/icons/life-buoy";
 import NoticeBoard from "./notice-board";
 import { StandupCard } from "./standup-card";
 import { useSkin } from "./use-skin";
+import { useModules } from "./modules-context";
 import HubTrends from "./hub-trends";
 import TeamWall from "./team-wall";
 import CelebrationsCard from "./celebrations-card";
@@ -66,6 +67,8 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     tasks: counts && counts.tasks > 0 ? 1 - counts.tasksOverdue / counts.tasks : null,
     tickets: counts && counts.tickets > 0 ? 1 - counts.ticketsLate / counts.tickets : null,
   };
+  const { modules } = useModules();
+  const tiles = summary.filter((tile) => tile.key !== "stock" || modules.copa);
   const firstName = currentUser?.name.trim().split(/\s+/)[0] ?? "";
   const lateTickets = counts?.ticketsLate ?? 0;
   const lateTasks = counts?.tasksOverdue ?? 0;
@@ -98,8 +101,8 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
   );
   // Blocos da tela: o visual clássico e o novo usam os mesmos, em ordens diferentes.
   const summaryBlock = (
-    <div className="hub-summary">
-      {summary.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
+    <div className={`hub-summary ${tiles.length < 4 ? "three" : ""}`}>
+      {tiles.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
         <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={premium} />}</strong><em>{tile.detail}</em>{premium && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
         <span className="hub-stat-go" aria-hidden="true">→</span>
       </button>)}
@@ -146,7 +149,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
       <CelebrationsCard today={today} onOpenPeople={() => onOpen("people")} />
     </div>
 
-    <h3 className="hub-heading">Copa</h3>
+    {modules.copa && <><h3 className="hub-heading">Copa</h3>
     <div className="hub-team-grid">
       <article className="hub-card">
         <div className="hub-panel-title"><div><span><Archive /></span><div><h3>Para comprar</h3><p>{items.length} itens no estoque</p></div></div><button onClick={() => onOpen("stock")}>Abrir estoque</button></div>
@@ -156,7 +159,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
         <div className="hub-panel-title"><div><span><History /></span><div><h3>Últimas movimentações</h3><p>Atividade recente da copa</p></div></div></div>
         {movements.length ? movements.slice(0, 3).map((movement) => <div className="hub-activity-row" key={movement.id}><span>{movementCopy[movement.type].label.slice(0, 1)}</span><div><strong>{movementCopy[movement.type].label} · {movement.itemName}</strong><small>{movement.createdByName || "Equipe"} · {exactDate(movement.createdAt)}</small></div><b>{fmt(Math.abs(movement.quantity))} {movement.unit}</b></div>) : <p className="hub-calm">Nenhuma movimentação ainda.</p>}
       </article>
-    </div>
+    </div></>}
   </>);
 
   return <div className="hub">

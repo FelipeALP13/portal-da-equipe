@@ -10,6 +10,8 @@ import { findSameRequest, MAX_REQUEST_NOTE, parseCopaAlerts, requestTitleError, 
 import { buyerIds, loadCopaAlerts, notifyCopa, saveCopaAlerts } from "../../copa-alerts";
 import { loadStockTeams, resolveStockTeam } from "../../stock-teams";
 import { pickStockTeam } from "../../stock-team-rules";
+import { MODULE_OFF_MESSAGE } from "../../modules";
+import { loadModules } from "../../modules-store";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -43,6 +45,7 @@ export async function GET(request: Request) {
     const member = await getSessionMember(db);
     if (!member) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
     if (!member.active) return json({ error: "Seu acesso ao sistema está desativado." }, 403);
+    if (!(await loadModules(db)).copa) return json({ error: MODULE_OFF_MESSAGE }, 403);
     const manager = canManage(member);
     // Cada time tem o próprio estoque e os próprios pedidos.
     const teamId = (await resolveStockTeam(db, member, new URL(request.url).searchParams.get("team"))).stockTeamId ?? -1;
@@ -100,6 +103,7 @@ export async function POST(request: Request) {
     if (!member.active) return json({ error: "Seu acesso ao sistema está desativado." }, 403);
     const body = await readJsonBody(request);
     if (body instanceof Response) return body;
+    if (!(await loadModules(db)).copa) return json({ error: MODULE_OFF_MESSAGE }, 403);
     const action = String(body.action ?? "");
     const now = new Date().toISOString();
     const manager = canManage(member);
