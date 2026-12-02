@@ -184,7 +184,8 @@ html[data-skin="glass"] .topbar-avatar .avatar { width: 100%; height: 100%; bord
 html[data-skin="glass"] .topbar-avatar:hover { border-color: var(--brand); }
 html[data-skin="glass"] .topbar-logout { display: grid; width: 40px; height: 40px; padding: 0; place-items: center; border: 1px solid var(--glass-edge); border-radius: 50%; color: var(--text-muted); background: var(--glass-fill); cursor: pointer; }
 html[data-skin="glass"] .topbar-logout:hover { color: var(--text); border-color: var(--brand); }
-html[data-skin="glass"] :is(.bell-button, .chat-panel-button, .data-tools-button) { width: 44px; height: 44px; border-radius: 50%; }
+html[data-skin="glass"] :is(.bell-button, .chat-panel-button) { width: 44px; height: 44px; border-radius: 50%; }
+html[data-skin="glass"] .data-tools-button { height: 44px; padding-inline: 18px; border-radius: 999px; }
 html[data-skin="glass"] .topbar-search { height: 44px; min-width: min(300px, 26vw); padding-inline: 16px; }
 
 /* ---- Menu lateral: coluna escura e flutuante, só com ícones, ativo em círculo claro ---- */
@@ -232,3 +233,37 @@ html[data-skin="glass"] .hub-week li span i { width: 4px; height: 4px; border-ra
 html[data-skin="glass"] .hub-week li.today button { color: #fff; background: var(--glass-ink); }
 html[data-skin="glass"] .hub-week li.today small { color: rgb(255 255 255 / .86); }
 html[data-skin="glass"] .hub-week li.today span i { background: #fff; }
+
+/* ---- Telas internas: controles em pílula, listas e números em vidro ---- */
+html[data-skin="glass"] :is(.tasks-scope, .tasks-view-toggle) { padding: 4px; border: 1.25px solid var(--glass-edge); border-radius: 999px; background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-light); }
+html[data-skin="glass"] :is(.tasks-scope, .tasks-view-toggle) button { min-height: 34px; border-radius: 999px; }
+html[data-skin="glass"] :is(.tasks-scope, .tasks-view-toggle) button.active { color: #fff; background: var(--glass-ink); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .5); }
+html[data-skin="glass"] :is(.tasks-scope, .tasks-view-toggle) button.active :is(svg, span, b, em) { color: #fff; }
+html[data-skin="glass"] :is(.tasks-search, .filter-select, .tasks-filters select, .content select) { min-height: 42px; border: 1.25px solid var(--glass-edge); border-radius: 999px; background-color: var(--glass-fill-strong); }
+html[data-skin="glass"] :is(.filter-select, .tasks-filters select, .content select) { padding-inline: 14px; }
+html[data-skin="glass"] .tasks-search input { border: 0; background: transparent; }
+html[data-skin="glass"] :is(.primary-button, .secondary-button) { border-radius: 999px; }
+html[data-skin="glass"] .content .primary-button { box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--brand) 85%, #000); }
+html[data-skin="glass"] :is(.task-list, .ticket-list) { overflow: hidden; border: 1.25px solid var(--glass-edge); border-radius: var(--radius-xl); background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-light), var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+html[data-skin="glass"] .task-group { border: 0; background: transparent; box-shadow: none; }
+html[data-skin="glass"] .task-group-head { background: color-mix(in srgb, var(--brand) 9%, transparent); }
+html[data-skin="glass"] :is(.task-row, .ticket-row) { background: transparent; transition: background .18s ease; }
+html[data-skin="glass"] :is(.task-row, .ticket-row):hover { background: var(--glass-fill-strong); }
+html[data-skin="glass"] .ticket-stats > * { padding: 22px 24px; border: 1.25px solid var(--glass-edge); border-radius: var(--radius-xl); background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-light), var(--glass-shadow); }
+html[data-skin="glass"] .ticket-stats > * strong { font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+html[data-skin="glass"] .ticket-stats > :first-child { color: #fff; border-color: rgb(255 255 255 / .3); background: linear-gradient(152deg, color-mix(in srgb, var(--brand) 66%, var(--brand-deep)), var(--brand-deep) 135%); }
+html[data-skin="glass"] .ticket-stats > :first-child * { color: #fff; }
+
+/* ---- Entrada: a primeira tela que um cliente vê ---- */
+html[data-skin="glass"] .login-page { background: transparent; }
+html[data-skin="glass"] .login-layout { overflow: hidden; border: 1.25px solid var(--glass-edge); border-radius: 36px; background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-light), 0 60px 110px -50px color-mix(in srgb, var(--brand) 70%, #000); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+html[data-skin="glass"] .login-welcome { background: linear-gradient(150deg, var(--brand-deep) 0%, color-mix(in srgb, var(--brand) 62%, var(--brand-deep)) 52%, var(--brand) 100%); }
+html[data-skin="glass"] .login-welcome h1 { font-weight: 300; letter-spacing: -.035em; }
+html[data-skin="glass"] .login-page .login-welcome .login-benefits span { min-height: 42px; padding-inline: 16px; border-color: rgb(255 255 255 / .34); border-radius: 999px; color: #fff; background: rgb(7 22 65 / .34); }
+html[data-skin="glass"] .login-form { background: transparent; }
+html[data-skin="glass"] .login-input { border-radius: 999px; background: var(--glass-fill-strong); }
+html[data-skin="glass"] .login-form input:not([type="checkbox"]) { border-radius: 999px; }
+html[data-skin="glass"] .login-input input { background: transparent; }
+html[data-skin="glass"] .login-submit { min-height: 52px; border-radius: 999px; box-shadow: 0 18px 32px -16px color-mix(in srgb, var(--brand) 90%, #000); }
+html[data-skin="glass"][data-theme="dark"] :is(.tasks-scope, .tasks-view-toggle) button.active { color: var(--on-brand); background: var(--brand); }
+html[data-skin="glass"][data-theme="dark"] :is(.tasks-scope, .tasks-view-toggle) button.active :is(svg, span, b, em) { color: var(--on-brand); }
