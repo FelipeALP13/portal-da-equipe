@@ -83,7 +83,7 @@ html[data-skin="premium"] .topbar-date { display: block; color: var(--text-muted
 html[data-skin="premium"] .role-chip { display: none; }
 html[data-skin="premium"] :is(.topbar-search, .data-tools-button, .bell-button, .chat-panel-button) { height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: none; }
 html[data-skin="premium"] :is(.bell-button, .chat-panel-button) { width: var(--control-h); }
-html[data-skin="premium"] .topbar-search { min-width: min(280px, 24vw); }
+@media (min-width: 761px) { html[data-skin="premium"] .topbar-search { min-width: min(280px, 24vw); } }
 /* Uma ação principal por tela: onde a tela já tem o seu botão, "+ Criar" fica discreto. */
 html[data-skin="premium"] .app-shell:has(.content .primary-button) .create-menu-button { border-color: var(--border-strong); color: var(--text-secondary); background: var(--surface); box-shadow: none; }
 html[data-skin="premium"] .topbar-account { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); }
@@ -297,3 +297,72 @@ html[data-skin="premium"] .task-drawer-icon { width: var(--control-h-sm); height
 }
 /* celular: sem urgência marcada, o título do chamado usa a largura toda */
 @media (max-width: 760px) { html[data-skin="premium"] .ticket-row .urgency-badge.is-quiet { display: none; } }
+
+/* ---- Demais telas (etapa 5) ---- */
+/* Estoque e Escala: blocos de destaque viram superfície sólida, como o resto */
+html[data-skin="premium"] .overview-hero { border: 1px solid var(--border); border-radius: var(--radius-xl); color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm); }
+html[data-skin="premium"] .overview-hero > .brand-stroke { display: none; }
+html[data-skin="premium"] .overview-hero :is(h2, h3, p, .hero-date, .hero-joke strong, .hero-status strong) { color: var(--text); }
+html[data-skin="premium"] .overview-hero :is(.hero-date, p, .hero-joke small, .hero-status small, .hero-status p) { color: var(--text-muted); }
+html[data-skin="premium"] .overview-hero :is(.hero-joke, .hero-status) { border: 1px solid var(--border); background: var(--surface-alt); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-skin="premium"] .overview-hero .quick-actions button { min-height: var(--control-h); border: 1px solid var(--border-strong); color: var(--text-secondary); background: var(--surface); }
+html[data-skin="premium"] .overview-hero .quick-actions button:hover { background: var(--surface-sunken); }
+html[data-skin="premium"] .overview-hero .quick-actions button:disabled { color: var(--text-muted); background: var(--surface-sunken); opacity: .6; }
+html[data-skin="premium"] .schedule-hero { border: 1px solid var(--border); border-left: 4px solid var(--team); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+html[data-skin="premium"] .schedule-hero-date { min-height: 0; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); background: var(--surface-alt); box-shadow: none; }
+html[data-skin="premium"] .schedule-hero-date :is(small, span) { color: var(--text-muted); opacity: 1; }
+html[data-skin="premium"] .schedule-hero-date svg { color: var(--team); opacity: 1; }
+html[data-skin="premium"][data-theme="dark"] .schedule-hero { --team: #b9a6ee; }
+html[data-skin="premium"][data-theme="dark"] .schedule-hero.orange { --team: #f0a45d; }
+html[data-skin="premium"] .agenda-join, html[data-skin="premium"] .agenda-join.now { border-color: var(--border-strong); color: var(--text-secondary); background: var(--surface); box-shadow: none; }
+html[data-skin="premium"] .agenda-join.now { border-color: var(--brand); color: var(--on-brand); background: var(--brand); }
+
+/* barras que quebravam */
+@media (min-width: 761px) { html[data-skin="premium"] .topbar-search { min-width: 200px; } }
+html[data-skin="premium"] .premium-menu .sidebar-nav button { min-height: 33px; }
+html[data-skin="premium"] .premium-menu .nav-section + .nav-section { margin-top: var(--space-3); }
+@media (min-width: 761px) {
+  html[data-skin="premium"] .projects-page > .tasks-toolbar { gap: var(--space-2); }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .tasks-search { flex: 1 1 140px; }
+  html[data-skin="premium"] .people-page > .people-toolbar > .tasks-search { flex: 1 1 160px; min-width: 0; }
+}
+
+/* celular */
+@media (max-width: 760px) {
+  html[data-skin="premium"] .leadership-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-skin="premium"] .leadership-page { min-width: 0; }
+  html[data-skin="premium"] .client-head { flex-wrap: wrap; }
+  html[data-skin="premium"] .client-head > div:first-of-type { flex: 1 1 200px; min-width: 0; }
+}
+/* Projetos: mesma organização em duas faixas de Demandas e Chamados */
+@media (min-width: 761px) {
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .tasks-scope { order: 1; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .tasks-view-toggle { order: 2; margin-left: auto; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .secondary-button { order: 3; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .tasks-new { order: 4; margin-left: 0; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar::after { order: 5; flex-basis: 100%; height: 0; content: ""; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > .tasks-search { order: 6; flex: 1 1 280px; }
+  html[data-skin="premium"] .projects-page > .tasks-toolbar > select { order: 7; height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); }
+}
+
+/* ---- Entrada e verificação em duas etapas ---- */
+html[data-skin="premium"] .login-page { background: var(--canvas); }
+html[data-skin="premium"] .login-layout { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-lg); }
+html[data-skin="premium"] .login-page .login-welcome { color: var(--text); background: var(--surface-alt); border-right: 1px solid var(--border); }
+html[data-skin="premium"] .login-page .login-welcome .brand-stroke { opacity: .35; }
+html[data-skin="premium"] .login-page .login-welcome h1 { color: var(--text); font-weight: 500; letter-spacing: -.025em; }
+html[data-skin="premium"] .login-page .login-welcome :is(p, .login-brand small) { color: var(--text-muted); }
+html[data-skin="premium"] .login-page .login-welcome .login-brand strong { color: var(--text); }
+html[data-skin="premium"] .login-page .login-welcome .login-brand > span { color: var(--on-brand); background: var(--brand); }
+html[data-skin="premium"] .login-page .login-welcome .login-benefits span { min-height: 40px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); background: var(--surface); }
+html[data-skin="premium"] .login-page .login-welcome .login-benefits svg { color: var(--brand-text); }
+html[data-skin="premium"] .login-form { background: var(--surface); }
+html[data-skin="premium"] .login-form :is(input, .login-input) { border-radius: var(--radius); background-color: var(--surface); }
+html[data-skin="premium"] .login-input input { border: 0; background: transparent; }
+html[data-skin="premium"] .login-submit { min-height: 48px; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+html[data-skin="premium"] .login-input input[autocomplete="one-time-code"] { min-height: 56px; font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: .35em; }
+@media (max-width: 760px) { html[data-skin="premium"] .login-page .login-welcome { border-right: 0; border-bottom: 1px solid var(--border); } }
+/* faixas esverdeadas antigas viram superfície neutra */
+html[data-skin="premium"] :is(.team-intro, .schedule-toolbar) { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+html[data-skin="premium"] .team-intro > div > p:last-child { color: var(--text-muted); }
+html[data-skin="premium"] .team-intro-icon { color: var(--brand-text); background: var(--brand-soft); box-shadow: none; }

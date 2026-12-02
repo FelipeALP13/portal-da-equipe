@@ -71,6 +71,7 @@ O que muda no visual novo:
 - no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
 - na **Visão geral**, primeiro os quatro números e o **Meu trabalho**; depois os gráficos das **Últimas 8 semanas** (chamados abertos e resolvidos, demandas concluídas, com filtro por **Time** e **Ver números**) e a **Atividade recente**; ao lado, a **semana**, a agenda de hoje e o **Mural de avisos**. Os gráficos podem levar até 10 minutos para refletir uma mudança;
 - em **Demandas** e **Chamados**, em cima ficam o que ver e o botão principal; embaixo, a busca e os filtros (um filtro em uso fica destacado em Demandas);
+- as demais telas e a **tela de entrada** seguem o mesmo padrão, em claro e escuro (a entrada usa o visual escolhido neste navegador);
 - no celular, uma barra embaixo com **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**.
 
 Os atalhos (como **Ctrl+K**) e os avisos do sino continuam levando ao mesmo lugar.
