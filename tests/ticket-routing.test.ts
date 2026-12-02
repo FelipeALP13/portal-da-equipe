@@ -19,7 +19,7 @@ test("liga nomes da escala às pessoas", () => {
   assert.deepEqual(matchScheduleNames(["Taís", "Tais"], people).map((p) => p.id), [5], "sem repetir");
   // Escala com nome completo e Portal com o abreviado.
   const short = [{ id: 7, name: "Lucas P." }, { id: 8, name: "Lucas B." }, { id: 9, name: "Gabriel M." }];
-  assert.deepEqual(matchScheduleNames(["Lucas Pevarello", "Lucas Boroto", "Gabriel Moraes"], short).map((p) => p.id), [7, 8, 9]);
+  assert.deepEqual(matchScheduleNames(["Lucas Pires", "Lucas Braga", "Gabriel Matos"], short).map((p) => p.id), [7, 8, 9]);
   assert.deepEqual(matchScheduleNames(["Lucas"], short).map((p) => p.id), [], "só o primeiro nome com dois Lucas é ambíguo");
 });
 

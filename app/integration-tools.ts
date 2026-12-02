@@ -73,7 +73,7 @@ export function parseExternalTicket(body: Record<string, unknown>): { ticket: Ex
   const description = String(body.description ?? "").replace(/\r\n/g, "\n").trim().slice(0, MAX_EXTERNAL_DESCRIPTION);
   const urgency = URGENCIES.includes(body.urgency as ExternalUrgency) ? body.urgency as ExternalUrgency : "normal";
   const externalId = text(body.externalId, 60);
-  if (!externalId) return { ticket: null, error: "Informe o externalId (o número do atendimento no AtendeChat)." };
+  if (!externalId) return { ticket: null, error: "Informe o externalId (o número do atendimento no sistema de atendimento)." };
   let conversationUrl: string | null = null;
   if (body.conversationUrl) {
     try {

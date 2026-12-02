@@ -20,7 +20,7 @@ function compatible(a: string, b: string) {
  * Liga os nomes escritos na escala (texto livre) às pessoas do Portal.
  * Vale o nome igual (sem acento e maiúsculas); senão, uma única pessoa com o mesmo primeiro nome e
  * sobrenomes compatíveis, abreviados de qualquer lado ("Allex" → "Allex T."; "Ana S." → "Ana Souza";
- * "Lucas Pevarello" → "Lucas P."). Nome ambíguo ou desconhecido fica de fora.
+ * "Lucas Pires" → "Lucas P."). Nome ambíguo ou desconhecido fica de fora.
  */
 export function matchScheduleNames<T extends { id: number; name: string }>(names: readonly string[], people: readonly T[]) {
   const matched: T[] = [];

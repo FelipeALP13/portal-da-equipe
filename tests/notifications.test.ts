@@ -4,22 +4,22 @@ import { commentRecipients, findMentions, notificationText, snippet, splitMentio
 
 const people = [
   { id: 1, name: "Lucas" },
-  { id: 2, name: "Lucas Boroto" },
-  { id: 3, name: "Caio Viana" },
+  { id: 2, name: "Lucas Braga" },
+  { id: 3, name: "Caio Vidal" },
   { id: 4, name: "Ângelo" },
 ];
 
 test("encontra menções pelo nome completo, sem confundir nomes parecidos", () => {
-  assert.deepEqual(findMentions("@Lucas Boroto pode ver?", people), [2]);
-  assert.deepEqual(findMentions("@lucas e @caio viana, olhem isso", people), [1, 3]);
+  assert.deepEqual(findMentions("@Lucas Braga pode ver?", people), [2]);
+  assert.deepEqual(findMentions("@lucas e @caio vidal, olhem isso", people), [1, 3]);
   assert.deepEqual(findMentions("Fala @Ângelo!", people), [4]);
   assert.deepEqual(findMentions("email@Lucas.com e @Lucasx", people), []);
 });
 
 test("destaca as menções no texto", () => {
-  assert.deepEqual(splitMentions("Oi @Caio Viana, tudo certo", people), [
+  assert.deepEqual(splitMentions("Oi @Caio Vidal, tudo certo", people), [
     { text: "Oi ", mention: false },
-    { text: "@Caio Viana", mention: true },
+    { text: "@Caio Vidal", mention: true },
     { text: ", tudo certo", mention: false },
   ]);
 });

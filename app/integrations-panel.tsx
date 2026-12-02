@@ -26,7 +26,7 @@ export function IntegrationsPanel() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: "AtendeChat", teamId: "", kbTag: "n1" });
+  const [form, setForm] = useState({ name: "Atendimento", teamId: "", kbTag: "n1" });
   const [newKey, setNewKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -59,7 +59,7 @@ export function IntegrationsPanel() {
   }
 
   async function revoke(key: Key) {
-    if (!await askConfirm(`Revogar a chave "${key.name}"? O AtendeChat que usa esta chave para de consultar a base e de abrir chamados na hora.`)) return;
+    if (!await askConfirm(`Revogar a chave "${key.name}"? O sistema de atendimento que usa esta chave para de consultar a base e de abrir chamados na hora.`)) return;
     setError("");
     try { await send({ action: "revokeKey", id: key.id }); await load(); } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível revogar."); }
   }
@@ -74,7 +74,7 @@ export function IntegrationsPanel() {
 
   return <section className="report-card integrations-panel">
     <div className="report-card-head report-card-toolbar">
-      <div><h3><Bot size={16} /> Agente N1 do AtendeChat</h3><p>Chave para o N1 buscar respostas na Base de conhecimento e abrir chamados aqui. Ele só lê os artigos com a etiqueta escolhida; o resto da base continua interno.</p></div>
+      <div><h3><Bot size={16} /> Agente de atendimento (N1)</h3><p>Chave para o N1 buscar respostas na Base de conhecimento e abrir chamados aqui. Ele só lê os artigos com a etiqueta escolhida; o resto da base continua interno.</p></div>
       <div className="report-actions"><button className="secondary-button" onClick={() => { setCreating((value) => !value); setNewKey(null); }}><Plus size={15} /> Nova chave</button></div>
     </div>
 
@@ -82,7 +82,7 @@ export function IntegrationsPanel() {
       <KeyRound size={16} />
       <div>
         <strong>Copie a chave agora: ela não aparece de novo.</strong>
-        <p>Cole no AtendeChat, na configuração do agente N1 (campo &quot;Chave do Portal&quot;).</p>
+        <p>Cole no sistema de atendimento, na configuração do agente N1 (campo &quot;Chave do Portal&quot;).</p>
         <code>{newKey}</code>
       </div>
       <div className="integration-new-actions">
@@ -100,7 +100,7 @@ export function IntegrationsPanel() {
 
     {error && <p className="modal-error">{error}</p>}
 
-    {!keys ? <div className="loading-list"><span /></div> : active.length === 0 && !creating ? <p className="muted">Nenhuma chave ativa. Crie uma para ligar o AtendeChat.</p> : <ul className="integration-list">
+    {!keys ? <div className="loading-list"><span /></div> : active.length === 0 && !creating ? <p className="muted">Nenhuma chave ativa. Crie uma para ligar o sistema de atendimento.</p> : <ul className="integration-list">
       {active.map((key) => <li key={key.id}>
         <div><strong>{key.name}</strong> <code>{key.prefix}</code>
           <small>Chamados para {key.teamName ?? "nenhum time"} · lê {key.articles} {key.articles === 1 ? "artigo" : "artigos"} com a etiqueta &quot;{key.kbTag}&quot; · último uso: {when(key.lastUsedAt)} · criada por {key.createdByName}</small>

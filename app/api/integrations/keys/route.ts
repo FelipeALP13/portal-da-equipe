@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
     if (action === "createKey") {
       const name = String(body.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
-      if (!name) return json({ error: "Dê um nome para a chave (ex.: AtendeChat produção)." }, 400);
+      if (!name) return json({ error: "Dê um nome para a chave (ex.: Atendimento produção)." }, 400);
       const kind = body.kind === "export" ? "export" as const : "atendechat" as const;
       const { teamId, error } = kind === "export" ? { teamId: null, error: null } : await teamFor(body.teamId);
       if (error) return json({ error }, 400);

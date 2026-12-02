@@ -121,7 +121,7 @@ export default function ImportModal({ onClose, onImported }: { onClose: () => vo
           <article><small>Linhas lidas</small><strong>{report.rowsRead}</strong><p>nas abas de pessoas</p></article>
           <article><small>Demandas novas</small><strong>{report.demandsToImport}</strong><p>{report.alreadyImported ? `${report.alreadyImported} já existiam` : "nenhuma repetida no Portal"}</p></article>
           <article><small>Repetidas unidas</small><strong>{report.mergedGroups}</strong><p>{report.mergedRows} linhas viraram {report.mergedGroups} demandas</p></article>
-          <article><small>Projetos</small><strong>{report.projectsToImport}</strong><p>{report.projectsRead ? `de ${report.projectsRead} em Projetos Grandes` : "planilha da Liderança não enviada"}</p></article>
+          <article><small>Projetos</small><strong>{report.projectsToImport}</strong><p>{report.projectsRead ? `de ${report.projectsRead} em Projetos Grandes` : "planilha de projetos não enviada"}</p></article>
           <article className={report.hoursFlagged ? "warn" : ""}><small>Horas suspeitas</small><strong>{report.hoursFlagged}</strong><p>marcadas para revisão</p></article>
         </div>
 

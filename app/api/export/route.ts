@@ -57,7 +57,7 @@ async function buildTable(db: Db, dataset: ExportDataset, period: { from: string
         { header: "Aberto em", type: "date", width: 12 }, { header: "Resolvido em", type: "date", width: 12 }, { header: "Horas até a 1ª resposta", type: "number", width: 12 }, { header: "Horas até resolver", type: "number", width: 12 },
         { header: "Nota", type: "number", width: 7 }, { header: "Quem avaliou", width: 12 }, { header: "Comentário da avaliação", width: 40 }],
       rows: rows.map((row) => [ticketCode(row.id), row.title, LABEL_TICKET_TYPE[row.type] ?? row.type, LABEL_URGENCY[row.urgency] ?? row.urgency, LABEL_TICKET_STATUS[row.status] ?? row.status,
-        row.client, team(row.teamId), row.requesterName, person(row.assigneeId), row.source === "jira" ? "Jira" : row.source === "atendechat" ? "AtendeChat" : "Portal",
+        row.client, team(row.teamId), row.requesterName, person(row.assigneeId), row.source === "jira" ? "Jira" : row.source === "atendechat" ? "Atendimento N1" : "Portal",
         localDay(row.createdAt), localDay(row.resolvedAt), hoursBetween(row.createdAt, row.firstResponseAt), hoursBetween(row.createdAt, row.resolvedAt),
         row.rating, row.rating === null ? "" : row.ratedBy === "client" ? "Cliente" : "Equipe", row.ratingComment]),
     };

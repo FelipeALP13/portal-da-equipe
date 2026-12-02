@@ -72,8 +72,8 @@ const fold = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").t
 const tokens = (value: string) => fold(value).replace(/\./g, " ").split(/\s+/).filter(Boolean);
 
 /**
- * O nome da escala (livre, ex.: "Lucas Pevarello") é a mesma pessoa do cadastro (ex.: "Lucas P.")?
- * Aceita abreviações por inicial em qualquer parte ("L. Miguel" = "Luiz Miguel") e cadastro só com o primeiro nome.
+ * O nome da escala (livre, ex.: "Lucas Pires") é a mesma pessoa do cadastro (ex.: "Lucas P.")?
+ * Aceita abreviações por inicial em qualquer parte ("L. Mendes" = "Luiz Mendes") e cadastro só com o primeiro nome.
  */
 export function sameName(scheduleName: string, personName: string) {
   const a = tokens(scheduleName);

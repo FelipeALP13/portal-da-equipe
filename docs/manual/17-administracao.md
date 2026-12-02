@@ -79,12 +79,12 @@ Mostra quem fez o quê no Portal: **Quando**, **Quem**, **O que fez** e **Detalh
 
 ### Integrações
 
-**Agente de atendimento automático (N1 do AtendeChat)**: uma chave para o agente buscar respostas na Base de conhecimento e abrir chamados no Portal.
+**Agente de atendimento automático (N1)**: uma chave para o agente buscar respostas na Base de conhecimento e abrir chamados no Portal.
 
 1. Clique em **Nova chave**.
 2. Dê um **Nome**, escolha o **Time que recebe os chamados** e a **Etiqueta dos artigos liberados** (o agente só lê artigos com essa etiqueta; o resto da base continua interno).
 3. Clique em **Criar chave** e copie na hora (ela não aparece de novo).
-4. Cole no AtendeChat, na configuração do agente (campo "Chave do Portal").
+4. Cole no seu sistema de atendimento, na configuração do agente (campo "Chave do Portal").
 
 **Revogar** desliga a chave.
 

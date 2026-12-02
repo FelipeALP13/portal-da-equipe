@@ -310,7 +310,7 @@ export function parseWorkbook(kind: WorkbookKind, sheets: RawSheet[], categories
   const result: ParsedWorkbook = { kind, rosters: { support: [], development: [] }, demands: [], projects: [], issues };
   if (kind === "leadership") {
     const sheet = sheets.find((entry) => fold(entry.name) === "projetos grandes");
-    if (!sheet) issues.push({ level: "error", sheet: "(arquivo)", row: 0, message: "Este arquivo não tem a aba \"Projetos Grandes\". Confira se é a planilha da Liderança." });
+    if (!sheet) issues.push({ level: "error", sheet: "(arquivo)", row: 0, message: "Este arquivo não tem a aba \"Projetos Grandes\". Confira se é a planilha de projetos." });
     else result.projects = readProjects(sheet, issues);
     return result;
   }

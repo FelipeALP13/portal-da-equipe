@@ -47,18 +47,18 @@ test("separa fora hoje, próximas e passadas", () => {
 
 test("reconhece o mesmo nome escrito de jeitos diferentes", async () => {
   const { sameName } = await import("../app/absences.ts");
-  assert.equal(sameName("Lucas Pevarello", "Lucas P."), true);
-  assert.equal(sameName("Lucas Boroto", "Lucas P."), false);
-  assert.equal(sameName("Luiz Miguel", "L. Miguel"), true);
-  assert.equal(sameName("Angelo Salvatti", "Angelo S."), true);
+  assert.equal(sameName("Lucas Pires", "Lucas P."), true);
+  assert.equal(sameName("Lucas Braga", "Lucas P."), false);
+  assert.equal(sameName("Luiz Mendes", "L. Mendes"), true);
+  assert.equal(sameName("Angelo Souza", "Angelo S."), true);
   assert.equal(sameName("José", "jose"), true);
   assert.equal(sameName("Jessica Lima", "Jessica"), true);
-  assert.equal(sameName("Caio Viana", "Gabriel M."), false);
+  assert.equal(sameName("Caio Vidal", "Gabriel M."), false);
 });
 
 test("nome da escala que casa com duas pessoas é ignorado", () => {
   const people = [{ id: 7, name: "Lucas P." }, { id: 8, name: "Lucas" }];
-  const result = absentInSchedule(["Lucas Pevarello"], people, [{ id: 1, memberId: 7, kind: "vacation", startDate: "2026-11-09", endDate: "2026-11-13", note: "" }], "2026-11-09", "2026-11-13");
+  const result = absentInSchedule(["Lucas Pires"], people, [{ id: 1, memberId: 7, kind: "vacation", startDate: "2026-11-09", endDate: "2026-11-13", note: "" }], "2026-11-09", "2026-11-13");
   assert.equal(result.length, 0);
 });
 

@@ -45,7 +45,7 @@ test("descreve as mudanças no histórico", () => {
   assert.equal(describeTaskEvent("status", "in_progress"), "mudou o status para Fazendo");
   assert.equal(describeTaskEvent("priority", "1"), "definiu a prioridade como Crítica");
   assert.equal(describeTaskEvent("priority", "0"), "removeu a prioridade");
-  assert.equal(describeTaskEvent("assignee", "Caio Viana"), "atribuiu a Caio Viana");
+  assert.equal(describeTaskEvent("assignee", "Caio Vidal"), "atribuiu a Caio Vidal");
   assert.equal(describeTaskEvent("assignee", ""), "removeu o responsável");
   assert.equal(describeTaskEvent("due_date", "2026-11-20"), "definiu o prazo para 20/11");
   assert.equal(describeTaskEvent("team", "Suporte"), "moveu para o time Suporte");

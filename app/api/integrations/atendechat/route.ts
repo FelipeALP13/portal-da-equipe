@@ -17,7 +17,7 @@ type Key = typeof integrationKeys.$inferSelect;
 
 /** Chamados que a integração pode abrir por hora (proteção contra um robô em laço). */
 const MAX_TICKETS_PER_HOUR = 60;
-const ACTOR = "N1 · AtendeChat";
+const ACTOR = "N1 · Atendimento";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
