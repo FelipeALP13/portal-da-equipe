@@ -244,3 +244,56 @@ html[data-skin="premium"] .trend-activity li time { color: var(--text-muted); fo
 @media (max-width: 640px) { html[data-skin="premium"] .trend-activity li button { grid-template-columns: minmax(0, 1fr) auto; } html[data-skin="premium"] .trend-activity li b { display: none; } }
 @media (prefers-reduced-motion: reduce) { html[data-skin="premium"] .trend-bars i { transition: none; } }
 html[data-skin="premium"] .hub-main .hub-work-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- Demandas e Chamados (etapa 4): barra em duas faixas claras (o quê ver / como filtrar) ---- */
+@media (min-width: 761px) {
+  html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar { gap: var(--space-2); margin-bottom: var(--space-3); }
+  html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-scope { order: 1; }
+  html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-view-toggle { order: 2; margin-left: auto; }
+  html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .more-menu { order: 3; }
+  html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-new { order: 4; margin-left: 0; }
+  html[data-skin="premium"] .tickets-page > .tasks-toolbar::after { order: 5; flex-basis: 100%; height: 0; content: ""; }
+  html[data-skin="premium"] .tickets-page > .tasks-toolbar > .tasks-search { order: 6; flex: 1 1 280px; }
+  html[data-skin="premium"] .tickets-page > .tasks-toolbar > .filter-select { order: 7; }
+  html[data-skin="premium"] .tasks-page > .tasks-filters { margin: 0 0 var(--space-4); }
+  html[data-skin="premium"] .tasks-page > .tasks-filters > .tasks-search { flex: 1 1 220px; }
+  html[data-skin="premium"] .tasks-page > .tasks-filters > select { max-width: 168px; }
+}
+html[data-skin="premium"] :is(.tasks-search, .filter-select, .tasks-filters > select) { height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); }
+html[data-skin="premium"] .tasks-search input { border: 0; background: transparent; }
+/* filtro em uso fica visível sem abrir a lista */
+html[data-skin="premium"] .tasks-filters > select:has(option:checked:not([value=""])) { border-color: var(--brand-border); color: var(--brand-text); background-color: var(--brand-soft); }
+
+/* lista: cabeçalhos de grupo fixos e linhas com respiro */
+html[data-skin="premium"] .task-list { overflow: clip; }
+html[data-skin="premium"] .task-group-head { border-block: 1px solid var(--border-subtle); }
+html[data-skin="premium"] .task-group:first-child .task-group-head { border-top: 0; }
+html[data-skin="premium"] :is(.task-row, .ticket-row) { min-height: 56px; }
+html[data-skin="premium"] :is(.task-row, .ticket-row):focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+/* números dos chamados: compactos; "fora do prazo" só chama atenção quando há algum */
+html[data-skin="premium"] .ticket-stats { gap: var(--space-3); margin-bottom: var(--space-4); }
+html[data-skin="premium"] .ticket-stats > * { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); }
+html[data-skin="premium"] .ticket-stats :is(strong, p) { margin: 0; }
+html[data-skin="premium"] .ticket-stats strong { font-size: 28px; line-height: 1.15; }
+html[data-skin="premium"] .ticket-stats p { color: var(--text-muted); font-size: var(--fs-xs); }
+html[data-skin="premium"] .ticket-stats > .late { border-color: color-mix(in srgb, var(--danger-solid) 45%, var(--border)); background: var(--danger-soft); }
+html[data-skin="premium"] .ticket-stats > .late strong { color: var(--danger-text); }
+
+/* quadro e gaveta */
+html[data-skin="premium"] .board-column { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+html[data-skin="premium"] .board-column.drop-target { border-color: var(--brand); background: var(--brand-soft); }
+html[data-skin="premium"] .board-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); transition: border-color var(--dur-1), box-shadow var(--dur-1); }
+html[data-skin="premium"] .board-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+html[data-skin="premium"] .task-drawer { border-left: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+html[data-skin="premium"] .task-drawer-head { padding: var(--space-3) var(--space-5); border-color: var(--border); }
+html[data-skin="premium"] .task-drawer-side { border-color: var(--border); }
+html[data-skin="premium"] .task-drawer-icon { width: var(--control-h-sm); height: var(--control-h-sm); border-color: var(--border); border-radius: var(--radius); }
+@media (min-width: 761px) { html[data-skin="premium"] .task-drawer { border-radius: var(--radius-xl) 0 0 var(--radius-xl); overflow: hidden; } }
+@media (min-width: 1280px) {
+  html[data-skin="premium"] .tasks-page > .tasks-filters > .tasks-search { flex: 1 1 120px; }
+  html[data-skin="premium"] .tasks-page > .tasks-filters > select { max-width: 158px; }
+  html[data-skin="premium"] .tasks-page > .tasks-filters > .tasks-count { margin-left: auto; }
+}
+/* celular: sem urgência marcada, o título do chamado usa a largura toda */
+@media (max-width: 760px) { html[data-skin="premium"] .ticket-row .urgency-badge.is-quiet { display: none; } }
