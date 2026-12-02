@@ -14,13 +14,13 @@ type Step = { target: string | null; title: string; text: string; mobileTarget?:
 
 const STEPS: Step[] = [
   { target: null, title: "Boas-vindas ao Portal", text: "Um tour rápido, de menos de um minuto, pelo que você mais vai usar no dia a dia." },
-  { target: ".sidebar .sidebar-nav, .sidebar nav", mobileTarget: ".menu-button", title: "Menu", text: "Todas as áreas ficam aqui: Agenda, Demandas, Chamados, Escala, Pessoas e mais. Clique no logo, no topo, para voltar à Visão geral. No computador, passe o mouse para ver os nomes ou fixe o menu aberto." },
+  { target: ".sidebar .sidebar-nav, .sidebar nav", mobileTarget: ".menu-button, .bottom-bar button:last-child", title: "Menu", text: "Todas as áreas ficam aqui: Agenda, Demandas, Chamados, Escala, Pessoas e mais. Clique no logo, no topo, para voltar à Visão geral. No computador, passe o mouse para ver os nomes ou fixe o menu aberto." },
   { target: '.sidebar button[data-key="tasks"]', title: "Demandas", text: "Suas tarefas, com prazo, checklist, horas e cronômetro. O número ao lado mostra quantas estão abertas com você (vermelho quando tem prazo vencido)." },
   { target: '.sidebar button[data-key="tickets"]', title: "Chamados", text: "Pedidos entre os times. Cada chamado cai na fila do time escolhido; quem vai atender clica em Assumir." },
   { target: ".topbar-search", title: "Buscar em tudo", text: "Ache demandas, chamados, pessoas, clientes e artigos pelo nome ou código. Atalho: Ctrl+K." },
   { target: ".chat-panel-button", title: "Chat", text: "Canais da equipe e conversas diretas. Abre ao lado, sem sair da tela em que você está." },
   { target: ".bell-button", title: "Avisos", text: "Menções, chamados novos, lembretes da agenda e mensagens diretas chegam aqui." },
-  { target: ".sidebar-footer", mobileTarget: ".menu-button", title: "Seu perfil", text: "Foto, cargo, telefone, senha, tema claro ou escuro e notificações no celular. Para ver este tour de novo, é só abrir o perfil." },
+  { target: ".sidebar-footer, .topbar-avatar", mobileTarget: ".menu-button, .bottom-bar button:last-child", title: "Seu perfil", text: "Foto, cargo, telefone, senha, tema claro ou escuro e notificações no celular. Para ver este tour de novo, é só abrir o perfil." },
 ];
 
 function readSeen(key: string) { try { return window.localStorage.getItem(key) === "1"; } catch { return false; } }

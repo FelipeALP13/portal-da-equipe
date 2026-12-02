@@ -5,7 +5,7 @@ import "@fontsource-variable/space-grotesk/wght.css";
 import "@fontsource-variable/outfit/wght.css";
 import "./globals.css";
 import "./dark-theme.css";
-import "./glass-skin.css";
+import "./premium-skin.css";
 import { APP_DESCRIPTION } from "./brand";
 import PwaRegister from "./pwa-register";
 import ModalAccessibility from "./modal-accessibility";

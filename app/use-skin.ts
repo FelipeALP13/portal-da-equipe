@@ -1,6 +1,6 @@
 "use client";
 
-// Visual atual do Portal ("classic" ou "glass"), reativo: telas que mudam de forma (menu enxuto) leem daqui.
+// Visual atual do Portal ("classic" ou "premium"), reativo: telas que mudam de forma (menu, Visão geral) leem daqui.
 import { useSyncExternalStore } from "react";
 import { SKIN_EVENT, type SkinChoice } from "./theme";
 
@@ -10,5 +10,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useSkin(): SkinChoice {
-  return useSyncExternalStore(subscribe, () => (document.documentElement.getAttribute("data-skin") === "glass" ? "glass" : "classic"), () => "classic");
+  return useSyncExternalStore(subscribe, () => (document.documentElement.getAttribute("data-skin") === "premium" ? "premium" : "classic"), () => "classic");
 }

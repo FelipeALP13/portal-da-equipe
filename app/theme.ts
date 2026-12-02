@@ -3,13 +3,13 @@
 export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_KEY = "portal.theme";
 
-/** Visual do Portal: "classic" (padrão) ou "glass" (novo visual em teste: vidro, Outfit, menu enxuto). Guardado neste navegador. */
-export type SkinChoice = "classic" | "glass";
+/** Visual do Portal: "classic" (padrão) ou "premium" (visual novo em teste). Guardado neste navegador; o antigo "glass" vira "premium". */
+export type SkinChoice = "classic" | "premium";
 export const SKIN_KEY = "portal.skin";
 export const SKIN_EVENT = "portal-skin";
 
 /** Roda no <head> antes de desenhar a página (sem piscar claro quando o tema é escuro). */
-export const THEME_BOOT_SCRIPT = `(function(){try{var c=localStorage.getItem("${THEME_KEY}")||"system";var d=c==="dark"||(c==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-skin",localStorage.getItem("${SKIN_KEY}")==="glass"?"glass":"classic");}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var c=localStorage.getItem("${THEME_KEY}")||"system";var d=c==="dark"||(c==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var s=localStorage.getItem("${SKIN_KEY}");document.documentElement.setAttribute("data-skin",s==="premium"||s==="glass"?"premium":"classic");}catch(e){}})();`;
 
 export function readTheme(): ThemeChoice {
   try {
@@ -32,7 +32,8 @@ export function saveTheme(choice: ThemeChoice) {
 }
 
 export function readSkin(): SkinChoice {
-  try { return window.localStorage.getItem(SKIN_KEY) === "glass" ? "glass" : "classic"; } catch { return "classic"; }
+  try { const value = window.localStorage.getItem(SKIN_KEY);
+    return value === "premium" || value === "glass" ? "premium" : "classic"; } catch { return "classic"; }
 }
 
 export function saveSkin(choice: SkinChoice) {

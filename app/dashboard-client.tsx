@@ -37,6 +37,7 @@ import PortalReportsView from "./portal-reports-view";
 import NewsDialog from "./news-dialog";
 import { useTabSession } from "./tab-session";
 import { useSkin } from "./use-skin";
+import { BottomBar, PremiumMenu, useMenuCollapsed } from "./premium-menu";
 import { SectionTabs } from "./section-tabs";
 import { menuKeyFor, type MergedTab } from "./section-groups";
 import Bug from "lucide-react/icons/bug";
@@ -56,7 +57,7 @@ import { requestCreate } from "./create-request";
 import { ErrorReporter } from "./error-reporter";
 import { CallProvider } from "./call-provider";
 import CalendarOff from "lucide-react/icons/calendar-off";
-import { OPEN_TASK_EVENT, useNavCounts } from "./sidebar-nav";
+import { type NavSection, OPEN_TASK_EVENT, useNavCounts } from "./sidebar-nav";
 import { PortalGlassNav } from "./portal-glass-nav";
 import { type SearchHit } from "./search";
 import ShieldCheck from "lucide-react/icons/shield-check";
@@ -160,7 +161,8 @@ export default function Home() {
   // Novidades do Portal: abre pelo aviso do sino (a janela também abre sozinha para quem não viu).
   const [newsRequest, setNewsRequest] = useState(0);
   // Visual novo (teste): o menu junta telas parecidas numa entrada só, com abas no topo da tela.
-  const compactNav = useSkin() === "glass";
+  const premium = useSkin() === "premium";
+  const [menuCollapsed, setMenuCollapsed] = useMenuCollapsed();
   function goMerged(next: MergedTab) {
     if (next === "agenda") openAgenda();
     else if (next === "portalReports") openReports();
@@ -205,6 +207,7 @@ export default function Home() {
     return () => { window.clearTimeout(first); phone.removeEventListener("change", sync); if (menuTimer.current) window.clearTimeout(menuTimer.current); };
   }, []);
   const menuExpanded = mobileScreen || menuHover;
+  const menuOpen = mobileScreen || !menuCollapsed;
 
   // Atalhos da visão geral para abrir o formulário de nova demanda / novo chamado.
   const [newTaskRequest, setNewTaskRequest] = useState(0);
@@ -435,32 +438,19 @@ export default function Home() {
     ] : []),
   ];
 
-  return (
-    <CallProvider>
-    <div className="app-shell">
-      {currentUser?.active && <ErrorReporter />}
-      <aside className={`sidebar glass-menu ${mobileMenu ? "open" : ""} ${menuExpanded ? "expanded" : ""}`}
-        onMouseEnter={mobileScreen ? undefined : () => setMenuSoon(true)}
-        onMouseLeave={mobileScreen ? undefined : (event) => { setMenuSoon(false); const focused = document.activeElement; if (focused instanceof HTMLElement && event.currentTarget.contains(focused)) focused.blur(); }}
-        onFocus={mobileScreen ? undefined : (event) => { if (event.target.matches(":focus-visible")) setMenuSoon(true); }}
-        onBlur={mobileScreen ? undefined : (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) setMenuSoon(false); }}>
-        <PortalGlassNav activeKey={compactNav ? menuKeyFor(tab) : tab} expanded={menuExpanded} onExpandedChange={() => { if (mobileScreen) setMobileMenu(false); else setMenuHover((open) => !open); }}
-          brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />}
-          account={{ name: currentUser?.name || "Equipe", detail: currentUser ? `${roleLabel(currentUser.role)} · Meu perfil` : "Carregando acesso", avatar: currentUser ? <MemberVisual member={currentUser} /> : "EQ" }}
-          onAccount={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }}
-          accountAction={<button type="button" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut /></button>}
-          sections={[
+  // As mesmas telas alimentam o menu clássico e o do visual novo.
+  const navSections: NavSection[] = [
           { items: [
             { key: "hub", label: "Visão geral", icon: <LayoutDashboard />, onClick: () => go("hub") },
-            { key: "agenda", label: compactNav ? "Agenda" : "Minha agenda", icon: <NotebookPen />, onClick: () => openAgenda() },
-            ...(compactNav ? [] : [{ key: "calendar", label: "Calendário", icon: <CalendarDays />, onClick: () => go("calendar") }]),
+            { key: "agenda", label: premium ? "Agenda" : "Minha agenda", icon: <NotebookPen />, onClick: () => openAgenda() },
+            ...(premium ? [] : [{ key: "calendar", label: "Calendário", icon: <CalendarDays />, onClick: () => go("calendar") }]),
             { key: "community", label: "Chat", icon: <MessagesSquare />, onClick: () => go("community"), badge: navCounts?.chat ? { count: navCounts.chat, tone: navCounts.chatDirect ? "danger" : "info", title: `${navCounts.chat} ${navCounts.chat === 1 ? "mensagem não lida" : "mensagens não lidas"}${navCounts.chatDirect ? ` (${navCounts.chatDirect} em conversa direta)` : ""}` } : null },
           ] },
           { label: "Trabalho", items: [
             { key: "tasks", label: "Demandas", icon: <ListTodo />, onClick: () => go("tasks"), badge: navCounts ? { count: navCounts.tasks, tone: navCounts.tasksOverdue ? "danger" : "info", title: navCounts.tasksOverdue ? `${navCounts.tasks} suas em aberto, ${navCounts.tasksOverdue} com prazo vencido` : `${navCounts.tasks} suas em aberto` } : null },
             { key: "tickets", label: "Chamados", icon: <LifeBuoy />, onClick: () => openTicket(), badge: navCounts ? { count: navCounts.tickets, tone: navCounts.ticketsLate ? "danger" : "info", title: `${navCounts.tickets} na fila do seu time${navCounts.ticketsUnassigned ? `, ${navCounts.ticketsUnassigned} sem dono` : ""}${navCounts.ticketsLate ? `, ${navCounts.ticketsLate} fora do prazo` : ""}` } : null },
-            ...(compactNav ? [] : [{ key: "sprints", label: "Sprints e retros", icon: <CalendarRange />, onClick: () => go("sprints") }]),
-            { key: "projects", label: compactNav ? "Projetos e sprints" : "Projetos", icon: <FolderKanban />, onClick: () => go("projects") },
+            ...(premium ? [] : [{ key: "sprints", label: "Sprints e retros", icon: <CalendarRange />, onClick: () => go("sprints") }]),
+            { key: "projects", label: premium ? "Projetos e sprints" : "Projetos", icon: <FolderKanban />, onClick: () => go("projects") },
             { key: "clients", label: "Clientes", icon: <Building2 />, onClick: () => go("clients") },
             { key: "knowledge", label: "Base de conhecimento", icon: <BookOpen />, onClick: () => openKnowledge() },
           ] },
@@ -480,27 +470,47 @@ export default function Home() {
             ] },
           ] },
           { label: "Administração", items: isAdmin ? [
-            { key: "team", label: compactNav ? "Administração" : "Usuários", icon: compactNav ? <ShieldCheck /> : <UserCog />, onClick: () => go("team") },
-            ...(compactNav ? [] : [{ key: "admin", label: "Marca e segurança", icon: <ShieldCheck />, onClick: () => go("admin") }]),
+            { key: "team", label: premium ? "Administração" : "Usuários", icon: premium ? <ShieldCheck /> : <UserCog />, onClick: () => go("team") },
+            ...(premium ? [] : [{ key: "admin", label: "Marca e segurança", icon: <ShieldCheck />, onClick: () => go("admin") }]),
           ] : [] },
           { items: [
             { key: "help", label: "Ajuda", icon: <CircleHelp />, onClick: () => go("help") },
-            ...(compactNav ? [] : [{ key: "portalReports", label: "Reportar problema", icon: <Bug />, onClick: () => openReports() }]),
+            ...(premium ? [] : [{ key: "portalReports", label: "Reportar problema", icon: <Bug />, onClick: () => openReports() }]),
           ] },
-        ]} />
-      </aside>
+  ];
+
+  return (
+    <CallProvider>
+    <div className="app-shell">
+      {currentUser?.active && <ErrorReporter />}
+      {premium ? <aside className={`sidebar premium-menu ${menuOpen ? "expanded" : ""} ${mobileMenu ? "open" : ""}`}>
+        <PremiumMenu sections={navSections} activeKey={menuKeyFor(tab)} expanded={menuOpen} onToggle={() => { if (mobileScreen) setMobileMenu(false); else setMenuCollapsed(!menuCollapsed); }}
+          brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />} onHome={() => go("hub")} />
+      </aside> :
+      <aside className={`sidebar glass-menu ${mobileMenu ? "open" : ""} ${menuExpanded ? "expanded" : ""}`}
+        onMouseEnter={mobileScreen ? undefined : () => setMenuSoon(true)}
+        onMouseLeave={mobileScreen ? undefined : (event) => { setMenuSoon(false); const focused = document.activeElement; if (focused instanceof HTMLElement && event.currentTarget.contains(focused)) focused.blur(); }}
+        onFocus={mobileScreen ? undefined : (event) => { if (event.target.matches(":focus-visible")) setMenuSoon(true); }}
+        onBlur={mobileScreen ? undefined : (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) setMenuSoon(false); }}>
+        <PortalGlassNav activeKey={tab} expanded={menuExpanded} onExpandedChange={() => { if (mobileScreen) setMobileMenu(false); else setMenuHover((open) => !open); }}
+          brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />}
+          account={{ name: currentUser?.name || "Equipe", detail: currentUser ? `${roleLabel(currentUser.role)} · Meu perfil` : "Carregando acesso", avatar: currentUser ? <MemberVisual member={currentUser} /> : "EQ" }}
+          onAccount={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }}
+          accountAction={<button type="button" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut /></button>}
+          sections={navSections} />
+      </aside>}
 
       <main>
         <header className="topbar">
           <button className="menu-button" onClick={() => setMobileMenu(true)} aria-label="Abrir menu"><Menu /></button>
-          <div>{compactNav && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}<h1>{tab === "hub" ? (compactNav ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque"}</h1></div>
-          <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{compactNav && currentUser && <span className="topbar-account"><button type="button" className="topbar-avatar" onClick={() => setModal({ kind: "profile" })} title={`${currentUser.name} · ${roleLabel(currentUser.role)} · Meu perfil`} aria-label="Abrir meu perfil"><MemberVisual member={currentUser} /></button><button type="button" className="topbar-logout" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut size={17} /></button></span>}</div>
+          <div>{premium && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}<h1>{tab === "hub" ? (premium ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque"}</h1></div>
+          <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <span className="topbar-account"><button type="button" className="topbar-avatar" onClick={() => setModal({ kind: "profile" })} title={`${currentUser.name} · ${roleLabel(currentUser.role)} · Meu perfil`} aria-label="Abrir meu perfil"><MemberVisual member={currentUser} /></button><button type="button" className="topbar-logout" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut size={17} /></button></span>}</div>
         </header>
 
         <section key={dataVersion} className={`content ${tab === "community" ? "content-full" : ""}`}>
           {error && <div className="alert error"><TriangleAlert size={18} /><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
           {notice && <div className="toast"><PackageCheck size={18} />{notice}</div>}
-          {compactNav && <SectionTabs tab={tab} onGo={goMerged} />}
+          {premium && <SectionTabs tab={tab} onGo={goMerged} />}
           {stockTab && stockTeams && (stockTeams.length ? <div className="stock-team-bar">
             {stockTeams.length > 1
               ? <label><span>Estoque do time</span><select value={stockTeamId ?? ""} onChange={(event) => chooseStockTeam(Number(event.target.value))}>{stockTeams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
@@ -580,6 +590,7 @@ export default function Home() {
           ) : tab === "schedule" ? <ScheduleView schedule={schedule} loading={loading} canEdit={permissions.manageSchedule} onNewTeam={() => setModal({ kind: "supportTeam" })} onEditTeam={(team) => setModal({ kind: "supportTeam", team })} onNewWeek={() => setModal({ kind: "supportWeek" })} onEditWeek={(week) => setModal({ kind: "supportWeek", week })} onGenerate={() => setModal({ kind: "generateWeeks" })} onScheduleChanged={() => void load(true)} /> :tab === "planning" ? <PlanningView items={items} loading={loading} shopping={shopping} upcoming={upcomingStock} coverDays={coverDays} onCoverDays={setCoverDays} today={stockToday} onTrip={permissions.registerPurchases ? () => setTrip(true) : undefined} /> : tab === "requests" ? <CopaRequestsView stockTeamId={stockTeamId} items={items} onStockChanged={() => void load(true)} /> : tab === "maintenance" ? <MaintenanceView /> : tab === "reports" ? <ReportsView stockTeamId={stockTeamId} /> : tab === "tasks" ? <TasksView openRequest={taskToOpen} onOpenRequestHandled={clearTaskToOpen} createRequest={newTaskRequest} onCreateRequestHandled={clearNewTaskRequest} /> : tab === "people" ? <PeopleView key={`${personSearch}-${subTab.key}`} initialSearch={personSearch} initialTab={subTab.people} /> : tab === "projects" ? <ProjectsView onOpenTask={openTask} openRequest={projectToOpen} onOpenRequestHandled={clearProjectToOpen} /> : tab === "panel" ? <LeadershipView onOpenTask={openTask} onOpenProjects={() => setTab("projects")} /> : tab === "tickets" ? <TicketsView openRequest={ticketToOpen} onOpenRequestHandled={clearTicketToOpen} createRequest={newTicketRequest} onCreateRequestHandled={clearNewTicketRequest} onOpenTask={openTask} onOpenArticle={(articleId) => openKnowledge({ articleId })} onSaveSolution={(draft) => openKnowledge({ draft })} /> : tab === "clients" ? <ClientsArea key={subTab.key} initialTab={subTab.clients} onOpenTask={openTask} onOpenTicket={openTicket} /> : tab === "sprints" ? <SprintsView onOpenTask={openTask} /> : tab === "reviews" ? <ReviewsView key={reviewsTab.key} initialTab={reviewsTab.tab} /> : tab === "community" ? <CommunityView key={communityTab.key} openChannel={communityTab.channel} /> : tab === "agenda" ? <AgendaView openRequest={eventToOpen} onOpenRequestHandled={clearEventToOpen} /> : tab === "calendar" ? <CalendarView schedule={schedule} onOpenTask={openTask} onOpenEvent={openAgenda} onOpenProject={(id) => { setTab("projects"); setProjectToOpen(id); }} /> : tab === "admin" && isAdmin ? <AdminView /> : tab === "knowledge" ? <KnowledgeView openRequest={articleToOpen} draft={articleDraft} onRequestHandled={clearArticleRequest} onOpenTicket={openTicket} /> :tab === "team" ? <TeamView members={members} currentUser={currentUser} saving={saving} onAddMember={() => setModal({ kind: "member" })} onEditMember={(member) => setModal({ kind: "member", member })} onDeleteMember={deleteMember} onUpdateRole={(userId, role) => submit({ action: "updateMemberRole", userId, role }, "Permissão atualizada.")} onUpdateActive={(userId, active) => submit({ action: "updateMemberActive", userId, active }, active ? "Acesso reativado." : "Acesso desativado.")} /> : tab === "help" ? <HelpView /> : tab === "portalReports" ? <PortalReportsView screen={reportScreen} /> : <HistoryView movements={movements} loading={loading} />}
         </section>
       </main>
+      {premium && <BottomBar activeKey={tab} counts={navCounts} onMenu={() => setMobileMenu(true)} onGo={(key) => { setMobileMenu(false); if (key === "tickets") openTicket(); else if (key === "tasks") go("tasks"); else go(key); }} />}
       {chatPanel && tab !== "community" && <ChatPanel onClose={() => setChatPanel(false)} onOpenFull={(channel) => { setChatPanel(false); go("community"); setCommunityTab((current) => ({ key: current.key + 1, channel })); }} />}
 
       {mobileMenu && <button className="backdrop menu-backdrop" onClick={() => setMobileMenu(false)} aria-label="Fechar menu" />}

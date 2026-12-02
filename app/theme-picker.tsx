@@ -14,7 +14,7 @@ const options: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
 
 const skins: { value: SkinChoice; label: string }[] = [
   { value: "classic", label: "Clássico" },
-  { value: "glass", label: "Novo (teste)" },
+  { value: "premium", label: "Novo (teste)" },
 ];
 
 /** Meu perfil: aparência do Portal neste navegador (claro ou escuro, e o visual clássico ou o novo em teste). */

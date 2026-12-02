@@ -65,13 +65,14 @@ Em **Meu perfil → Visual**, escolha **Novo (teste)** para experimentar o novo 
 
 O que muda no visual novo:
 
-- vidro fosco nos cartões, fundo na cor da marca, fonte nova e números grandes;
-- na **Visão geral**, a faixa de boas-vindas e os quatro números em destaque, com a **agenda de hoje** e o **Mural de avisos** numa coluna ao lado;
-- na **Visão geral**, os números sobem até o valor ao abrir a tela, as demandas e os chamados ganham uma barra de "em dia" e a coluna ao lado mostra a **semana** com hoje em destaque e um ponto nos dias com compromisso;
-- a **tela de entrada** e as listas de **Demandas** e **Chamados** ganham o mesmo acabamento: botões e filtros arredondados, listas e números em vidro;
-- o menu lateral vira uma coluna escura e flutuante, só com ícones (passe o mouse para ver os nomes);
-- o topo mostra a saudação e a data à esquerda e, à direita, a busca, o chat, o sino, a sua foto (abre o **Meu perfil**) e o botão de sair;
-- o menu fica com menos telas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Dentro de cada uma, use as abas no topo da tela para trocar. As telas continuam as mesmas, e os atalhos (como **Ctrl+K**) e os avisos do sino levam ao mesmo lugar.
+- telas claras e limpas (ou escuras), com cartões simples e a letra dos títulos diferente;
+- o menu lateral fica **aberto, com os nomes**, em grupos; **Recolher menu**, embaixo, deixa só os ícones;
+- algumas telas ficam juntas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Use as abas no topo para trocar;
+- no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
+- na **Visão geral**, a coluna ao lado mostra a **semana**, a agenda de hoje e o **Mural de avisos**;
+- no celular, uma barra embaixo com **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**.
+
+Os atalhos (como **Ctrl+K**) e os avisos do sino continuam levando ao mesmo lugar.
 
 ## Conectar uma IA (MCP)
 

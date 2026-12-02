@@ -74,12 +74,12 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
   // Visual novo: duas colunas (a principal e a lateral "Hoje", com a agenda); no clássico, tudo na ordem de sempre.
   const agendaCard = <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />;
-  const glass = useSkin() === "glass";
+  const premium = useSkin() === "premium";
   const hero = (
       <section className="hub-hero brand-band">
         <BrandStroke />
         <div className="brand-band-copy">
-          {glass ? <>
+          {premium ? <>
             <h2 suppressHydrationWarning>{pulse ? pulse.charAt(0).toUpperCase() + pulse.slice(1) : "Carregando seu dia"}</h2>
             <p suppressHydrationWarning>{counts ? `${counts.tasks} ${counts.tasks === 1 ? "demanda sua em aberto" : "demandas suas em aberto"} · ${counts.tickets} ${counts.tickets === 1 ? "chamado" : "chamados"} na fila do time` : "Buscando seus números…"}</p>
           </> : <>
@@ -100,7 +100,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
     <div className="hub-summary">
       {summary.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
-        <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={glass} />}</strong><em>{tile.detail}</em>{glass && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
+        <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={premium} />}</strong><em>{tile.detail}</em>{premium && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
         <span className="hub-stat-go" aria-hidden="true">→</span>
       </button>)}
     </div>
@@ -111,9 +111,9 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     <HubPulse enabled={Boolean(currentUser?.active)} onOpen={onOpenPulse} />
 
     <div className="hub-quiet">
-      {!glass && <NoticeBoard />}
+      {!premium && <NoticeBoard />}
       <TeamWall />
-      {!glass && agendaCard}
+      {!premium && agendaCard}
     </div>
 
     <HubOnboarding enabled={Boolean(currentUser?.active)} onOpen={() => onOpen("people")} />
@@ -157,7 +157,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
   return <div className="hub">
     {hero}
-    {glass ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje"><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
+    {premium ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje"><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
   </div>;
 }
 

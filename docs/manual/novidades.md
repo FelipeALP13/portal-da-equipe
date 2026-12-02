@@ -19,7 +19,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-01
 
-- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o novo visual (vidro fosco, fonte nova, números grandes, menu lateral escuro só com ícones, sua foto no canto superior direito e a **agenda de hoje** ao lado na Visão geral). Nele o menu fica com menos telas: **Agenda**, **Projetos e sprints**, **Administração** e **Ajuda** juntam duas telas cada, com abas no topo. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
+- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o visual mais limpo, com o menu aberto com nomes, barra de atalhos no celular e a semana ao lado na Visão geral. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 
 ## 2026-11-30
 
