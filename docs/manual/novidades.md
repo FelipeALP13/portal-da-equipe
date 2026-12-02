@@ -19,7 +19,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-01
 
-- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o visual mais limpo, com o menu aberto com nomes, barra de atalhos no celular e a semana ao lado na Visão geral. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
+- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o visual mais limpo, com o menu aberto com nomes, barra de atalhos no celular e, na Visão geral, gráficos das últimas 8 semanas, atividade recente e a semana ao lado. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 
 ## 2026-11-30
 

@@ -141,7 +141,7 @@ try {
   await expectStatus("resultados de ciclo inexistente", "member", "GET", "/api/reviews?results=999999", null, 404);
 
   // 1:1 e plano de desenvolvimento, pesquisa de clima, equipamentos e incidentes.
-  for (const path of ["/api/one-on-ones", "/api/pulse", "/api/assets", "/api/incidents"]) await expectStatus(`ler ${path} sem login`, null, "GET", path, null, 401);
+  for (const path of ["/api/one-on-ones", "/api/pulse", "/api/assets", "/api/incidents", "/api/trends"]) await expectStatus(`ler ${path} sem login`, null, "GET", path, null, 401);
   await expectStatus("marcar 1:1 com quem não lidera", "member", "POST", "/api/one-on-ones", { action: "saveMeeting", memberId: 1, date: "2099-01-01" }, 403);
   await expectStatus("criar ação no plano de outra pessoa", "member", "POST", "/api/one-on-ones", { action: "saveAction", memberId: 1, title: "x" }, 403);
   await expectStatus("ler o próprio 1:1 e plano", "viewer", "GET", "/api/one-on-ones", null, 200);

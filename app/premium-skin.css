@@ -136,7 +136,6 @@ html[data-skin="premium"] .hub > *, html[data-skin="premium"] .hub-main > *, htm
 html[data-skin="premium"] .hub-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 @media (min-width: 1280px) {
   html[data-skin="premium"] .hub-cols { grid-template-columns: minmax(0, 1fr) 340px; }
-  html[data-skin="premium"] .hub-main .hub-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 html[data-skin="premium"] .hub-hero.brand-band { --paper: var(--text); --paper-soft: var(--text-muted); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-xl); color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm); }
 html[data-skin="premium"] .hub-hero.brand-band :is(.brand-stroke, .week-stroke) { display: none; }
@@ -194,3 +193,54 @@ html[data-skin="premium"] .bottom-bar { display: none; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 760px) { html[data-skin="premium"] .menu-button { display: none; } }
+
+/* ---- Visão geral: tendências e atividade (etapa 3). Cores de série validadas para daltonismo nos dois temas. ---- */
+html[data-skin="premium"] { --series-1: #2a78d6; --series-2: #eb6834; }
+html[data-skin="premium"][data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; }
+html[data-skin="premium"] .hub-hero.brand-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
+html[data-skin="premium"] .hub-hero.brand-band .hub-actions { margin: 0; }
+html[data-skin="premium"] .hub-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 960px) { html[data-skin="premium"] .hub-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-skin="premium"] .hub-main .hub-heading { margin: var(--space-2) 0 0; }
+html[data-skin="premium"] .hub-main .hub-work-grid { margin: 0; }
+html[data-skin="premium"] .trend-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+html[data-skin="premium"] .trend-title label { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-sm); }
+html[data-skin="premium"] .trend-title select { min-height: var(--control-h-sm); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--surface); }
+html[data-skin="premium"] .trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); }
+html[data-skin="premium"] .trend-card, html[data-skin="premium"] .trend-activity { display: flex; min-width: 0; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
+html[data-skin="premium"] .trend-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+html[data-skin="premium"] .trend-head h3 { margin: 0; font-size: var(--fs-md); }
+html[data-skin="premium"] .trend-head p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
+html[data-skin="premium"] .trend-toggle { min-height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius); color: var(--brand-text); background: transparent; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+html[data-skin="premium"] .trend-toggle:hover { background: var(--surface-sunken); }
+html[data-skin="premium"] .trend-legend { display: flex; gap: var(--space-4); margin: 0; padding: 0; color: var(--text-secondary); font-size: var(--fs-sm); list-style: none; }
+html[data-skin="premium"] .trend-legend li { display: flex; align-items: center; gap: var(--space-2); }
+html[data-skin="premium"] .trend-legend i { width: 10px; height: 10px; border-radius: 3px; }
+html[data-skin="premium"] :is(.trend-legend, .trend-bars) .tone-1 { background: var(--series-1); }
+html[data-skin="premium"] :is(.trend-legend, .trend-bars) .tone-2 { background: var(--series-2); }
+html[data-skin="premium"] .trend-readout { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+html[data-skin="premium"] .trend-readout b { color: var(--text); font-variant-numeric: tabular-nums; }
+html[data-skin="premium"] .trend-plot { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: var(--space-1); margin-top: auto; }
+html[data-skin="premium"] .trend-column { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: var(--space-1); padding: var(--space-1) 0 0; border: 0; border-radius: var(--radius); background: transparent; cursor: default; }
+html[data-skin="premium"] .trend-column.active { background: var(--surface-sunken); }
+html[data-skin="premium"] .trend-bars { display: flex; height: 120px; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--border-strong); }
+html[data-skin="premium"] .trend-bars i { width: min(14px, 40%); border-radius: 4px 4px 0 0; transition: height var(--dur-3) ease; }
+html[data-skin="premium"] .trend-column small { overflow: hidden; color: var(--text-muted); font-size: var(--fs-2xs); white-space: nowrap; }
+html[data-skin="premium"] .trend-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+html[data-skin="premium"] .trend-table :is(th, td) { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--border-subtle); text-align: right; font-weight: 500; }
+html[data-skin="premium"] .trend-table :is(th:first-child) { text-align: left; color: var(--text-muted); }
+html[data-skin="premium"] .trend-empty { margin: 0; padding: var(--space-4); color: var(--text-muted); font-size: var(--fs-sm); }
+html[data-skin="premium"] .trend-skeleton { min-height: 240px; background: var(--surface-sunken); }
+html[data-skin="premium"] .trend-activity ul { margin: 0; padding: 0; list-style: none; }
+html[data-skin="premium"] .trend-activity li + li { border-top: 1px solid var(--border-subtle); }
+html[data-skin="premium"] .trend-activity li button { display: grid; width: 100%; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-1); border: 0; color: var(--text); background: transparent; text-align: left; cursor: pointer; }
+html[data-skin="premium"] .trend-activity li button:hover { background: var(--surface-alt); }
+html[data-skin="premium"] .trend-activity li b { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+html[data-skin="premium"] .trend-activity li span { display: flex; min-width: 0; flex-direction: column; }
+html[data-skin="premium"] .trend-activity li :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-skin="premium"] .trend-activity li strong { font-size: var(--fs-base); font-weight: 600; }
+html[data-skin="premium"] .trend-activity li small { color: var(--text-muted); font-size: var(--fs-sm); }
+html[data-skin="premium"] .trend-activity li time { color: var(--text-muted); font-size: var(--fs-xs); white-space: nowrap; }
+@media (max-width: 640px) { html[data-skin="premium"] .trend-activity li button { grid-template-columns: minmax(0, 1fr) auto; } html[data-skin="premium"] .trend-activity li b { display: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="premium"] .trend-bars i { transition: none; } }
+html[data-skin="premium"] .hub-main .hub-work-grid { grid-template-columns: minmax(0, 1fr); }

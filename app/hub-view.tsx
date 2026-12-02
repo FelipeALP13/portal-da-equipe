@@ -7,6 +7,7 @@ import LifeBuoy from "lucide-react/icons/life-buoy";
 import NoticeBoard from "./notice-board";
 import { StandupCard } from "./standup-card";
 import { useSkin } from "./use-skin";
+import HubTrends from "./hub-trends";
 import TeamWall from "./team-wall";
 import CelebrationsCard from "./celebrations-card";
 import { OnboardingCard, useOnboardings } from "./onboarding-view";
@@ -95,21 +96,22 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
         </div>
       </section>
   );
-  // Parte de cima: números, mural e agenda (no visual novo, em duas colunas). Parte de baixo: trabalho, equipe e Copa.
-  const top = (<>
-
+  // Blocos da tela: o visual clássico e o novo usam os mesmos, em ordens diferentes.
+  const summaryBlock = (
     <div className="hub-summary">
       {summary.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
         <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={premium} />}</strong><em>{tile.detail}</em>{premium && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
         <span className="hub-stat-go" aria-hidden="true">→</span>
       </button>)}
     </div>
-
+  );
+  const prompts = (<>
     {currentUser?.active && <StandupCard />}
 
     <HubReviews enabled={Boolean(currentUser?.active)} onOpen={onOpenReviews} />
     <HubPulse enabled={Boolean(currentUser?.active)} onOpen={onOpenPulse} />
-
+  </>);
+  const social = (<>
     <div className="hub-quiet">
       {!premium && <NoticeBoard />}
       <TeamWall />
@@ -119,13 +121,15 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
     <HubOnboarding enabled={Boolean(currentUser?.active)} onOpen={() => onOpen("people")} />
 
   </>);
-  const bottom = (<>
+  const work = (<>
     <h3 className="hub-heading">Meu trabalho</h3>
     <div className="hub-work-grid">
       <MyTasksPanel onOpen={onOpenTask} />
       <MyTicketsPanel onOpen={onOpenTicket} />
     </div>
 
+  </>);
+  const rest = (<>
     <h3 className="hub-heading">Hoje na equipe</h3>
     <div className="hub-team-grid three">
       <article className={`hub-card hub-schedule ${featuredTeam?.color ?? "purple"}`}>
@@ -157,7 +161,15 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
 
   return <div className="hub">
     {hero}
-    {premium ? <><div className="hub-cols"><div className="hub-main">{top}</div><aside className="hub-side" aria-label="Hoje"><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}<NoticeBoard /></aside></div>{bottom}</> : <>{top}{bottom}</>}
+    {/* Visual novo: o que pede ação primeiro (números, avisos, seu trabalho), depois tendências; ao lado, o dia. */}
+    {premium ? <>
+      {summaryBlock}
+      <div className="hub-cols">
+        <div className="hub-main">{prompts}{work}{currentUser?.active && <HubTrends onOpenTask={onOpenTask} onOpenTicket={onOpenTicket} />}{social}</div>
+        <aside className="hub-side" aria-label="Hoje"><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}<NoticeBoard /></aside>
+      </div>
+      {rest}
+    </> : <>{summaryBlock}{prompts}{social}{work}{rest}</>}
   </div>;
 }
 

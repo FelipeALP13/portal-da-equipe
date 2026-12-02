@@ -69,7 +69,7 @@ O que muda no visual novo:
 - o menu lateral fica **aberto, com os nomes**, em grupos; **Recolher menu**, embaixo, deixa só os ícones;
 - algumas telas ficam juntas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Use as abas no topo para trocar;
 - no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
-- na **Visão geral**, a coluna ao lado mostra a **semana**, a agenda de hoje e o **Mural de avisos**;
+- na **Visão geral**, primeiro os quatro números e o **Meu trabalho**; depois os gráficos das **Últimas 8 semanas** (chamados abertos e resolvidos, demandas concluídas, com filtro por **Time** e **Ver números**) e a **Atividade recente**; ao lado, a **semana**, a agenda de hoje e o **Mural de avisos**. Os gráficos podem levar até 10 minutos para refletir uma mudança;
 - no celular, uma barra embaixo com **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**.
 
 Os atalhos (como **Ctrl+K**) e os avisos do sino continuam levando ao mesmo lugar.
