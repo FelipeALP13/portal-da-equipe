@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { celebrationText, fillReply, handoffWeeks, isBirthday, isStartDate, onTicketBoard, openBlockers, releasedBy, repliesFor, timerClock, timerMinutes, timerSuggestion, upcomingCelebrations, wouldCreateCycle } from "../app/team-tools.ts";
 
 test("resposta pronta preenche os campos do chamado", () => {
-  const context = { cliente: "Clínica São Lucas", solicitante: "Ana Souza", codigo: "CH-0012", titulo: "Erro na nota", eu: "Felipe" };
-  assert.equal(fillReply("Olá {solicitante}, sobre o {codigo} da {cliente}: já estamos vendo. {eu}", context), "Olá Ana Souza, sobre o CH-0012 da Clínica São Lucas: já estamos vendo. Felipe");
+  const context = { cliente: "Clínica São Lucas", solicitante: "Ana Souza", codigo: "CH-0012", titulo: "Erro na nota", eu: "Beatriz" };
+  assert.equal(fillReply("Olá {solicitante}, sobre o {codigo} da {cliente}: já estamos vendo. {eu}", context), "Olá Ana Souza, sobre o CH-0012 da Clínica São Lucas: já estamos vendo. Beatriz");
   assert.equal(fillReply("Chamado {Código} ({título})", context), "Chamado CH-0012 (Erro na nota)", "aceita acento e maiúscula");
   assert.equal(fillReply("Oi {cliente}, tudo bem?", { ...context, cliente: "" }), "Oi, tudo bem?", "campo vazio não deixa espaço sobrando");
   assert.equal(fillReply("Texto {outro}", context), "Texto {outro}", "campo desconhecido fica como está");

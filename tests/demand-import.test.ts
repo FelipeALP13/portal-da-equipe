@@ -33,16 +33,16 @@ test("lê as abas pessoais, valida e completa colunas sem cabeçalho", () => {
   const parsed = parseWorkbook("development", [
     { name: "Base Geral", rows: [["DEMANDAS DIÁRIAS | DESENVOLVIMENTO"]] },
     tab("Angelo S.", [
-      ["AS-0001", "01/09/2026", "SGAD", "CNPJ alfanumérico", "Melhoria", "Angelo S.", "José", "Alta", "Concluído", "01/09/2026", "15/09/2026", "15/09/2026", "88", "88", "", "Receita Federal"],
-      ["AS-0002", "04/09/2026", "Dr. Online", "Grupo de perguntas", "Categoria nova", "", "", "Baixíssima", "Pausado"],
-      ["AS-0003", "31/02/2026", "Dr. Online", "", "Melhoria", "Angelo S.", "", "Baixa", "Pausado"],
-      ["AS-0004", "04/09/2026", "Dr. Online", "Mensageria", "Melhoria", "Angelo S.", "", "Baixa", "Feito"],
+      ["AS-0001", "01/09/2026", "SISTEMA-A", "CNPJ alfanumérico", "Melhoria", "Angelo S.", "José", "Alta", "Concluído", "01/09/2026", "15/09/2026", "15/09/2026", "88", "88", "", "Receita Federal"],
+      ["AS-0002", "04/09/2026", "Clínica Modelo", "Grupo de perguntas", "Categoria nova", "", "", "Baixíssima", "Pausado"],
+      ["AS-0003", "31/02/2026", "Clínica Modelo", "", "Melhoria", "Angelo S.", "", "Baixa", "Pausado"],
+      ["AS-0004", "04/09/2026", "Clínica Modelo", "Mensageria", "Melhoria", "Angelo S.", "", "Baixa", "Feito"],
       ["", "", "", "", "", "", "", "", ""],
     ]),
-    { name: "Configurações", rows: [["CONFIGURAÇÕES"], ["Equipe de Suporte", "Equipe de Desenvolvimento"], ["José", "Allex T."], ["Felipe", "Miguel A."], ["Múltiplos responsáveis: informe os nomes oficiais na mesma célula, separados por ponto e vírgula.", "Allex T."]] },
+    { name: "Configurações", rows: [["CONFIGURAÇÕES"], ["Equipe de Suporte", "Equipe de Desenvolvimento"], ["José", "Allex T."], ["Beatriz", "Miguel A."], ["Múltiplos responsáveis: informe os nomes oficiais na mesma célula, separados por ponto e vírgula.", "Allex T."]] },
   ], categories);
 
-  assert.deepEqual(parsed.rosters, { support: ["José", "Felipe"], development: ["Allex T.", "Miguel R."] });
+  assert.deepEqual(parsed.rosters, { support: ["José", "Beatriz"], development: ["Allex T.", "Miguel R."] });
   assert.equal(parsed.demands.length, 2);
   const [first, second] = parsed.demands;
   assert.deepEqual([first.code, first.startDate, first.dueDate, first.completedOn, first.estimatedHours, first.workedHours, first.support, first.priority, first.status], ["AS-0001", "2026-09-01", "2026-09-15", "2026-09-15", 88, 88, ["José"], 2, "done"]);
@@ -56,13 +56,13 @@ test("lê as abas pessoais, valida e completa colunas sem cabeçalho", () => {
 
 test("junta a mesma demanda repetida em abas diferentes, mas não na mesma aba", () => {
   const parsed = parseWorkbook("development", [
-    tab("Allex T.", [["AT-0002", "04/09/2026", "Dr. Online", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Backlog"]]),
+    tab("Allex T.", [["AT-0002", "04/09/2026", "Clínica Modelo", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Backlog"]]),
     tab("Miguel R.", [
-      ["MR-0001", "04/09/2026", "Dr. Online", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Fazendo"],
+      ["MR-0001", "04/09/2026", "Clínica Modelo", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Fazendo"],
       ["MR-0005", "05/09/2026", "Operadora", "Atendimento", "Atendimento", "Miguel R.", "", "", "Concluído"],
       ["MR-0006", "06/09/2026", "Operadora", "Atendimento", "Atendimento", "Miguel R.", "", "", "Concluído"],
     ]),
-    tab("Caio V.", [["CV-0009", "04/09/2026", "Dr. Online", "Fluxograma e Organograma", "Desenvolvimento", "Caio V.", "", "Baixa", "A Fazer"]]),
+    tab("Caio V.", [["CV-0009", "04/09/2026", "Clínica Modelo", "Fluxograma e Organograma", "Desenvolvimento", "Caio V.", "", "Baixa", "A Fazer"]]),
   ], categories);
   const issues: Issue[] = [];
   const merged = mergeDemands(parsed.demands, issues);
@@ -78,15 +78,15 @@ test("junta a mesma demanda repetida em abas diferentes, mas não na mesma aba",
 
 test("junta com cliente diferente só se os responsáveis forem exatamente os mesmos (2 ou mais)", () => {
   const parsed = parseWorkbook("development", [
-    tab("Allex T.", [["AT-0002", "04/09/2026", "Dr. Online", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Backlog"]]),
+    tab("Allex T.", [["AT-0002", "04/09/2026", "Clínica Modelo", "Fluxograma e Organograma", "Desenvolvimento", "Allex T., Miguel R.", "", "Média", "Backlog"]]),
     tab("Miguel R.", [["MR-0001", "04/09/2026", "Todos os Projetos", "Fluxograma e Organograma", "Desenvolvimento", "Miguel R.; Allex T.", "", "Média", "Backlog"]]),
-    tab("Yasmin S.", [["YS-0001", "01/09/2026", "SGE", "CNPJ alfanumérico", "Melhoria", "Yasmin S.", "", "Alta", "Concluído"]]),
+    tab("Yasmin S.", [["YS-0001", "01/09/2026", "SISTEMA-B", "CNPJ alfanumérico", "Melhoria", "Yasmin S.", "", "Alta", "Concluído"]]),
     tab("Lucas P.", [["LP-0002", "01/09/2026", "Operadora", "CNPJ alfanumérico", "Melhoria", "Lucas P.", "", "Alta", "Concluído"]]),
   ], categories);
   const issues: Issue[] = [];
   const merged = mergeDemands(parsed.demands, issues);
   assert.deepEqual(merged.map((demand) => demand.codes), [["AT-0002", "MR-0001"], ["YS-0001"], ["LP-0002"]]);
-  assert.ok(issues.some((issue) => issue.message.includes("clientes diferentes (Dr. Online, Todos os Projetos) → ficou Dr. Online")));
+  assert.ok(issues.some((issue) => issue.message.includes("clientes diferentes (Clínica Modelo, Todos os Projetos) → ficou Clínica Modelo")));
 });
 
 test("na junção: status mais atrasado, horas trabalhadas somadas e campos vazios completados", () => {
@@ -127,7 +127,7 @@ test("demanda no Suporte e no Dev: o Dev executa e o Suporte vira Resp. Suporte"
 test("lê os Projetos Grandes da planilha da Liderança", () => {
   const parsed = parseWorkbook("leadership", [{ name: "Projetos Grandes", rows: [
     ["Projeto / Módulo", "Demanda (História de Usuário)", "Descrição / Escopo", "Responsáveis", "Prazo", "Data de Início", "Previsão de Encerramento", "", "Status (Kanban)", "Farol", "Fase do Projeto (PMBOK)", "OBS / Impedimentos / Bloqueios"],
-    ["Dr. Online", "Assinatura Salus Sign", "Integrar assinatura", "Vitor B.; L. Miguel", "10 dias", "26/08/2026", "28/08/2026", "2", "A Fazer", "🟡", "Execução / Monitoramento", "Em análise"],
+    ["Clínica Modelo", "Assinatura Salus Sign", "Integrar assinatura", "Vitor B.; L. Miguel", "10 dias", "26/08/2026", "28/08/2026", "2", "A Fazer", "🟡", "Execução / Monitoramento", "Em análise"],
     ["Operadora", "Aplicação mobile", "Versão web mobile", "Fabricio S.", "A definir", "A definir", "A definir", "1", "Fazendo", "🔵", "Pausado", ""],
   ] }], categories);
   assert.equal(parsed.issues.length, 0);

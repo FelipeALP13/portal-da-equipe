@@ -368,3 +368,19 @@ html[data-skin="premium"] .team-intro > div > p:last-child { color: var(--text-m
 html[data-skin="premium"] .team-intro-icon { color: var(--brand-text); background: var(--brand-soft); box-shadow: none; }
 html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 760px) { html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-skin="premium"] .cv-line.mine .cv-meta, html[data-skin="premium"] .mine .cv-meta { color: var(--on-brand); opacity: 1; }
+
+/* ---- Revisão final (etapa 7): restos da paleta verde antiga nas janelas ---- */
+html[data-skin="premium"] :is(.modal, .task-drawer, .form-grid) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus,
+html[data-skin="premium"] .login-form input:focus, html[data-skin="premium"] .login-input:focus-within { border-color: var(--brand); box-shadow: var(--focus-ring); }
+html[data-skin="premium"] .member-tabs { border-color: var(--border); background: transparent; }
+html[data-skin="premium"] .member-tabs button { color: var(--text-muted); }
+html[data-skin="premium"] .member-tabs button.active { color: var(--brand-text); }
+html[data-skin="premium"] .member-tabs button.active::after { background: var(--brand); }
+html[data-skin="premium"] .account-security-note { border-color: var(--border); background: var(--surface-alt); }
+html[data-skin="premium"] .account-security-note > span { color: var(--brand-text); background: var(--brand-soft); }
+html[data-skin="premium"] .account-security-note strong { color: var(--text); }
+html[data-skin="premium"] .community .cv-post-group.mine .cv-post-line > .cv-meta { color: var(--on-brand); }
+html[data-skin="premium"] .modal [class*="avatar"] button.active, html[data-skin="premium"] .modal [class*="avatar"] button.selected, html[data-skin="premium"] .modal [class*="avatar"] button[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+html[data-skin="premium"] .content .primary-button { white-space: nowrap; }
+html[data-skin="premium"] .icon-options button.active { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }

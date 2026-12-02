@@ -19,8 +19,6 @@ CREATE TABLE `review_managers` (
 	`active` integer DEFAULT true NOT NULL
 );
 --> statement-breakpoint
-INSERT INTO `review_managers` (`name`, `title`) VALUES ('Michel Sobral', 'Gerente'), ('Vitor Sobral', 'CEO');
---> statement-breakpoint
 CREATE TABLE `review_answers` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`cycle_id` integer NOT NULL,

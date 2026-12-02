@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       const email = String(body.email ?? "").trim().toLowerCase().slice(0, 120);
       const token = String(body.apiToken ?? "").trim();
       const teamId = Number(body.teamId) || null;
-      if (!name) return json({ error: "Dê um nome para a conta (ex.: Jira Dr. Hoje)." }, 400);
+      if (!name) return json({ error: "Dê um nome para a conta (ex.: Jira da Padaria Exemplo)." }, 400);
       if (!baseUrl) return json({ error: "Informe o endereço do Jira no formato https://suaempresa.atlassian.net." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Informe o e-mail do usuário do Jira dono da chave." }, 400);
       const [current] = connectionId ? await db.select().from(jiraConnections).where(eq(jiraConnections.id, connectionId)).limit(1) : [];

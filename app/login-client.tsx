@@ -93,7 +93,7 @@ export default function LoginScreen() {
         <form className="login-form" onSubmit={submit}>
           <div><h2>{setupRequired ? "Criar administrador" : "Acessar o sistema"}</h2><p>{setupRequired ? "Estes dados serão usados para administrar a equipe." : "Use o usuário e a senha cadastrados pelo administrador."}</p></div>
           {setupRequired && <>
-            <label><span>Nome completo</span><input autoFocus required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Felipe Almeida" /></label>
+            <label><span>Nome completo</span><input autoFocus required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Ana Souza" /></label>
             <label><span>E-mail</span><input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@empresa.com" /></label>
             <label><span>Código de instalação</span><input autoComplete="off" spellCheck={false} value={setupToken} onChange={(event) => setSetupToken(event.target.value)} placeholder="O código definido na hospedagem" /></label>
           </>}
@@ -101,7 +101,7 @@ export default function LoginScreen() {
             <label><span>Código do aplicativo autenticador</span><div className="login-input"><LockKeyhole /><input autoFocus required inputMode="numeric" autoComplete="one-time-code" maxLength={11} value={code} onChange={(event) => setCode(event.target.value)} placeholder="6 números (ou um código de recuperação)" /></div></label>
             <p className="login-2fa-hint">Abra o aplicativo (Google Authenticator, Microsoft Authenticator…) e digite o código do Portal. Perdeu o celular? Use um dos códigos de recuperação.</p>
           </> : <>
-          <label><span>Usuário</span><div className="login-input"><UserRound /><input autoFocus={!setupRequired} required autoCapitalize="none" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ex.: felipe" /></div></label>
+          <label><span>Usuário</span><div className="login-input"><UserRound /><input autoFocus={!setupRequired} required autoCapitalize="none" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ex.: ana.souza" /></div></label>
           <label><span>Senha</span><div className="login-input"><LockKeyhole /><input required minLength={setupRequired ? 8 : 1} type={showPassword ? "text" : "password"} autoComplete={setupRequired ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={setupRequired ? "8+ caracteres, letras e números" : "Digite sua senha"} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>{showPassword ? <EyeOff /> : <Eye />}</button></div></label>
           </>}
           {error && <p className="login-error">{error}</p>}

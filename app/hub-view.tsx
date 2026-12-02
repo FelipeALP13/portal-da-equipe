@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { MyTasksPanel } from "./tasks-view";
 import { MyTicketsPanel } from "./tickets-view";
 import LifeBuoy from "lucide-react/icons/life-buoy";
@@ -34,6 +34,8 @@ import ClipboardCheck from "lucide-react/icons/clipboard-check";
 import { BrandStroke, WeekStroke } from "./brand-stroke";
 import Smile from "lucide-react/icons/smile";
 import { type CurrentUser, type Item, type Movement, type Schedule, movementCopy, fmt, toForecast, exactDate, ItemVisual, todayLong, isoDateInSaoPaulo, weekLabel, findTeam } from "./dashboard-shared";
+
+const neverChanges = () => () => undefined;
 
 export function greeting() {
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
@@ -79,6 +81,9 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
   // Visual novo: duas colunas (a principal e a lateral "Hoje", com a agenda); no clássico, tudo na ordem de sempre.
   const agendaCard = <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />;
   const premium = useSkin() === "premium";
+  // Os blocos só entram quando o visual já é conhecido (no navegador): montar no formato errado e remontar
+  // faria cada painel pedir os dados duas vezes.
+  const ready = useSyncExternalStore(neverChanges, () => true, () => false);
   const hero = (
       <section className="hub-hero brand-band">
         <BrandStroke />
@@ -165,7 +170,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
   return <div className="hub">
     {hero}
     {/* Visual novo: o que pede ação primeiro (números, avisos, seu trabalho), depois tendências; ao lado, o dia. */}
-    {premium ? <>
+    {!ready ? null : premium ? <>
       {summaryBlock}
       <div className="hub-cols">
         <div className="hub-main">{prompts}{work}{currentUser?.active && <HubTrends onOpenTask={onOpenTask} onOpenTicket={onOpenTicket} />}{social}</div>

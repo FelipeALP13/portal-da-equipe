@@ -219,7 +219,7 @@ export async function POST(request: Request) {
       const name = cleanTitle(body.name).slice(0, 80);
       const url = cleanTitle(body.url).slice(0, 500);
       const teamId = Number(body.teamId) || null;
-      if (!name) return json({ error: "Dê um nome ao sistema (ex.: SGE)." }, 400);
+      if (!name) return json({ error: "Dê um nome ao sistema (ex.: Sistema de vendas)." }, 400);
       if (!isEnvironment(body.environment)) return json({ error: "Escolha o ambiente." }, 400);
       const urlError = systemUrlError(url);
       if (urlError) return json({ error: urlError }, 400);

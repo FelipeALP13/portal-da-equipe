@@ -1,7 +1,7 @@
 {
   "name": "portal-da-equipe",
   "version": "0.1.0",
-  "description": "Portal da Equipe: sistema interno (demandas, chamados, agenda, escala, estoque da copa e pessoas).",
+  "description": "Portal da Equipe: sistema interno (demandas, chamados, agenda, escala, clientes e pessoas).",
   "private": true,
   "engines": {
     "node": ">=22.13.0"

@@ -81,10 +81,3 @@ INSERT INTO `task_people` (`task_id`, `member_id`, `role`) SELECT `id`, `assigne
 --> statement-breakpoint
 -- Data de conclusão das tarefas que já estavam concluídas.
 UPDATE `tasks` SET `completed_on` = substr(`completed_at`, 1, 10) WHERE `completed_at` IS NOT NULL AND `completed_on` IS NULL;
---> statement-breakpoint
--- Clientes e projetos usados nas planilhas de Suporte e Desenvolvimento.
-INSERT INTO `clients` (`name`) VALUES
-	('SGE'), ('SGAD'), ('SGC'), ('SGC - Homologação'), ('Operadora'), ('Empresa'), ('SIGA'), ('IBBCA'),
-	('ClubCard'), ('PlanoA'), ('MedCorp'), ('ADCPLASP'), ('Dr. Online'), ('Dr. Hoje'), ('Solutions'), ('Ativa'),
-	('Allcare'), ('Plenus'), ('AiSales'), ('Associação'), ('ATOS'), ('Atendimento'), ('Todos os Projetos'),
-	('Automação'), ('Projeto VOE'), ('Outros');

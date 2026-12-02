@@ -15,7 +15,7 @@ test("palavras-chave ignoram palavras comuns e acentos", () => {
 
 const articles = [
   { id: 1, title: "Boleto não aparece no site", body: "Reprocessar a remessa no sistema financeiro.", tags: "boleto, financeiro", client: "Operadora", updatedAt: "2026-11-01" },
-  { id: 2, title: "Senha do autorizador", body: "Resetar a senha pelo painel. Não confundir com boleto.", tags: "acesso", client: "Dr. Online", updatedAt: "2026-11-05" },
+  { id: 2, title: "Senha do autorizador", body: "Resetar a senha pelo painel. Não confundir com boleto.", tags: "acesso", client: "Clínica Modelo", updatedAt: "2026-11-05" },
   { id: 3, title: "Remessa bancária travada", body: "Verificar o arquivo de remessa do boleto.", tags: "financeiro", client: "", updatedAt: "2026-10-01" },
 ];
 
@@ -55,7 +55,7 @@ test("chamados parecidos já resolvidos", () => {
     { ...base, id: 1, title: "Nota fiscal rejeitada na emissão", status: "resolved", resolvedAt: "2026-03-01T00:00:00Z" },
     { ...base, id: 2, title: "Emissão de nota fiscal travando", status: "resolved", resolvedAt: "2026-05-01T00:00:00Z" },
     { ...base, id: 3, title: "Nota fiscal com erro", status: "open", resolvedAt: null },
-    { ...base, id: 4, title: "Senha do SGE", description: "nota fiscal não sai", status: "resolved", resolvedAt: "2026-06-01T00:00:00Z" },
+    { ...base, id: 4, title: "Senha do SISTEMA-B", description: "nota fiscal não sai", status: "resolved", resolvedAt: "2026-06-01T00:00:00Z" },
     { ...base, id: 5, title: "Impressora", status: "resolved", resolvedAt: "2026-06-01T00:00:00Z" },
   ];
   assert.deepEqual(similarTickets(tickets, "Cliente não consegue emitir nota fiscal").map((t) => t.id), [2, 1], "só resolvidos, com palavra no título");

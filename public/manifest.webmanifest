@@ -1,7 +1,7 @@
 {
   "name": "Portal da Equipe",
   "short_name": "Portal",
-  "description": "Sistema interno da equipe: demandas, chamados, agenda, escala, estoque da copa e pessoas.",
+  "description": "Sistema interno da equipe: demandas, chamados, agenda, escala, clientes e pessoas.",
   "lang": "pt-BR",
   "id": "/painel",
   "start_url": "/painel",
