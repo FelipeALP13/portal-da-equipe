@@ -13,6 +13,10 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-03
+
+- **Nova tela de entrada**: puxe a corrente do abajur para acender a luz e entrar. Dá para escolher a cor da luz e desligar o som ([Primeiros passos](01-primeiros-passos.md#entrar-no-portal)).
+
 ## 2026-12-02
 
 - **Módulos opcionais**: o administrador pode ligar ou desligar a **Copa** e a **Manutenção** em Marca e segurança. Para quem já usava, nada muda: continuam ligados ([Administração](17-administracao.md#módulos)).

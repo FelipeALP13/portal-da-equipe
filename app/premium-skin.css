@@ -345,34 +345,8 @@ html[data-skin="premium"] .premium-menu .nav-section + .nav-section { margin-top
   html[data-skin="premium"] .projects-page > .tasks-toolbar > select { order: 7; height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); }
 }
 
-/* ---- Entrada e verificação em duas etapas ---- */
-html[data-skin="premium"] .login-page { background: var(--canvas); }
-html[data-skin="premium"] .login-layout { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-lg); }
-html[data-skin="premium"] .login-page .login-welcome { color: var(--text); background: var(--surface-alt); border-right: 1px solid var(--border); }
-html[data-skin="premium"] .login-page .login-welcome .brand-stroke { opacity: .35; }
-html[data-skin="premium"] .login-page .login-welcome h1 { color: var(--text); font-weight: 500; letter-spacing: -.025em; }
-html[data-skin="premium"] .login-page .login-welcome :is(p, .login-brand small) { color: var(--text-muted); }
-html[data-skin="premium"] .login-page .login-welcome .login-brand strong { color: var(--text); }
-html[data-skin="premium"] .login-page .login-welcome .login-brand > span { color: var(--on-brand); background: var(--brand); }
-html[data-skin="premium"] .login-page .login-welcome .login-benefits span { min-height: 40px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); background: var(--surface); }
-html[data-skin="premium"] .login-page .login-welcome .login-benefits svg { color: var(--brand-text); }
-html[data-skin="premium"] .login-form { background: var(--surface); }
-html[data-skin="premium"] .login-form :is(input, .login-input) { border-radius: var(--radius); background-color: var(--surface); }
-html[data-skin="premium"] .login-input input { border: 0; background: transparent; }
-html[data-skin="premium"] .login-submit { min-height: 48px; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-html[data-skin="premium"] .login-input input[autocomplete="one-time-code"] { min-height: 56px; font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: .35em; }
-@media (max-width: 760px) { html[data-skin="premium"] .login-page .login-welcome { border-right: 0; border-bottom: 1px solid var(--border); } }
-/* faixas esverdeadas antigas viram superfície neutra */
-html[data-skin="premium"] :is(.team-intro, .schedule-toolbar) { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-html[data-skin="premium"] .team-intro > div > p:last-child { color: var(--text-muted); }
-html[data-skin="premium"] .team-intro-icon { color: var(--brand-text); background: var(--brand-soft); box-shadow: none; }
-html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 760px) { html[data-skin="premium"] .hub-summary.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html[data-skin="premium"] .cv-line.mine .cv-meta, html[data-skin="premium"] .mine .cv-meta { color: var(--on-brand); opacity: 1; }
-
 /* ---- Revisão final (etapa 7): restos da paleta verde antiga nas janelas ---- */
-html[data-skin="premium"] :is(.modal, .task-drawer, .form-grid) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus,
-html[data-skin="premium"] .login-form input:focus, html[data-skin="premium"] .login-input:focus-within { border-color: var(--brand); box-shadow: var(--focus-ring); }
+html[data-skin="premium"] :is(.modal, .task-drawer, .form-grid) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus { border-color: var(--brand); box-shadow: var(--focus-ring); }
 html[data-skin="premium"] .member-tabs { border-color: var(--border); background: transparent; }
 html[data-skin="premium"] .member-tabs button { color: var(--text-muted); }
 html[data-skin="premium"] .member-tabs button.active { color: var(--brand-text); }

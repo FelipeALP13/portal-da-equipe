@@ -4,9 +4,12 @@
 
 ## Entrar no Portal
 
-1. Abra o endereço do Portal no navegador (computador ou celular).
-2. Digite o **Usuário** e a **Senha** que o administrador cadastrou para você.
-3. Clique em **Entrar**.
+1. Abra o endereço do Portal no navegador (computador ou celular). A tela de entrada aparece com a luz apagada.
+2. **Puxe a corrente** do abajur (arraste para baixo, clique nela ou, pelo teclado, selecione-a e aperte Enter). A luz acende e o formulário aparece.
+3. Digite o **Usuário** e a **Senha** que o administrador cadastrou para você.
+4. Clique em **Entrar**.
+
+No canto de cima você escolhe a **cor da luz** e liga ou desliga o **som** do interruptor. As escolhas valem só no navegador em que você está.
 
 O **Usuário** não diferencia maiúsculas de minúsculas. Espaços sobrando no começo ou no fim do usuário e da senha (comuns ao colar) são ignorados.
 
@@ -71,7 +74,7 @@ O que muda no visual novo:
 - no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
 - na **Visão geral**, primeiro os quatro números e o **Meu trabalho**; depois os gráficos das **Últimas 8 semanas** (chamados abertos e resolvidos, demandas concluídas, com filtro por **Time** e **Ver números**) e a **Atividade recente**; ao lado, a **semana**, a agenda de hoje e o **Mural de avisos**. Os gráficos podem levar até 10 minutos para refletir uma mudança;
 - em **Demandas** e **Chamados**, em cima ficam o que ver e o botão principal; embaixo, a busca e os filtros (um filtro em uso fica destacado em Demandas);
-- as demais telas e a **tela de entrada** seguem o mesmo padrão, em claro e escuro (a entrada usa o visual escolhido neste navegador);
+- as demais telas seguem o mesmo padrão, em claro e escuro;
 - no celular, uma barra embaixo com **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**.
 
 Os atalhos (como **Ctrl+K**) e os avisos do sino continuam levando ao mesmo lugar.

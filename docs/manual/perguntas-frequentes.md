@@ -19,6 +19,8 @@ Em **Meu perfil → Aparelhos conectados**, encerre aquele aparelho ou clique em
 **Um botão aparece apagado ou nem aparece para mim.**
 O seu perfil ou as suas permissões não liberam aquela ação. Veja a seção **Quem pode** do capítulo e, se precisar, peça a um administrador.
 
+**A tela de entrada está escura. Como entro?** Puxe a corrente do abajur (arraste ou clique nela). Pelo teclado, aperte Tab até a corrente e depois Enter. A luz acende e o formulário aparece.
+
 ## Demandas e chamados
 
 **Qual a diferença entre demanda e chamado?**
