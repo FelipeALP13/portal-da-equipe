@@ -65,7 +65,7 @@ Em **Meu perfil → Visual**, escolha **Novo (teste)** para experimentar o novo 
 
 O que muda no visual novo:
 
-- telas claras e limpas (ou escuras), com cartões simples e a letra dos títulos diferente;
+- telas claras e limpas (ou escuras), com o menu na cor da marca e a letra dos títulos diferente; na **Visão geral**, uma faixa de destaque na cor da marca com os números grandes;
 - o menu lateral fica **aberto, com os nomes**, em grupos; **Recolher menu**, embaixo, deixa só os ícones;
 - algumas telas ficam juntas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Use as abas no topo para trocar;
 - no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;

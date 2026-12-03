@@ -108,6 +108,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
   const summaryBlock = (
     <div className={`hub-summary ${tiles.length < 4 ? "three" : ""}`}>
       {tiles.map((tile, index) => <button key={tile.key} className={`hub-stat ${tile.alert ? "is-danger" : "warn" in tile && tile.warn ? "is-warn" : ""}`} style={{ "--i": index } as React.CSSProperties} onClick={tile.action}>
+        {premium && <span className="hub-stat-icon" aria-hidden="true">{tile.icon}</span>}
         <span className="hub-stat-body"><small>{tile.label}</small><strong>{tile.value == null ? "—" : <CountUp value={tile.value} animate={premium} />}</strong><em>{tile.detail}</em>{premium && barOf[tile.key] != null && <i className="hub-stat-bar" aria-hidden="true"><b style={{ width: `${Math.round((barOf[tile.key] ?? 0) * 100)}%` }} /></i>}</span>
         <span className="hub-stat-go" aria-hidden="true">→</span>
       </button>)}
