@@ -2,17 +2,10 @@
 
 // Cena do login: um quarto escuro com um abajur de chão. Puxar a corrente (arrastando, clicando ou pelo
 // teclado) acende a luz e revela o formulário. Tudo desenhado aqui (SVG e CSS), sem imagens.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import Volume2 from "lucide-react/icons/volume-2";
 import VolumeX from "lucide-react/icons/volume-x";
 
-export type LampTone = "brand" | "sky" | "deep";
-const TONES: { value: LampTone; label: string }[] = [
-  { value: "brand", label: "Azul do Portal" },
-  { value: "sky", label: "Azul claro" },
-  { value: "deep", label: "Azul profundo" },
-];
-const TONE_KEY = "portal.lamp.tone";
 const MUTE_KEY = "portal.lamp.muted";
 const EVENT = "portal-lamp";
 
@@ -28,18 +21,10 @@ function store(key: string, value: string) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Cor da luz e som, guardados neste navegador. */
-export function useLampPrefs() {
-  const savedTone = useSyncExternalStore(subscribe, () => stored(TONE_KEY), () => "");
+/** Som do interruptor ligado ou não, guardado neste navegador. */
+export function useLampSound() {
   const muted = useSyncExternalStore(subscribe, () => stored(MUTE_KEY) === "1", () => false);
-  const [fallbackTone, setFallbackTone] = useState<LampTone>("brand");
-  const tone: LampTone = savedTone === "brand" || savedTone === "sky" || savedTone === "deep" ? savedTone : fallbackTone;
-  return {
-    tone,
-    muted,
-    setTone: (value: LampTone) => { setFallbackTone(value); store(TONE_KEY, value); },
-    toggleMuted: () => store(MUTE_KEY, muted ? "0" : "1"),
-  };
+  return { muted, toggleMuted: () => store(MUTE_KEY, muted ? "0" : "1") };
 }
 
 /** "Clique" do interruptor, gerado na hora (sem arquivo de áudio). */
@@ -63,11 +48,8 @@ function click() {
   } catch { /* sem áudio: segue sem som */ }
 }
 
-export function LampControls({ tone, muted, setTone, toggleMuted }: ReturnType<typeof useLampPrefs>) {
+export function LampControls({ muted, toggleMuted }: ReturnType<typeof useLampSound>) {
   return <div className="lamp-controls">
-    <div className="lamp-tones" role="group" aria-label="Cor da luz">
-      {TONES.map((item) => <button key={item.value} type="button" className={`lamp-tone ${item.value}`} aria-label={item.label} title={item.label} aria-pressed={tone === item.value} onClick={() => setTone(item.value)} />)}
-    </div>
     <button type="button" className="lamp-sound" onClick={toggleMuted} aria-pressed={!muted} aria-label={muted ? "Ligar o som do interruptor" : "Desligar o som do interruptor"} title={muted ? "Som desligado" : "Som ligado"}>
       {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
     </button>

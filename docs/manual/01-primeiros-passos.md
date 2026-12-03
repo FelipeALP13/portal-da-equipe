@@ -9,7 +9,7 @@
 3. Digite o **Usuário** e a **Senha** que o administrador cadastrou para você.
 4. Clique em **Entrar**.
 
-No canto de cima você escolhe o **tom de azul** da luz e liga ou desliga o **som** do interruptor. As escolhas valem só no navegador em que você está.
+No canto de cima você liga ou desliga o **som** do interruptor; a escolha vale só no navegador em que você está. A tela usa a cor configurada em **Marca**.
 
 O **Usuário** não diferencia maiúsculas de minúsculas. Espaços sobrando no começo ou no fim do usuário e da senha (comuns ao colar) são ignorados.
 

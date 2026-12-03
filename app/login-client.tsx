@@ -10,7 +10,7 @@ import CircleAlert from "lucide-react/icons/circle-alert";
 import { useRouter } from "next/navigation";
 import { BrandLogo, useBrand } from "./brand-context";
 import { markTabSignedIn } from "./tab-session";
-import { Lamp, LampAir, LampControls, useLampPrefs } from "./lamp-scene";
+import { Lamp, LampAir, LampControls, useLampSound } from "./lamp-scene";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -31,7 +31,7 @@ export default function LoginScreen() {
   // A cena: a luz começa apagada; puxar a corrente acende e revela o formulário.
   const [lit, setLit] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const lamp = useLampPrefs();
+  const lamp = useLampSound();
   const form = useRef<HTMLFormElement>(null);
 
   // Aceso: o cursor vai para o primeiro campo; em tela estreita, o formulário rola para a vista.
@@ -91,7 +91,7 @@ export default function LoginScreen() {
   const title = setupRequired ? ["Primeiro acesso.", "Vamos acender a casa."] : challenge ? ["Só mais um passo.", "Confirme que é você."] : ["Bem-vindo de volta.", "A luz está acesa."];
 
   return (
-    <main className="lamp-login" data-lit={lit ? "on" : "off"} data-tone={lamp.tone}>
+    <main className="lamp-login" data-lit={lit ? "on" : "off"}>
       <div className="lamp-room" aria-hidden="true" />
       <LampAir />
       <header className="lamp-top">
