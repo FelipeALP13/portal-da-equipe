@@ -6,6 +6,7 @@ import "@fontsource-variable/outfit/wght.css";
 import "./globals.css";
 import "./dark-theme.css";
 import "./premium-skin.css";
+import "./studio.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./lamp-login.css";

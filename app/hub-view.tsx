@@ -6,7 +6,8 @@ import { MyTicketsPanel } from "./tickets-view";
 import LifeBuoy from "lucide-react/icons/life-buoy";
 import NoticeBoard from "./notice-board";
 import { StandupCard } from "./standup-card";
-import { useSkin } from "./use-skin";
+import { useCompose, useSkin } from "./use-skin";
+import StudioHub from "./studio-hub";
 import { useModules } from "./modules-context";
 import HubTrends from "./hub-trends";
 import TeamWall from "./team-wall";
@@ -81,6 +82,7 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
   // Visual novo: duas colunas (a principal e a lateral "Hoje", com a agenda); no clássico, tudo na ordem de sempre.
   const agendaCard = <HubAgenda events={agenda} today={today} onOpen={onOpenAgenda} />;
   const premium = useSkin() === "premium";
+  const studio = useCompose() === "nova";
   // Os blocos só entram quando o visual já é conhecido (no navegador): montar no formato errado e remontar
   // faria cada painel pedir os dados duas vezes.
   const ready = useSyncExternalStore(neverChanges, () => true, () => false);
@@ -167,6 +169,20 @@ export function HubView({ onOpenReviews, onOpenPulse, items, movements, schedule
       </article>
     </div></>}
   </>);
+
+  // Composição nova: os mesmos blocos, em outra montagem (app/studio-hub.tsx).
+  if (ready && studio) return <StudioHub
+    greeting={greeting()} firstName={firstName} date={todayLong()} pulse={pulse} counts={counts} canEdit={canEdit}
+    awayNames={awayNames} lowNames={lowItems.map((item) => item.name)} showCopa={modules.copa}
+    onNewTask={onNewTask} onNewTicket={onNewTicket} onMyDay={onMyDay} onOpen={onOpen} onOpenTask={onOpenTask} onOpenTicket={onOpenTicket}
+    withTrends={Boolean(currentUser?.active)}
+    prompts={prompts}
+    work={<><MyTasksPanel onOpen={onOpenTask} /><MyTicketsPanel onOpen={onOpenTicket} /></>}
+    day={<><HubWeek events={agenda} today={today} onOpen={onOpenAgenda} />{agendaCard}</>}
+    board={<NoticeBoard />}
+    social={social}
+    team={rest}
+  />;
 
   return <div className="hub">
     {hero}

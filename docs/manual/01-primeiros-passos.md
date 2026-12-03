@@ -66,6 +66,8 @@ Em **Meu perfil → Aparência**, escolha **Claro**, **Escuro** ou **Automático
 
 Em **Meu perfil → Visual**, escolha **Novo (teste)** para experimentar o novo visual do Portal; **Clássico** volta ao visual de sempre. A escolha vale só para o navegador em que você está e dá para trocar quando quiser.
 
+No visual novo, o seletor **Comparar**, no canto de baixo, troca na hora entre **Clássico**, **Atual** (o visual novo de sempre) e **Nova**. A opção **Nova** é uma proposta em avaliação: menu flutuante, topo com a busca no meio e a Visão geral remontada, com o quadro **Seu foco** (quanto das suas demandas e da fila de chamados está no prazo), o gráfico de chamados das últimas 8 semanas e a agenda do dia em destaque. Os dados, as ações e as permissões são os mesmos.
+
 O que muda no visual novo:
 
 - telas claras e limpas (ou escuras), com o menu na cor da marca e a letra dos títulos diferente; na **Visão geral**, uma faixa de destaque na cor da marca com os números grandes;

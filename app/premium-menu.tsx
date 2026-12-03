@@ -107,7 +107,7 @@ export function UserMenu({ name, role, avatar, onProfile, onHelp, onLogout }: { 
   const pick = (action: () => void) => () => { setOpen(false); action(); };
   return <span className="topbar-account" ref={root}>
     <button ref={trigger} type="button" className="topbar-avatar" aria-haspopup="dialog" aria-expanded={open} aria-label="Abrir meu menu" title={`${name} · ${role}`}
-      onClick={() => { setTheme(readTheme()); setOpen((value) => !value); }}>{avatar}</button>
+      onClick={() => { setTheme(readTheme()); setOpen((value) => !value); }}>{avatar}<span className="topbar-who" aria-hidden="true"><b>{name.split(" ")[0]}</b><small>{role}</small></span></button>
     {open && <div className="user-menu" role="dialog" aria-label="Minha conta">
       <p><strong>{name}</strong><small>{role}</small></p>
       <button type="button" onClick={pick(onProfile)}><UserRound size={16} /> Meu perfil</button>

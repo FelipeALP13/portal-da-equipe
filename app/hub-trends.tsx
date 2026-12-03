@@ -48,10 +48,10 @@ function WeekChart({ title, summary, weeks, series }: { title: string; summary: 
   </article>;
 }
 
-export default function HubTrends({ onOpenTask, onOpenTicket }: { onOpenTask: (id?: number) => void; onOpenTicket: (id?: number) => void }) {
+/** Dados dos gráficos, com a mesma guarda de 5 minutos para as duas composições. */
+export function useTrends() {
   const [data, setData] = useState<TrendsPayload | null>(() => (cache && Date.now() - cache.at < CACHE_MS ? cache.data : null));
   const [error, setError] = useState(false);
-  const [team, setTeam] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -71,6 +71,15 @@ export default function HubTrends({ onOpenTask, onOpenTicket }: { onOpenTask: (i
     const first = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(first);
   }, [data, load]);
+
+  return { data, error, load };
+}
+
+export { when };
+
+export default function HubTrends({ onOpenTask, onOpenTicket }: { onOpenTask: (id?: number) => void; onOpenTicket: (id?: number) => void }) {
+  const { data, error, load } = useTrends();
+  const [team, setTeam] = useState<number | null>(null);
 
   if (error && !data) return <p className="hub-card trend-empty" role="alert">Não foi possível carregar os gráficos. <button type="button" className="link-button" onClick={() => void load()}>Tentar de novo</button></p>;
   if (!data) return <div className="trend-grid" aria-busy="true" aria-label="Carregando gráficos"><div className="hub-card trend-card trend-skeleton" /><div className="hub-card trend-card trend-skeleton" /></div>;
