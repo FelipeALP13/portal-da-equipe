@@ -71,7 +71,8 @@ O que muda no visual novo:
 - telas claras e limpas (ou escuras), com o menu na cor da marca e a letra dos títulos diferente; na **Visão geral**, uma faixa de destaque na cor da marca com os números grandes;
 - o menu lateral fica **aberto, com os nomes**, em grupos; **Recolher menu**, embaixo, deixa só os ícones;
 - algumas telas ficam juntas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Use as abas no topo para trocar;
-- no topo, a sua foto (abre o **Meu perfil**) e o botão de sair; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
+- no topo, o grupo da tela aparece acima do título; a sua foto abre um menu com **Meu perfil**, o tema (**Claro**, **Escuro** ou **Do aparelho**), **Ajuda** e **Sair do sistema**; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
+- embaixo do menu lateral, o seu nome abre o **Meu perfil**; com o menu recolhido, o nome de cada item aparece ao passar o mouse;
 - na **Visão geral**, primeiro os quatro números e o **Meu trabalho**; depois os gráficos das **Últimas 8 semanas** (chamados abertos e resolvidos, demandas concluídas, com filtro por **Time** e **Ver números**) e a **Atividade recente**; ao lado, a **semana**, a agenda de hoje e o **Mural de avisos**. Os gráficos podem levar até 10 minutos para refletir uma mudança;
 - em **Demandas** e **Chamados**, em cima ficam o que ver e o botão principal; embaixo, a busca e os filtros (um filtro em uso fica destacado em Demandas);
 - as demais telas seguem o mesmo padrão, em claro e escuro;

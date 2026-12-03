@@ -38,7 +38,7 @@ import NewsDialog from "./news-dialog";
 import { useTabSession } from "./tab-session";
 import { useSkin } from "./use-skin";
 import { useModules } from "./modules-context";
-import { BottomBar, PremiumMenu, useMenuCollapsed } from "./premium-menu";
+import { BottomBar, PremiumMenu, UserMenu, useMenuCollapsed } from "./premium-menu";
 import { SectionTabs } from "./section-tabs";
 import { menuKeyFor, type MergedTab } from "./section-groups";
 import Bug from "lucide-react/icons/bug";
@@ -267,6 +267,13 @@ export default function Home() {
     if (taskId) setTaskToOpen(taskId);
   }
   const [mobileMenu, setMobileMenu] = useState(false);
+  // Gaveta do celular: Esc fecha.
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenu(false); };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [mobileMenu]);
   // Demanda criada a partir de uma mensagem do chat: o link na conversa abre a demanda aqui.
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -483,13 +490,19 @@ export default function Home() {
           ] },
   ];
 
+  // Caminho no topo: o grupo do menu em que a tela aberta está.
+  const activeKey = menuKeyFor(tab);
+  const crumb = navSections.find((section) => section.items.some((item) => item.key === activeKey || item.children?.some((child) => child.key === activeKey)))?.label;
+
   return (
     <CallProvider>
     <div className="app-shell">
       {currentUser?.active && <ErrorReporter />}
       {premium ? <aside className={`sidebar premium-menu ${menuOpen ? "expanded" : ""} ${mobileMenu ? "open" : ""}`}>
         <PremiumMenu sections={navSections} activeKey={menuKeyFor(tab)} expanded={menuOpen} onToggle={() => { if (mobileScreen) setMobileMenu(false); else setMenuCollapsed(!menuCollapsed); }}
-          brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />} onHome={() => go("hub")} />
+          brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />} onHome={() => go("hub")}
+          user={currentUser ? { name: currentUser.name, role: roleLabel(currentUser.role), avatar: <MemberVisual member={currentUser} /> } : null}
+          onProfile={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }} />
       </aside> :
       <aside className={`sidebar glass-menu ${mobileMenu ? "open" : ""} ${menuExpanded ? "expanded" : ""}`}
         onMouseEnter={mobileScreen ? undefined : () => setMenuSoon(true)}
@@ -507,8 +520,8 @@ export default function Home() {
       <main>
         <header className="topbar">
           <button className="menu-button" onClick={() => setMobileMenu(true)} aria-label="Abrir menu"><Menu /></button>
-          <div>{premium && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}<h1>{tab === "hub" ? (premium ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque"}</h1></div>
-          <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <span className="topbar-account"><button type="button" className="topbar-avatar" onClick={() => setModal({ kind: "profile" })} title={`${currentUser.name} · ${roleLabel(currentUser.role)} · Meu perfil`} aria-label="Abrir meu perfil"><MemberVisual member={currentUser} /></button><button type="button" className="topbar-logout" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut size={17} /></button></span>}</div>
+          <div>{premium && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}{premium && tab !== "hub" && crumb && <small className="topbar-crumb">{crumb}</small>}<h1>{tab === "hub" ? (premium ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque"}</h1></div>
+          <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <UserMenu name={currentUser.name} role={roleLabel(currentUser.role)} avatar={<MemberVisual member={currentUser} />} onProfile={() => setModal({ kind: "profile" })} onHelp={() => go("help")} onLogout={logout} />}</div>
         </header>
 
         <section key={dataVersion} className={`content ${tab === "community" ? "content-full" : ""}`}>

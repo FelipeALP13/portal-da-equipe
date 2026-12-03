@@ -65,7 +65,7 @@ function Badge({ badge }: { badge: NavBadge }) {
  * Menu lateral em seções, com um destaque que desliza até o item ativo.
  * O item ativo é marcado por `activeKey` (ou pelo item pai, quando o submenu está fechado).
  */
-export default function SidebarNav({ sections, activeKey, expanded = true }: { sections: NavSection[]; activeKey: string; expanded?: boolean }) {
+export default function SidebarNav({ sections, activeKey, expanded = true, nativeHints = true }: { sections: NavSection[]; activeKey: string; expanded?: boolean; nativeHints?: boolean }) {
   const navRef = useRef<HTMLElement>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   let index = 0;
@@ -105,7 +105,7 @@ export default function SidebarNav({ sections, activeKey, expanded = true }: { s
     const childKeys = item.children?.map((entry) => entry.key).join(" ");
     const containsActive = Boolean(item.children?.some((entry) => entry.key === activeKey));
     // Faixa fechada: o nome vira dica ao passar o mouse e para leitores de tela.
-    return <button key={item.key} type="button" data-key={item.key} data-parent-of={!item.open ? childKeys : undefined} title={!expanded && !child ? item.label : undefined} aria-label={!expanded && !child ? (item.badge?.count ? `${item.label}: ${item.badge.title}` : item.label) : undefined}
+    return <button key={item.key} type="button" data-key={item.key} data-parent-of={!item.open ? childKeys : undefined} title={nativeHints && !expanded && !child ? item.label : undefined} aria-label={!expanded && !child ? (item.badge?.count ? `${item.label}: ${item.badge.title}` : item.label) : undefined}
       className={`${child ? "nav-child" : "nav-item"} ${active ? "active" : ""} ${containsActive ? "contains-active" : ""}`}
       style={{ "--i": order } as React.CSSProperties} onClick={item.onClick} tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined} aria-current={active ? "page" : undefined} aria-expanded={item.children ? Boolean(item.open) : undefined}>
       {!child && <span className="nav-icon">{item.icon}</span>}

@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-03
 
+- **Visual novo (teste)**: menu da sua foto no topo (perfil, tema, ajuda e sair), seu nome no rodapé do menu, o grupo da tela acima do título e dicas no menu recolhido ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 - **Nova tela de entrada**: puxe a corrente do abajur para acender a luz e entrar. Ela segue a cor do Portal e dá para desligar o som ([Primeiros passos](01-primeiros-passos.md#entrar-no-portal)).
 
 ## 2026-12-02
