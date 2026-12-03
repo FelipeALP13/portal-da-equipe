@@ -1,0 +1,139 @@
+/*
+ * Composição nova: o mesmo desenho da Visão geral nas demais telas (só aparência).
+ * Vale com <html data-skin="premium" data-compose="nova">, junto com app/studio.css.
+ */
+.studio-page-head { display: none; }
+
+html[data-skin="premium"][data-compose="nova"] {
+  /* ---- Título grande na página ---- */
+  @media (min-width: 761px) {
+    .studio-page-head { display: block; margin: 0 0 22px; }
+    main:not([data-screen="hub"]):not([data-screen="community"]) .topbar > div:not(.topbar-actions) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    main:not([data-screen="hub"]):not([data-screen="community"]) .topbar-actions { flex: 1; }
+    main:not([data-screen="hub"]):not([data-screen="community"]) .topbar-search { order: -1; margin-right: auto; margin-left: 0; }
+  }
+  .studio-page-head small { display: block; color: var(--brand-text); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .studio-page-head p { margin: 2px 0 0; color: var(--text); font-family: var(--font-display); font-size: clamp(30px, 3.2vw, 44px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+
+  /* ---- Abas e escolhas: cápsulas, com a ativa em azul ---- */
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button { min-height: 34px; padding-inline: 16px; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; box-shadow: none; font-weight: 600; }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: 0 10px 18px -12px var(--brand); }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"]) :is(b, span, small, svg) { color: inherit; }
+  .content :is(.tasks-scope, .section-tabs) > button.active b { background: rgb(255 255 255 / .24); }
+
+  /* ---- Botões e campos ---- */
+  .content :is(.primary-button, .secondary-button) { border-radius: 999px; padding-inline: 18px; }
+  .content .primary-button { box-shadow: 0 14px 22px -14px var(--brand); }
+  .content :is(.tasks-search, .search, .cv-search) { border-radius: 999px; }
+  .content :is(.tasks-search, .search) { min-height: 42px; padding-inline: 16px; border: 1px solid var(--border); background: var(--surface); }
+  .content :is(.tasks-filters, .tasks-toolbar, .people-toolbar, .report-filters, .stock-team-bar, .calendar-layers) select { min-height: 42px; border: 1px solid var(--border); border-radius: 999px !important; background-color: var(--surface); padding-inline: 14px; }
+
+  /* ---- Listas: cada linha é um cartão ---- */
+  .content :is(.task-list, .ticket-list, .project-table, .team-table) { overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  .content .task-group { overflow: visible; background: transparent; }
+  .content .task-group-head { margin-top: 6px; padding-block: 8px; border: 0; background: transparent; font-size: 14px; }
+  .content :is(.task-row, .ticket-row, .project-entry, .team-row) { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--studio-card-shadow); transition: transform .15s ease, border-color .15s ease; }
+  .content :is(.task-row, .ticket-row) { min-height: 56px; padding-inline: 18px; }
+  .content :is(.task-row, .ticket-row, .project-entry):hover { border-color: color-mix(in srgb, var(--brand) 55%, var(--border)); background: var(--surface); transform: translateY(-1px); }
+  .content .project-entry { overflow: hidden; }
+  .content .project-entry .project-row { background: transparent; }
+  .content :is(.project-head, .team-table-head) { margin-bottom: 8px; border: 0; border-radius: 14px; color: var(--brand-text); background: var(--brand-soft); }
+  .content .project-head *, .content .team-table-head * { color: var(--brand-text); }
+
+  /* ---- Números grandes; o primeiro de cada fileira em azul cheio ---- */
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) { gap: 14px; }
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) > * { border: 1px solid var(--border); border-radius: 22px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content :is(.ticket-stats, .leadership-tiles, .client-stats) > * { padding: 18px 20px; }
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) strong { font-family: var(--font-display); font-size: 38px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+  .content .leadership-tiles strong { font-size: 32px; }
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid) > :first-child { border-color: transparent; background: linear-gradient(155deg, var(--studio-blue), var(--studio-night)); box-shadow: 0 24px 36px -24px var(--brand); }
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid) > :first-child :is(small, strong, p, span:not(.stat-icon), div) { color: #fff; }
+  .content .stats-grid > :first-child .stat-icon { color: var(--studio-blue); background: #fff; }
+
+  /* ---- Cartões ---- */
+  .content :is(.report-card, .client-section, .client-head, .client-report, .schedule-team-card, .schedule-week, .swap-panel, .handoff, .schedule-toolbar, .agenda-row, .calendar-side, .team-intro, .permission-cards > *, .admin-backup, .portal-reports-intro, .help-article, .person-card, .insight-card, .overview-hero, .sprints-list, .copa-ask, .copa-board, .planning-card, .kb-card, .task-column, .board-column, .week-column, .clients-list, .help-index) { border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--studio-card-shadow); }
+  .content :is(.help-index, .clients-list, .sprints-list) { padding: 14px; background: var(--surface); }
+  .content :is(.report-card h3, .client-section h3, .report-card-head h3) { font-size: 17px; font-weight: 600; }
+
+  /* Listas laterais (Clientes e Ajuda): item ativo em azul */
+  .content :is(.clients-list li button, .help-index nav button) { border-radius: 14px; }
+  .content :is(.clients-list li button.active, .help-index nav button.active) { color: var(--on-brand); background: var(--brand); box-shadow: 0 12px 20px -14px var(--brand); }
+  .content :is(.clients-list li button.active, .help-index nav button.active) * { color: var(--on-brand); }
+
+  /* ---- Telas vazias ---- */
+  .content .empty-state { border: 1px solid var(--border); border-radius: 26px; background: radial-gradient(420px 220px at 50% 0, color-mix(in srgb, var(--brand) 12%, transparent), transparent), var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content .empty-state > span, .content .empty-state > svg { width: 72px; height: 72px; padding: 18px; border-radius: 24px; color: var(--on-brand); background: linear-gradient(140deg, var(--brand), var(--studio-blue)); box-shadow: 0 18px 28px -16px var(--brand); }
+  .content .empty-state > span svg { width: 32px; height: 32px; color: var(--on-brand); }
+  .content .empty-state h3 { font-size: 22px; }
+
+  /* ---- Agenda ---- */
+  .content .agenda-row { padding-block: 14px; }
+  .content .agenda-day > :first-child { font-family: var(--font-display); font-size: 17px; }
+
+  /* ---- Calendário: dias soltos, hoje em azul ---- */
+  .content .calendar-grid { gap: 8px; overflow: visible; border: 0; background: transparent; }
+  .content .calendar-grid > .calendar-day { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+  .content .calendar-grid > .calendar-day.weekend { background: var(--surface-alt); }
+  .content .calendar-grid > .calendar-day.outside { opacity: .65; }
+  .content .calendar-grid > .calendar-day.selected { border: 2px solid var(--brand); box-shadow: 0 16px 24px -18px var(--brand); }
+  .content .calendar-day.today .calendar-number { color: var(--on-brand); background: var(--brand); }
+  .content .calendar-weekday { border: 0; background: transparent; }
+
+  /* ---- Escala: semana atual em azul da marca ---- */
+  .content .schedule-hero { --team: #fff; border: 0; border-radius: 28px; color: #fff; background: radial-gradient(420px 260px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(150deg, var(--studio-blue), var(--studio-night)); box-shadow: 0 30px 46px -30px var(--brand); }
+  .content .schedule-hero :is(h2, p, small, .eyebrow) { color: #fff; }
+  .content .schedule-hero-copy h2 { font-size: 40px; }
+  .content .schedule-member-list span { border-color: rgb(255 255 255 / .25); color: #fff; background: rgb(255 255 255 / .12); }
+  .content .schedule-hero-date { color: var(--studio-blue); background: #fff; box-shadow: none; }
+  .content .schedule-hero-date :is(small, strong, span, svg) { color: var(--studio-blue); }
+
+  /* ---- Estoque: destaque em azul claro ---- */
+  .content .overview-hero { background: radial-gradient(520px 300px at 100% 0, color-mix(in srgb, var(--brand) 18%, transparent), transparent), var(--surface); }
+
+  /* ---- Pessoas: faixa azul no topo do cartão ---- */
+  .content .person-card { position: relative; overflow: hidden; }
+  .content .person-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 22%, var(--surface)), color-mix(in srgb, var(--brand) 6%, var(--surface))); }
+  .content .person-card > * { position: relative; }
+
+  /* ---- Chat ---- */
+  .content .community { overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content.content-full:has(.community) { padding: 0 16px 16px; }
+  .content .cv-row { border-radius: 16px; }
+  .content .cv-compose { border-radius: 22px; }
+
+  /* ---- Janelas e gavetas ---- */
+  .modal { border-radius: 28px; }
+  .modal :is(.primary-button, .secondary-button), .task-drawer :is(.primary-button, .secondary-button) { border-radius: 999px; }
+  .task-drawer { top: 12px; right: 12px; bottom: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 28px; }
+  .task-drawer-side { background: var(--surface-alt); }
+
+  @media (max-width: 760px) {
+    .task-drawer { inset: 0; border: 0; border-radius: 0; }
+    .modal { border-radius: 24px 24px 0 0; }
+    .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .report-period) { border-radius: 20px; }
+    .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) strong { font-size: 28px; }
+    .content.content-full:has(.community) { padding: 0; }
+    .content .community { border: 0; border-radius: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .content :is(.task-row, .ticket-row, .project-entry) { transition: none; }
+    .content :is(.task-row, .ticket-row, .project-entry):hover { transform: none; }
+  }
+}
+
+/* Correções vistas nas capturas. */
+html[data-skin="premium"][data-compose="nova"] {
+  .content .clients-list .tasks-search { flex: 0 0 auto; height: 42px; }
+  .content .calendar-nav button { min-width: 38px; padding: 0 10px; }
+  .content .tasks-view-toggle { flex-wrap: nowrap; }
+  .content .schedule-hero .schedule-hero-date * { color: var(--studio-blue); }
+}
+html[data-skin="premium"][data-compose="nova"] .content .schedule-toolbar { background: var(--surface); }
+/* No celular as tabelas rolam por dentro, sem empurrar a página. */
+@media (max-width: 1100px) {
+  html[data-skin="premium"][data-compose="nova"] .content :is(.team-table, .project-table) { overflow-x: auto; }
+}
+@media (max-width: 760px) {
+  html[data-skin="premium"][data-compose="nova"] .content .tasks-toolbar > .more-menu > button { padding: 0; }
+}

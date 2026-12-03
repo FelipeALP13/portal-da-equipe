@@ -7,6 +7,7 @@ import "./globals.css";
 import "./dark-theme.css";
 import "./premium-skin.css";
 import "./studio.css";
+import "./studio-screens.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./lamp-login.css";

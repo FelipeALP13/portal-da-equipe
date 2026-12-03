@@ -496,6 +496,8 @@ export default function Home() {
   const activeKey = menuKeyFor(tab);
   const crumb = navSections.find((section) => section.items.some((item) => item.key === activeKey || item.children?.some((child) => child.key === activeKey)))?.label;
 
+  const screenTitle = tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque";
+
   return (
     <CallProvider>
     <div className="app-shell">
@@ -519,16 +521,18 @@ export default function Home() {
           sections={navSections} />
       </aside>}
 
-      <main>
+      <main data-screen={tab}>
         <header className="topbar">
           <button className="menu-button" onClick={() => setMobileMenu(true)} aria-label="Abrir menu"><Menu /></button>
-          <div>{premium && !studio && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}{premium && tab !== "hub" && crumb && <small className="topbar-crumb">{crumb}</small>}<h1>{tab === "hub" ? (premium && !studio ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "team" ? "Usuários e permissões" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque"}</h1></div>
+          <div>{premium && !studio && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}{premium && tab !== "hub" && crumb && <small className="topbar-crumb">{crumb}</small>}<h1>{tab === "hub" ? (premium && !studio ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : screenTitle}</h1></div>
           <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <UserMenu name={currentUser.name} role={roleLabel(currentUser.role)} avatar={<MemberVisual member={currentUser} />} onProfile={() => setModal({ kind: "profile" })} onHelp={() => go("help")} onLogout={logout} />}</div>
         </header>
 
         <section key={dataVersion} className={`content ${tab === "community" ? "content-full" : ""}`}>
           {error && <div className="alert error"><TriangleAlert size={18} /><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
           {notice && <div className="toast"><PackageCheck size={18} />{notice}</div>}
+          {/* Composição nova: título grande na página (o h1 do topo continua para leitores de tela). */}
+          {studio && tab !== "hub" && tab !== "community" && <div className="studio-page-head" aria-hidden="true">{crumb && <small>{crumb}</small>}<p>{screenTitle}</p></div>}
           {premium && <SectionTabs tab={tab} onGo={goMerged} />}
           {stockTab && stockTeams && (stockTeams.length ? <div className="stock-team-bar">
             {stockTeams.length > 1
