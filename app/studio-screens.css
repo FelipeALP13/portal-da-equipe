@@ -18,13 +18,13 @@ html[data-skin="premium"][data-compose="nova"] {
   /* ---- Abas e escolhas: cápsulas, com a ativa em azul ---- */
   .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
   .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button { min-height: 34px; padding-inline: 16px; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; box-shadow: none; font-weight: 600; }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: 0 10px 18px -12px var(--brand); }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: var(--shadow-md); }
   .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"]) :is(b, span, small, svg) { color: inherit; }
   .content :is(.tasks-scope, .section-tabs) > button.active b { background: rgb(255 255 255 / .24); }
 
   /* ---- Botões e campos ---- */
   .content :is(.primary-button, .secondary-button) { border-radius: 999px; padding-inline: 18px; }
-  .content .primary-button { box-shadow: 0 14px 22px -14px var(--brand); }
+  .content .primary-button { box-shadow: var(--shadow-md); }
   .content :is(.tasks-search, .search, .cv-search) { border-radius: 999px; }
   .content :is(.tasks-search, .search) { min-height: 42px; padding-inline: 16px; border: 1px solid var(--border); background: var(--surface); }
   .content :is(.tasks-filters, .tasks-toolbar, .people-toolbar, .report-filters, .stock-team-bar, .calendar-layers) select { min-height: 42px; border: 1px solid var(--border); border-radius: 999px !important; background-color: var(--surface); padding-inline: 14px; }
@@ -47,7 +47,7 @@ html[data-skin="premium"][data-compose="nova"] {
   .content :is(.ticket-stats, .leadership-tiles, .client-stats) > * { padding: 18px 20px; }
   .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) strong { font-family: var(--font-display); font-size: 38px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
   .content .leadership-tiles strong { font-size: 32px; }
-  .content :is(.ticket-stats, .leadership-tiles, .stats-grid) > :first-child { border-color: transparent; background: linear-gradient(155deg, var(--studio-blue), var(--studio-night)); box-shadow: 0 24px 36px -24px var(--brand); }
+  .content :is(.ticket-stats, .leadership-tiles, .stats-grid) > :first-child { border-color: transparent; background: linear-gradient(155deg, var(--studio-blue), var(--studio-night)); box-shadow: var(--shadow-lg); }
   .content :is(.ticket-stats, .leadership-tiles, .stats-grid) > :first-child :is(small, strong, p, span:not(.stat-icon), div) { color: #fff; }
   .content .stats-grid > :first-child .stat-icon { color: var(--studio-blue); background: #fff; }
 
@@ -58,12 +58,12 @@ html[data-skin="premium"][data-compose="nova"] {
 
   /* Listas laterais (Clientes e Ajuda): item ativo em azul */
   .content :is(.clients-list li button, .help-index nav button) { border-radius: 14px; }
-  .content :is(.clients-list li button.active, .help-index nav button.active) { color: var(--on-brand); background: var(--brand); box-shadow: 0 12px 20px -14px var(--brand); }
+  .content :is(.clients-list li button.active, .help-index nav button.active) { color: var(--on-brand); background: var(--brand); box-shadow: var(--shadow-md); }
   .content :is(.clients-list li button.active, .help-index nav button.active) * { color: var(--on-brand); }
 
   /* ---- Telas vazias ---- */
   .content .empty-state { border: 1px solid var(--border); border-radius: 26px; background: radial-gradient(420px 220px at 50% 0, color-mix(in srgb, var(--brand) 12%, transparent), transparent), var(--surface); box-shadow: var(--studio-card-shadow); }
-  .content .empty-state > span, .content .empty-state > svg { width: 72px; height: 72px; padding: 18px; border-radius: 24px; color: var(--on-brand); background: linear-gradient(140deg, var(--brand), var(--studio-blue)); box-shadow: 0 18px 28px -16px var(--brand); }
+  .content .empty-state > span, .content .empty-state > svg { width: 72px; height: 72px; padding: 18px; border-radius: 24px; color: var(--on-brand); background: linear-gradient(140deg, var(--brand), var(--studio-blue)); box-shadow: var(--shadow-lg); }
   .content .empty-state > span svg { width: 32px; height: 32px; color: var(--on-brand); }
   .content .empty-state h3 { font-size: 22px; }
 
@@ -76,12 +76,12 @@ html[data-skin="premium"][data-compose="nova"] {
   .content .calendar-grid > .calendar-day { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
   .content .calendar-grid > .calendar-day.weekend { background: var(--surface-alt); }
   .content .calendar-grid > .calendar-day.outside { opacity: .65; }
-  .content .calendar-grid > .calendar-day.selected { border: 2px solid var(--brand); box-shadow: 0 16px 24px -18px var(--brand); }
+  .content .calendar-grid > .calendar-day.selected { border: 2px solid var(--brand); box-shadow: var(--shadow-md); }
   .content .calendar-day.today .calendar-number { color: var(--on-brand); background: var(--brand); }
   .content .calendar-weekday { border: 0; background: transparent; }
 
   /* ---- Escala: semana atual em azul da marca ---- */
-  .content .schedule-hero { --team: #fff; border: 0; border-radius: 28px; color: #fff; background: radial-gradient(420px 260px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(150deg, var(--studio-blue), var(--studio-night)); box-shadow: 0 30px 46px -30px var(--brand); }
+  .content .schedule-hero { --team: #fff; border: 0; border-radius: 28px; color: #fff; background: radial-gradient(420px 260px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(150deg, var(--studio-blue), var(--studio-night)); box-shadow: var(--shadow-lg); }
   .content .schedule-hero :is(h2, p, small, .eyebrow) { color: #fff; }
   .content .schedule-hero-copy h2 { font-size: 40px; }
   .content .schedule-member-list span { border-color: rgb(255 255 255 / .25); color: #fff; background: rgb(255 255 255 / .12); }

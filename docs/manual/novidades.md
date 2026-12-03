@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-03
 
+- **Barras de rolagem e sombras padronizadas** em todo o Portal: barra fina e discreta, sombras mais leves e, no visual novo, menu que não corta itens em telas baixas e mostra sempre a tela aberta ([Primeiros passos](01-primeiros-passos.md)).
 - **Opção Nova em todas as telas (em avaliação)**: o desenho novo agora vale também para Demandas, Chamados, Clientes, Escala, Pessoas, Painel e as demais telas ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 - **Visão geral nova, em avaliação**: no visual novo, o seletor **Comparar** troca entre **Clássico**, **Atual** e **Nova** ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 - **Visual novo (teste)**: menu da sua foto no topo (perfil, tema, ajuda e sair), seu nome no rodapé do menu, o grupo da tela acima do título e dicas no menu recolhido ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).

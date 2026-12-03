@@ -58,6 +58,11 @@ export function PremiumMenu({ sections, activeKey, expanded, onToggle, brand, br
 }) {
   // Menu recolhido: o nome do item aparece ao lado, com o mouse ou com o teclado.
   const [hint, setHint] = useState<{ text: string; top: number; left: number } | null>(null);
+  // Em telas baixas o menu rola: a tela aberta sempre fica à vista.
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.querySelector<HTMLElement>(".sidebar-nav button.active")?.scrollIntoView({ block: "nearest" });
+  }, [activeKey]);
   const show = (target: EventTarget) => {
     const button = expanded ? null : (target as HTMLElement).closest<HTMLElement>("button");
     const text = button?.querySelector(".nav-label, .premium-user-name")?.textContent ?? button?.dataset.hint;
@@ -65,7 +70,7 @@ export function PremiumMenu({ sections, activeKey, expanded, onToggle, brand, br
     const box = button.getBoundingClientRect();
     setHint({ text, top: box.top + box.height / 2, left: box.right + 10 });
   };
-  return <div className="premium-menu-body" onPointerOver={(event) => show(event.target)} onPointerLeave={() => setHint(null)} onFocus={(event) => show(event.target)} onBlur={() => setHint(null)} onClick={() => setHint(null)}>
+  return <div ref={body} className="premium-menu-body" onPointerOver={(event) => show(event.target)} onPointerLeave={() => setHint(null)} onFocus={(event) => show(event.target)} onBlur={() => setHint(null)} onClick={() => setHint(null)}>
     <button type="button" className="premium-brand" onClick={onHome} title="Ir para a Visão geral">
       <span className="premium-brand-mark" aria-hidden="true">{brandIcon}</span>
       <span className="premium-brand-copy"><strong>{brand}</strong>{brandDetail && <small>{brandDetail}</small>}</span>

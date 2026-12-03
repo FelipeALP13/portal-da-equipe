@@ -202,8 +202,6 @@ const navigationStyles = `
   min-block-size: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--gn-ink) 28%, transparent) transparent;
 }
 .gn-sidebar-body[data-scrollable="true"] {
   mask-image: linear-gradient(transparent, black var(--gn-list-start-fade),
@@ -299,7 +297,7 @@ const navigationStyles = `
   padding: 6px 9px;
   background: var(--gn-card);
   border-radius: 7px;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--gn-shadow) 18%, transparent);
+  box-shadow: var(--shadow-md);
 }
 .gn-sidebar[data-expanded="false"] a:is(:hover, :focus-visible) .gn-sidebar-label { display: block; }
 

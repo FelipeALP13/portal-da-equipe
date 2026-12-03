@@ -5,7 +5,7 @@
  */
 .compare-switch {
   position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px;
-  border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); box-shadow: 0 14px 34px -14px rgb(16 24 40 / .45);
+  border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-lg);
 }
 .compare-switch span { padding: 0 8px 0 10px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
 .compare-switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; color: var(--text-secondary, var(--text)); background: transparent; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -18,7 +18,7 @@
 html[data-skin="premium"][data-compose="nova"] {
   --canvas: #e9eef8; --surface: #ffffff; --surface-alt: #f5f8fd; --surface-sunken: #edf1f9;
   --border: #dfe6f2; --border-subtle: #e9eef7; --line: #dfe6f2;
-  --studio-card-shadow: 0 1px 2px rgb(23 42 70 / .05), 0 18px 40px -28px rgb(23 42 70 / .35);
+  --studio-card-shadow: var(--shadow-sm);
   --studio-radius: 26px;
   --studio-blue: color-mix(in srgb, var(--brand) 78%, #000);
   --studio-night: color-mix(in srgb, var(--brand) 26%, #0a1020);
@@ -27,7 +27,7 @@ html[data-skin="premium"][data-compose="nova"] {
 html[data-skin="premium"][data-compose="nova"][data-theme="dark"] {
   --canvas: #080b12; --surface: #121722; --surface-alt: #171d2a; --surface-sunken: #1b2231;
   --border: #242c3d; --border-subtle: #1d2433; --line: #242c3d;
-  --studio-card-shadow: 0 18px 40px -28px rgb(0 0 0 / .8);
+  --studio-card-shadow: var(--shadow-sm);
   --studio-night: color-mix(in srgb, var(--brand) 18%, #0c1220);
 }
 html[data-skin="premium"][data-compose="nova"] body { background: radial-gradient(1100px 520px at 78% -160px, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%), var(--canvas); background-attachment: fixed; }
@@ -40,9 +40,8 @@ html[data-skin="premium"][data-compose="nova"] :is(.app-shell, .app-shell > main
 }
 html[data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu { border: 1px solid var(--border); color: var(--text-secondary); background: var(--surface); box-shadow: var(--studio-card-shadow); }
 html[data-skin="premium"][data-compose="nova"] .premium-brand { color: var(--text); }
-html[data-skin="premium"][data-compose="nova"] .premium-brand-mark { width: 44px; height: 44px; border-radius: 16px; color: var(--on-brand); background: linear-gradient(140deg, var(--brand), var(--studio-blue)); box-shadow: 0 12px 22px -12px var(--brand); }
+html[data-skin="premium"][data-compose="nova"] .premium-brand-mark { width: 44px; height: 44px; border-radius: 16px; color: var(--on-brand); background: linear-gradient(140deg, var(--brand), var(--studio-blue)); box-shadow: var(--shadow-md); }
 html[data-skin="premium"][data-compose="nova"] .premium-brand-copy small { color: var(--text-muted); }
-html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .nav-section-label { color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav.collapsed .nav-section-label { color: transparent; }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav.collapsed .nav-section-label::after { background: var(--border); }
@@ -53,7 +52,7 @@ html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active { color: var(--on-brand); }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active .nav-icon { color: var(--on-brand); background: rgb(255 255 255 / .2); }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.contains-active .nav-icon { color: var(--on-brand); background: var(--brand); }
-html[data-skin="premium"][data-compose="nova"] .premium-menu .nav-indicator { border-radius: 14px; background: linear-gradient(100deg, var(--brand), var(--studio-blue)); box-shadow: 0 14px 24px -14px var(--brand); }
+html[data-skin="premium"][data-compose="nova"] .premium-menu .nav-indicator { border-radius: 14px; background: linear-gradient(100deg, var(--brand), var(--studio-blue)); box-shadow: var(--shadow-md); }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .nav-badge { color: var(--text-secondary, var(--text)); background: var(--surface-sunken); }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active .nav-badge { color: var(--studio-blue); background: #fff; }
 html[data-skin="premium"][data-compose="nova"] .premium-menu .nav-badge.danger { color: var(--danger-text); background: var(--danger-soft); }
@@ -101,7 +100,7 @@ html[data-skin="premium"][data-compose="nova"] .studio-actions button { min-heig
 
 /* Foco: o único bloco cheio de azul da tela */
 .studio-focus { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px; overflow: hidden; border-radius: var(--studio-radius); color: #fff;
-  background: radial-gradient(420px 300px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(160deg, var(--studio-blue), var(--studio-night)); box-shadow: 0 30px 50px -30px var(--brand); }
+  background: radial-gradient(420px 300px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(160deg, var(--studio-blue), var(--studio-night)); box-shadow: var(--shadow-lg); }
 .studio-focus h3 { align-self: flex-start; margin: 0; color: #fff; font-size: 17px; font-weight: 600; }
 .studio-ring { position: relative; width: 168px; height: 168px; margin: 10px 0 8px; }
 .studio-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -145,7 +144,7 @@ html[data-skin="premium"][data-compose="nova"] .studio-actions button { min-heig
 .studio-area .resolved .line { stroke: var(--series-2); }
 .studio-area .resolved .fill { fill: var(--series-2); opacity: .1; }
 .studio-area .cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
-.studio-area .dot { position: absolute; width: 12px; height: 12px; border: 3px solid var(--surface); border-radius: 50%; background: var(--series-1); box-shadow: 0 2px 6px rgb(0 0 0 / .25); transform: translate(-50%, -50%); }
+.studio-area .dot { position: absolute; width: 12px; height: 12px; border: 3px solid var(--surface); border-radius: 50%; background: var(--series-1); box-shadow: var(--shadow-md); transform: translate(-50%, -50%); }
 .studio-area .dot.resolved { background: var(--series-2); }
 .studio-area .tip { position: absolute; top: 0; display: flex; flex-direction: column; gap: 2px; margin: 0 0 0 12px; padding: 10px 14px; border-radius: 14px; color: #fff; background: var(--studio-night); font-size: 12px; white-space: nowrap; pointer-events: none; }
 .studio-area .tip.flip { margin-left: -12px; transform: translateX(-100%); }
@@ -190,14 +189,14 @@ html[data-skin="premium"][data-compose="nova"] .studio-work > * { margin: 0; }
 .studio-title { margin: 0; font-size: 22px; font-weight: 600; }
 
 /* Agenda: painel escuro, na cor da marca */
-.studio-day { display: flex; min-width: 0; flex-direction: column; gap: 14px; padding: 14px; border-radius: var(--studio-radius); background: var(--studio-night); box-shadow: 0 30px 50px -34px var(--studio-night); }
+.studio-day { display: flex; min-width: 0; flex-direction: column; gap: 14px; padding: 14px; border-radius: var(--studio-radius); background: var(--studio-night); box-shadow: var(--shadow-lg); }
 html[data-skin="premium"][data-compose="nova"] .studio-day :is(.hub-week, .hub-agenda, .hub-card) { margin: 0; border: 0; color: #fff; background: transparent; box-shadow: none; }
 html[data-skin="premium"][data-compose="nova"] .studio-day :is(h3, b, span, small, p, svg, li button) { color: #fff; }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title > button, html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda.empty button { border: 1px solid rgb(255 255 255 / .22); border-radius: 999px; color: #fff; background: rgb(255 255 255 / .1); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title > div > span { background: rgb(255 255 255 / .1); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title { border-color: rgb(255 255 255 / .14); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-week li button { border-radius: 14px; background: rgb(255 255 255 / .07); }
-html[data-skin="premium"][data-compose="nova"] .studio-day .hub-week li.today button { background: var(--brand); box-shadow: 0 12px 22px -12px var(--brand); }
+html[data-skin="premium"][data-compose="nova"] .studio-day .hub-week li.today button { background: var(--brand); box-shadow: var(--shadow-md); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-week li i { background: #fff; }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda li { border-radius: 14px; background: rgb(255 255 255 / .07); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda li a { color: var(--studio-blue); background: #fff; }

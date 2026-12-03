@@ -1,0 +1,46 @@
+/*
+ * Barra de rolagem única do Portal (todos os visuais e temas): fina, arredondada, sem setinhas e sem trilho.
+ * Não use scrollbar-width/scrollbar-color em outro lugar: no Chrome eles desligam este desenho.
+ * Para esconder a barra de uma área, "scrollbar-width: none" continua valendo.
+ */
+:root { --scroll-thumb: color-mix(in srgb, var(--text-muted) 38%, transparent); --scroll-thumb-hover: color-mix(in srgb, var(--text-muted) 62%, transparent); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid transparent; border-radius: 999px; background: var(--scroll-thumb); background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
+
+/* Menu lateral do visual novo: a barra só aparece com o mouse ou o teclado no menu, e as bordas
+   esfumadas avisam que há mais itens (nada fica cortado no meio). */
+html[data-skin="premium"] .premium-menu .sidebar-nav {
+  padding-block: 12px 18px;
+  scrollbar-width: auto; /* o menu clássico esconde a barra; aqui ela aparece ao usar o menu */
+  -webkit-mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 22px), transparent);
+}
+html[data-skin="premium"] .premium-menu .sidebar-nav::-webkit-scrollbar { display: block; width: 8px; height: 0; }
+html[data-skin="premium"] .premium-menu .sidebar-nav::-webkit-scrollbar-thumb { border-width: 2px; background-color: transparent; }
+html[data-skin="premium"] .premium-menu:is(:hover, :focus-within) .sidebar-nav::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
+html[data-skin="premium"] .premium-menu:not(.expanded) .sidebar-nav::-webkit-scrollbar { width: 0; }
+/* Menu escuro (composição atual): barra clara sobre o azul. */
+html[data-skin="premium"]:not([data-compose="nova"]) .premium-menu { --scroll-thumb: rgb(255 255 255 / .28); }
+
+/* Telas baixas: o menu ganha altura útil. */
+@media (min-width: 761px) and (max-height: 760px) {
+  html[data-skin="premium"] .app-shell > aside.premium-menu { gap: 4px; padding-block: 10px; }
+  html[data-skin="premium"] .premium-menu .premium-brand-mark { width: 34px; height: 34px; }
+  html[data-skin="premium"] .premium-menu .premium-brand-copy small { display: none; }
+  html[data-skin="premium"] .premium-menu .sidebar-nav button { min-height: 30px; padding-block: 1px; }
+  html[data-skin="premium"] .premium-menu .nav-icon { width: 24px; height: 24px; }
+  html[data-skin="premium"] .premium-menu .nav-section + .nav-section { margin-top: 6px; }
+  html[data-skin="premium"] .premium-menu .premium-collapse { min-height: 28px; }
+  html[data-skin="premium"] .premium-menu .premium-user { min-height: 40px; padding-block: 3px; }
+}
+/* Ao rolar até a tela aberta, ela fica fora das bordas esfumadas. */
+html[data-skin="premium"] .premium-menu .sidebar-nav button { scroll-margin-block: 28px; }
