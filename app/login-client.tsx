@@ -6,6 +6,7 @@ import EyeOff from "lucide-react/icons/eye-off";
 import LockKeyhole from "lucide-react/icons/lock-keyhole";
 import UserRound from "lucide-react/icons/user-round";
 import UsersRound from "lucide-react/icons/users-round";
+import CircleAlert from "lucide-react/icons/circle-alert";
 import { useRouter } from "next/navigation";
 import { BrandLogo, useBrand } from "./brand-context";
 import { markTabSignedIn } from "./tab-session";
@@ -116,23 +117,23 @@ export default function LoginScreen() {
               <label className="lamp-field"><span>Código de instalação</span><span className="lamp-input"><input autoComplete="off" spellCheck={false} value={setupToken} onChange={(event) => setSetupToken(event.target.value)} placeholder="O código definido na hospedagem" /></span></label>
             </>}
             {challenge ? <>
-              <label className="lamp-field"><span>Código do aplicativo autenticador</span><span className="lamp-input"><LockKeyhole aria-hidden="true" /><input required inputMode="numeric" autoComplete="one-time-code" maxLength={11} value={code} onChange={(event) => setCode(event.target.value)} placeholder="6 números (ou código de recuperação)" /></span></label>
+              <label className="lamp-field"><span>Código do aplicativo autenticador</span><span className="lamp-input"><LockKeyhole aria-hidden="true" /><input required aria-invalid={Boolean(error)} inputMode="numeric" autoComplete="one-time-code" maxLength={11} value={code} onChange={(event) => setCode(event.target.value)} placeholder="6 números (ou código de recuperação)" /></span></label>
               <p className="lamp-text">Abra o aplicativo (Google Authenticator, Microsoft Authenticator…) e digite o código do Portal. Perdeu o celular? Use um dos códigos de recuperação.</p>
             </> : <>
-              <label className="lamp-field"><span>Usuário</span><span className="lamp-input"><UserRound aria-hidden="true" /><input required autoCapitalize="none" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ex.: ana.souza" /></span></label>
-              <label className="lamp-field"><span>Senha</span><span className="lamp-input"><LockKeyhole aria-hidden="true" /><input required minLength={setupRequired ? 8 : 1} type={showPassword ? "text" : "password"} autoComplete={setupRequired ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={setupRequired ? "8+ caracteres, letras e números" : "Digite sua senha"} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>{showPassword ? <EyeOff /> : <Eye />}</button></span></label>
+              <label className="lamp-field"><span>Usuário</span><span className="lamp-input"><UserRound aria-hidden="true" /><input required aria-invalid={Boolean(error)} autoCapitalize="none" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ex.: ana.souza" /></span></label>
+              <label className="lamp-field"><span>Senha</span><span className="lamp-input"><LockKeyhole aria-hidden="true" /><input required aria-invalid={Boolean(error)} minLength={setupRequired ? 8 : 1} type={showPassword ? "text" : "password"} autoComplete={setupRequired ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={setupRequired ? "8+ caracteres, letras e números" : "Digite sua senha"} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>{showPassword ? <EyeOff /> : <Eye />}</button></span></label>
             </>}
             {/* Não há "esqueci a senha" por e-mail: quem redefine é um administrador (Usuários → Redefinir senha). */}
             {!setupRequired && <div className="lamp-row">
               <button type="button" className="lamp-link" aria-expanded={showHelp} onClick={() => setShowHelp((value) => !value)}>{challenge ? "Perdeu o código?" : "Esqueceu a senha?"}</button>
             </div>}
             {showHelp && <p className="lamp-text" role="status">Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em Usuários.</p>}
-            {error && <p className="lamp-error" role="alert">{error}</p>}
+            {error && <p className="lamp-error" role="alert"><CircleAlert aria-hidden="true" />{error}</p>}
             <button className="lamp-submit" disabled={loading || setupRequired === null}>{loading ? "Aguarde..." : setupRequired === null ? "Verificando..." : setupRequired ? "Criar acesso e entrar" : challenge ? "Confirmar código" : "Entrar"}<span aria-hidden="true">→</span></button>
             <small className="lamp-foot">As senhas são protegidas e nunca aparecem para outros usuários.</small>
           </form>
           {/* Um erro ao abrir (sem conexão) precisa aparecer mesmo com a luz apagada. */}
-          {!lit && error && <p className="lamp-error floating" role="alert">{error}</p>}
+          {!lit && error && <p className="lamp-error floating" role="alert"><CircleAlert aria-hidden="true" />{error}</p>}
         </div>
       </div>
     </main>

@@ -15,7 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-03
 
-- **Nova tela de entrada**: puxe a corrente do abajur para acender a luz e entrar. Dá para escolher a cor da luz e desligar o som ([Primeiros passos](01-primeiros-passos.md#entrar-no-portal)).
+- **Nova tela de entrada**: puxe a corrente do abajur para acender a luz e entrar. Ela segue o azul do Portal; dá para escolher o tom da luz e desligar o som ([Primeiros passos](01-primeiros-passos.md#entrar-no-portal)).
 
 ## 2026-12-02
 

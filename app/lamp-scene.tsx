@@ -6,11 +6,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Po
 import Volume2 from "lucide-react/icons/volume-2";
 import VolumeX from "lucide-react/icons/volume-x";
 
-export type LampTone = "amber" | "coral" | "brand";
+export type LampTone = "brand" | "sky" | "deep";
 const TONES: { value: LampTone; label: string }[] = [
-  { value: "amber", label: "Luz âmbar" },
-  { value: "coral", label: "Luz coral" },
-  { value: "brand", label: "Luz na cor da marca" },
+  { value: "brand", label: "Azul do Portal" },
+  { value: "sky", label: "Azul claro" },
+  { value: "deep", label: "Azul profundo" },
 ];
 const TONE_KEY = "portal.lamp.tone";
 const MUTE_KEY = "portal.lamp.muted";
@@ -32,8 +32,8 @@ function store(key: string, value: string) {
 export function useLampPrefs() {
   const savedTone = useSyncExternalStore(subscribe, () => stored(TONE_KEY), () => "");
   const muted = useSyncExternalStore(subscribe, () => stored(MUTE_KEY) === "1", () => false);
-  const [fallbackTone, setFallbackTone] = useState<LampTone>("amber");
-  const tone: LampTone = savedTone === "coral" || savedTone === "brand" || savedTone === "amber" ? savedTone : fallbackTone;
+  const [fallbackTone, setFallbackTone] = useState<LampTone>("brand");
+  const tone: LampTone = savedTone === "brand" || savedTone === "sky" || savedTone === "deep" ? savedTone : fallbackTone;
   return {
     tone,
     muted,
@@ -197,8 +197,8 @@ export function Lamp({ lit, muted, onToggle }: { lit: boolean; muted: boolean; o
         </linearGradient>
         <linearGradient id="lamp-shade-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".55" /></linearGradient>
         <linearGradient id="lamp-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="lamp-s-cone" stopOpacity=".34" /><stop offset="1" className="lamp-s-cone" stopOpacity="0" /></linearGradient>
-        <linearGradient id="lamp-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5c4318" /><stop offset=".45" stopColor="#e8c878" /><stop offset="1" stopColor="#6b4e1d" /></linearGradient>
-        <linearGradient id="lamp-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3b1f10" /><stop offset=".5" stopColor="#9a5c34" /><stop offset="1" stopColor="#3b1f10" /></linearGradient>
+        <linearGradient id="lamp-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#273a66" /><stop offset=".45" stopColor="#cbdcff" /><stop offset="1" stopColor="#2f447a" /></linearGradient>
+        <linearGradient id="lamp-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0f1a36" /><stop offset=".5" stopColor="#3f5c9e" /><stop offset="1" stopColor="#0f1a36" /></linearGradient>
       </defs>
 
       <polygon className="lamp-light lamp-cone" points="34,240 266,240 620,510 700,780 -320,780 -300,392" fill="url(#lamp-cone)" />
@@ -229,7 +229,7 @@ export function Lamp({ lit, muted, onToggle }: { lit: boolean; muted: boolean; o
       <g className="lamp-light">
         <path d="M72 52 L 228 52 L 268 232 Q 150 258 32 232 Z" fill="url(#lamp-shade-on)" />
         <path d="M72 52 L 228 52 L 268 232 Q 150 258 32 232 Z" fill="url(#lamp-shade-glow)" />
-        {Array.from({ length: PLEATS + 1 }, (_, i) => <path key={i} d={`M${topAt(i / PLEATS)} 52 L ${bottomAt(i / PLEATS)} ${232 + Math.sin((i / PLEATS) * Math.PI) * 12}`} stroke="#6b3412" strokeOpacity=".36" strokeWidth="1.8" />)}
+        {Array.from({ length: PLEATS + 1 }, (_, i) => <path key={i} d={`M${topAt(i / PLEATS)} 52 L ${bottomAt(i / PLEATS)} ${232 + Math.sin((i / PLEATS) * Math.PI) * 12}`} stroke="#1e3a8a" strokeOpacity=".36" strokeWidth="1.8" />)}
         {Array.from({ length: PLEATS }, (_, i) => <path key={`h${i}`} d={`M${topAt((i + 0.5) / PLEATS)} 54 L ${bottomAt((i + 0.5) / PLEATS)} ${230 + Math.sin(((i + 0.5) / PLEATS) * Math.PI) * 12}`} stroke="#fff" strokeOpacity=".24" strokeWidth="2.4" />)}
         <ellipse cx="150" cy="238" rx="108" ry="11" className="lamp-mouth" />
       </g>
