@@ -57,10 +57,12 @@ async function notify(db: Db, ticketId: number, kind: "ticket_new" | "ticket_com
 
 /** Grava (cria ou atualiza) um item do Jira como chamado. */
 async function upsertIssue(db: Db, connection: Connection, issue: JiraIssueData, clientName: string, teamId: number | null) {
-  // Procura pela conta e chave; se a conta foi removida e cadastrada de novo, reconhece pelo link do Jira.
-  const [current] = await db.select().from(tickets)
-    .where(or(and(eq(tickets.jiraConnectionId, connection.id), eq(tickets.externalKey, issue.key)), and(isNull(tickets.jiraConnectionId), eq(tickets.externalUrl, issue.url))))
-    .limit(1);
+  // Procura pela conta e chave; senão pelo link do Jira (único no mundo): conta removida e cadastrada de novo,
+  // ou o mesmo projeto em duas contas, não viram um segundo chamado.
+  const found = await db.select().from(tickets)
+    .where(or(and(eq(tickets.jiraConnectionId, connection.id), eq(tickets.externalKey, issue.key)), eq(tickets.externalUrl, issue.url)))
+    .limit(5);
+  const current = found.find((row) => row.jiraConnectionId === connection.id) ?? found.find((row) => row.source === "jira");
   if (current && current.jiraConnectionId === null) await db.update(tickets).set({ jiraConnectionId: connection.id }).where(eq(tickets.id, current.id));
   const actorName = `${issue.reporter} (Jira)`;
   let created = 0;

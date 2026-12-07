@@ -1,3 +1,5 @@
+import type { BulkItem } from "./bulk";
+
 export const ticketTypes = ["bug", "question", "improvement", "access", "other"] as const;
 export type TicketType = (typeof ticketTypes)[number];
 export const ticketTypeLabels: Record<TicketType, string> = { bug: "Bug", question: "Dúvida", improvement: "Melhoria", access: "Acesso", other: "Outro" };
@@ -140,4 +142,61 @@ export function compareTickets(a: { status: TicketStatus; urgency: TicketUrgency
   if (activeA !== activeB) return activeA - activeB;
   if (activeA === 1) return parseStoredDate(b.createdAt).getTime() - parseStoredDate(a.createdAt).getTime() || statusOrder[a.status] - statusOrder[b.status];
   return urgencyOrder[a.urgency] - urgencyOrder[b.urgency] || parseStoredDate(a.createdAt).getTime() - parseStoredDate(b.createdAt).getTime();
+}
+
+/* ---- Movimentação em lote ---- */
+
+/** Destino escolhido: só o que vier é alterado. `assigneeId: null` tira o responsável. */
+export type BulkMove = { status?: TicketStatus; teamId?: number | null; assigneeId?: number | null };
+export type BulkTicket = { id: number; status: TicketStatus; teamId: number | null; assigneeId: number | null; requesterId: number | null };
+
+/**
+ * O que vai acontecer com cada chamado, com as mesmas regras do servidor (que confere tudo de novo):
+ * o time do chamado muda status, time e responsável; quem abriu só cancela ou reabre.
+ */
+export function planBulkMove(tickets: readonly BulkTicket[], move: BulkMove, viewer: { id: number; isAdmin: boolean; canEdit: boolean; teamIds: readonly number[] }): BulkItem<BulkMove>[] {
+  return tickets.map((ticket) => {
+    const changes: BulkMove = {};
+    if (move.status !== undefined && move.status !== ticket.status) changes.status = move.status;
+    if (move.teamId !== undefined && move.teamId !== ticket.teamId) changes.teamId = move.teamId;
+    if (move.assigneeId !== undefined && move.assigneeId !== ticket.assigneeId) changes.assigneeId = move.assigneeId;
+    if (!Object.keys(changes).length) return { id: ticket.id, kind: "same", changes, reason: "Já está assim." };
+    if (!canHandleTicket(viewer, ticket.teamId)) {
+      const asRequester = ticket.requesterId === viewer.id && viewer.canEdit && changes.teamId === undefined && changes.assigneeId === undefined && changes.status !== undefined && requesterCanSetStatus(ticket.status, changes.status);
+      if (!asRequester) return { id: ticket.id, kind: "blocked", changes: {}, reason: "Só o time responsável pode mudar este chamado." };
+    }
+    return { id: ticket.id, kind: "move", changes, reason: "" };
+  });
+}
+
+/* ---- Origem dos chamados (separação por sistema ou empresa) ---- */
+
+export type JiraOrigin = { connectionId: number; key: string; label: string };
+export type TicketOrigin = { key: string; label: string };
+export const PORTAL_ORIGIN: TicketOrigin = { key: "portal", label: "Portal" };
+
+const originKey = (label: string) => `jira:${label.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()}`;
+
+/**
+ * De onde veio o chamado. Chamado do Jira: o cliente ligado ao projeto (Contas do Jira); dois projetos
+ * do mesmo cliente ficam juntos. Os demais (abertos aqui ou pelo atendimento): "Portal".
+ */
+export function ticketOrigin(ticket: { source: string; externalKey: string | null; jiraConnectionId: number | null; client: string }, origins: readonly JiraOrigin[]): TicketOrigin {
+  if (ticket.source !== "jira") return PORTAL_ORIGIN;
+  const project = (ticket.externalKey ?? "").split("-")[0].toUpperCase();
+  const sameKey = origins.filter((origin) => origin.key.toUpperCase() === project);
+  // Conta removida depois: vale o projeto de mesma chave só se não houver dúvida de qual é.
+  const match = sameKey.find((origin) => origin.connectionId === ticket.jiraConnectionId) ?? (ticket.jiraConnectionId === null && sameKey.length === 1 ? sameKey[0] : undefined);
+  const label = match?.label || ticket.client || project || "Jira";
+  return { key: originKey(label), label };
+}
+
+/** Abas de origem com a contagem. Sem nenhum chamado do Jira, não há o que separar (lista vazia). */
+export function originTabs<T extends { source: string }>(all: readonly T[], shown: readonly T[], originOf: (ticket: T) => TicketOrigin) {
+  if (!all.some((ticket) => ticket.source === "jira")) return [];
+  const known = new Map<string, TicketOrigin>();
+  for (const ticket of all) { const origin = originOf(ticket); known.set(origin.key, origin); }
+  return [...known.values()]
+    .sort((a, b) => Number(a.key === PORTAL_ORIGIN.key) - Number(b.key === PORTAL_ORIGIN.key) || a.label.localeCompare(b.label, "pt-BR"))
+    .map((origin) => ({ ...origin, count: shown.filter((ticket) => originOf(ticket).key === origin.key).length }));
 }

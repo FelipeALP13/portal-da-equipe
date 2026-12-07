@@ -9,7 +9,7 @@ import { bearerToken, hashApiToken, tokenIsUsable, TOUCH_EVERY_MS } from "../../
 import { tools, type ToolContext } from "../../mcp-tools";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const INSTRUCTIONS = "Portal da Equipe: demandas, chamados internos, agenda, avisos e estoque da Copa. Você age como a pessoa dona da chave, com as permissões dela. Antes de alterar algo, confirme com a pessoa. Datas no formato AAAA-MM-DD; horário de Brasília.";
+const INSTRUCTIONS = "Portal da Equipe: demandas, chamados internos, agenda, avisos e estoque da Copa. Você age como a pessoa dona da chave, com as permissões dela. Antes de alterar algo, confirme com a pessoa. Chamados têm código CH-número; os do Jira têm também a chave de lá. Só diga que algo foi feito quando a ferramenta confirmar; se ela devolver erro ou aviso, repasse a mensagem. Datas no formato AAAA-MM-DD; horário de Brasília.";
 
 type RpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 
@@ -57,6 +57,8 @@ async function handle(message: RpcRequest, ctx: ToolContext, tokenName: string) 
       }
       return rpcResult(id, { content: [{ type: "text", text: JSON.stringify(output, null, 2) }], structuredContent: Array.isArray(output) ? { itens: output } : output, isError: false });
     } catch (error) {
+      // Fica no histórico (Administração) para dar para saber o que a IA tentou e por que não foi.
+      await writeAudit(getDb(), { actorUserId: ctx.member.userId, actorName: ctx.member.name, action: "mcp_tool_error", targetType: "mcp", details: `${tool.name} via ${tokenName}: ${error instanceof Error ? error.message : "falha"}`.slice(0, 200) }).catch(() => undefined);
       // Erro da regra do Portal (sem permissão, dado inválido...): volta como texto para a IA explicar à pessoa.
       return rpcResult(id, { content: [{ type: "text", text: error instanceof Error ? error.message : "Não foi possível concluir." }], isError: true });
     }

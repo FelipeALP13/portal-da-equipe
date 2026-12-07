@@ -15,7 +15,7 @@ import Search from "lucide-react/icons/search";
 import TriangleAlert from "lucide-react/icons/triangle-alert";
 import X from "lucide-react/icons/x";
 import Lock from "lucide-react/icons/lock";
-import { dueState, isClosedStatus, sortOrderBetween, taskCode, taskPriorities, taskPriorityLabels, taskStatuses, taskStatusLabels, type TaskDuePeriod, type TaskPriority, type TaskStatus } from "./tasks";
+import { dueState, isClosedStatus, planBulkTasks, sortOrderBetween, taskCode, taskPriorities, taskPriorityLabels, taskStatuses, taskStatusLabels, type TaskBulkChanges, type TaskDuePeriod, type TaskPriority, type TaskStatus } from "./tasks";
 import ImportModal from "./import-modal";
 import Download from "lucide-react/icons/download";
 import { MoreMenu } from "./more-menu";
@@ -25,9 +25,12 @@ import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { type Task, type TaskTeam, type TasksData, type Lookups, boardStatuses, BOARD_DONE_LIMIT, todayInSaoPaulo, fold, postTask, StatusIcon, PriorityIcon, TeamChip, AvatarStack, DueChip } from "./task-shared";
 import { NewTaskModal, TaskDrawer, TemplatesModal, ClientsModal } from "./task-drawer";
 import { TaskWeek } from "./task-week";
+import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
 import { useSkin } from "./use-skin";
 
 type Filters = { scope: "all" | "mine" | "team"; person: string; priority: string; team: string; client: string; category: string; search: string };
+
+const TASKS = { one: "demanda", many: "demandas", feminine: true };
 
 type TasksLayout = "list" | "board" | "week";
 function readView(): TasksLayout {
@@ -159,6 +162,11 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
 
   const byStatus = useMemo(() => Object.fromEntries(taskStatuses.map((status) => [status, visible.filter((task) => task.status === status)])) as Record<TaskStatus, Task[]>, [visible]);
 
+  // Seleção para movimentar várias (só na lista). Grupo recolhido fica de fora: só vale o que está à vista.
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const shown = useMemo(() => taskStatuses.flatMap((status) => collapsed[status] ? [] : byStatus[status]), [byStatus, collapsed]);
+  const selection = useBulkSelection(shown);
+
   async function update(taskId: number, changes: Record<string, unknown>) {
     if (!data) return;
     busy.current = true;
@@ -259,6 +267,7 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
         <button className={view === "week" ? "active" : ""} aria-pressed={view === "week"} aria-label="Semana" onClick={() => changeView("week")} title="Semana"><CalendarDays size={15} /><span>Semana</span></button>
       </div>
       <button type="button" className={`filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="demandas-filtros" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filtros{activeFilters > 0 && <b>{activeFilters}</b>}</button>
+      {data?.me.canEdit && view === "list" && <BulkToggle active={selection.selecting} noun={TASKS} onStart={selection.start} onStop={selection.stop} />}
       <MoreMenu actions={[
         ...(data && data.tasks.length > 0 ? [{ key: "export", label: "Exportar Excel", icon: <Download size={15} />, onClick: exportExcel, disabled: !visible.length, title: "Baixa em Excel as demandas que estão na tela, com os filtros e a busca aplicados" }] : []),
         ...(data?.me.isAdmin ? [
@@ -302,6 +311,8 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
     {!data ? <div className="loading-list">{[1, 2, 3].map((line) => <span key={line} />)}</div> : data.tasks.length === 0 ? (
       <div className="empty-state"><span><ListTodo /></span><h3>Nenhuma demanda ainda</h3><p>{data.me.isAdmin ? "Importe as planilhas de demandas ou crie a primeira demanda. Dica: a tecla C abre uma demanda nova." : data.me.canEdit ? "Crie a primeira demanda. Dica: a tecla C abre uma demanda nova." : "Quando a equipe criar demandas, elas aparecem aqui."}</p>{data.me.canEdit && <div>{data.me.isAdmin && <button className="secondary-button" onClick={() => setImporting(true)}><FileSpreadsheet size={16} /> Importar planilhas</button>}<button className="primary-button" onClick={() => setCreating("todo")}><Plus size={16} /> Nova demanda</button></div>}</div>
     ) : view === "list" ? (
+      <>
+      {selection.selecting && <BulkBar selection={selection} noun={TASKS} onMove={() => setBulkOpen(true)} />}
       <div className="task-list">
         {visible.length === 0 && <div className="empty-state compact"><Search /><h3>Nenhuma demanda encontrada</h3><p>Ajuste a busca ou os filtros.</p></div>}
         {taskStatuses.map((status) => {
@@ -315,7 +326,7 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
             </header>
             {!isCollapsed && group.map((task) => {
               const client = task.clientId ? lookups.clientsById.get(task.clientId) : null;
-              return <button key={task.id} className="task-row" onClick={() => setOpenTaskId(task.id)}>
+              const content = <>
                 <PriorityIcon priority={task.priority} />
                 <span className="task-code" title={task.codes.length ? `Código${task.codes.length > 1 ? "s" : ""} antigo${task.codes.length > 1 ? "s" : ""}: ${task.codes.join(", ")}` : undefined}>{taskCode(task.id)}</span>
                 <StatusIcon status={task.status} />
@@ -332,17 +343,39 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
                   {task.dueDate && <DueChip dueDate={task.dueDate} closed={isClosedStatus(task.status)} today={today} />}
                   <AvatarStack ids={task.owners} membersById={lookups.membersById} />
                 </span>
-              </button>;
+              </>;
+              if (selection.selecting) return <label key={task.id} className={`task-row selecting ${selection.selected.has(task.id) ? "picked" : ""}`}><input type="checkbox" checked={selection.selected.has(task.id)} onChange={() => selection.toggle(task.id)} aria-label={`Selecionar ${taskCode(task.id)} ${task.title}`} />{content}</label>;
+              return <button key={task.id} className="task-row" onClick={() => setOpenTaskId(task.id)}>{content}</button>;
             })}
           </section>;
         })}
       </div>
+      </>
     ) : view === "week" ? (
       <TaskWeek tasks={visible} lookups={lookups} canEdit={data.me.canEdit} today={today} onOpen={setOpenTaskId} onReschedule={(taskId, dueDate, duePeriod) => void update(taskId, { dueDate, duePeriod })} onCreate={(dueDate, duePeriod) => { setCreatingDue({ dueDate, duePeriod }); setCreating("todo"); }} />
     ) : (
       <Board byStatus={byStatus} lookups={lookups} teamsById={teamsById} canEdit={data.me.canEdit} today={today} onOpen={setOpenTaskId} onMove={moveTask} onCreate={setCreating} />
     )}
 
+    {bulkOpen && data && <BulkMoveDialog<TaskBulkChanges> noun={TASKS}
+      items={selection.picked.map((task) => ({ id: task.id, code: taskCode(task.id), title: task.title }))}
+      fields={[
+        { key: "status", label: "Status", full: true, options: taskStatuses.map((value) => ({ value, label: taskStatusLabels[value] })) },
+        ...(data.teams.length ? [{ key: "teamId", label: "Time", options: [{ value: "none", label: "Sem time" }, ...data.teams.map((team) => ({ value: String(team.id), label: team.name }))] }] : []),
+        { key: "ownerId", label: "Responsável", options: [{ value: "none", label: "Ninguém" }, ...data.members.map((person) => ({ value: String(person.id), label: person.name }))] },
+      ]}
+      plan={(values) => planBulkTasks(selection.picked, {
+        ...(values.status ? { status: values.status as TaskStatus } : {}),
+        ...(values.teamId ? { teamId: values.teamId === "none" ? null : Number(values.teamId) } : {}),
+        ...(values.ownerId ? { ownerId: values.ownerId === "none" ? null : Number(values.ownerId) } : {}),
+      }, data.me)}
+      notes={(values, moving) => [
+        ...(values.status === "paused" && moving.length ? ["Demandas pausadas perdem o prazo."] : []),
+        ...(values.ownerId && moving.some((item) => item.changes.owners) ? ["O responsável escolhido substitui todos os responsáveis atuais. O apoio continua."] : []),
+      ]}
+      onClose={() => setBulkOpen(false)}
+      onMove={async (taskId, changes) => { await postTask({ action: "updateTask", taskId, ...changes }); return null; }}
+      onDone={(movedIds) => { selection.drop(movedIds); void load(); }} />}
     {creating && data && <NewTaskModal initialStatus={creating} initialDue={creatingDue} lookups={lookups} meId={data.me.id} defaultTeamId={filters.team && filters.team !== "none" ? Number(filters.team) : data.me.teamIds.length === 1 ? data.me.teamIds[0] : null} defaultClientId={filters.client ? Number(filters.client) : null} onClose={() => { setCreating(null); setCreatingDue(null); }} onCreated={async (task) => { setCreating(null); setCreatingDue(null); await load(); setOpenTaskId(task.id); }} />}
     {openTask && data && <TaskDrawer key={openTask.id} task={openTask} allTasks={data.tasks} onOpenTask={setOpenTaskId} lookups={lookups} me={data.me} today={today} onClose={() => setOpenTaskId(null)} onUpdate={(changes) => update(openTask.id, changes)} onDeleted={async () => { setOpenTaskId(null); await load(); }} onCommented={load} />}
     {importing && <ImportModal onClose={() => setImporting(false)} onImported={load} />}

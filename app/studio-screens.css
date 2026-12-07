@@ -16,10 +16,10 @@ html[data-skin="premium"][data-compose="nova"] {
   .studio-page-head p { margin: 2px 0 0; color: var(--text); font-family: var(--font-display); font-size: clamp(30px, 3.2vw, 44px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
 
   /* ---- Abas e escolhas: cápsulas, com a ativa em azul ---- */
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button { min-height: 34px; padding-inline: 16px; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; box-shadow: none; font-weight: 600; }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: var(--shadow-md); }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .report-period) > button:is(.active, [aria-current="page"]) :is(b, span, small, svg) { color: inherit; }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button { min-height: 34px; padding-inline: 16px; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; box-shadow: none; font-weight: 600; }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: var(--shadow-md); }
+  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button:is(.active, [aria-current="page"]) :is(b, span, small, svg) { color: inherit; }
   .content :is(.tasks-scope, .section-tabs) > button.active b { background: rgb(255 255 255 / .24); }
 
   /* ---- Botões e campos ---- */
@@ -27,7 +27,7 @@ html[data-skin="premium"][data-compose="nova"] {
   .content .primary-button { box-shadow: var(--shadow-md); }
   .content :is(.tasks-search, .search, .cv-search) { border-radius: 999px; }
   .content :is(.tasks-search, .search) { min-height: 42px; padding-inline: 16px; border: 1px solid var(--border); background: var(--surface); }
-  .content :is(.tasks-filters, .tasks-toolbar, .people-toolbar, .report-filters, .stock-team-bar, .calendar-layers) select { min-height: 42px; border: 1px solid var(--border); border-radius: 999px !important; background-color: var(--surface); padding-inline: 14px; }
+  .content :is(.tasks-filters, .tasks-toolbar, .people-toolbar, .report-filters, .stock-team-bar, .calendar-layers) select { min-height: var(--control-h); border: 1px solid var(--border); border-radius: 999px !important; background-color: var(--surface); padding-inline: 14px; }
 
   /* ---- Listas: cada linha é um cartão ---- */
   .content :is(.task-list, .ticket-list, .project-table, .team-table) { overflow: visible; border: 0; background: transparent; box-shadow: none; }
@@ -54,7 +54,7 @@ html[data-skin="premium"][data-compose="nova"] {
   /* ---- Cartões ---- */
   .content :is(.report-card, .client-section, .client-head, .client-report, .schedule-team-card, .schedule-week, .swap-panel, .handoff, .schedule-toolbar, .agenda-row, .calendar-side, .team-intro, .permission-cards > *, .admin-backup, .portal-reports-intro, .help-article, .person-card, .insight-card, .overview-hero, .sprints-list, .copa-ask, .copa-board, .planning-card, .kb-card, .task-column, .board-column, .week-column, .clients-list, .help-index) { border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--studio-card-shadow); }
   .content :is(.help-index, .clients-list, .sprints-list) { padding: 14px; background: var(--surface); }
-  .content :is(.report-card h3, .client-section h3, .report-card-head h3) { font-size: 17px; font-weight: 600; }
+  .content :is(.report-card h3, .client-section h3, .report-card-head h3, .insight-head h3, .copa-board h3) { font-size: 17px; font-weight: 600; }
 
   /* Listas laterais (Clientes e Ajuda): item ativo em azul */
   .content :is(.clients-list li button, .help-index nav button) { border-radius: 14px; }
@@ -111,7 +111,7 @@ html[data-skin="premium"][data-compose="nova"] {
   @media (max-width: 760px) {
     .task-drawer { inset: 0; border: 0; border-radius: 0; }
     .modal { border-radius: 24px 24px 0 0; }
-    .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .report-period) { border-radius: 20px; }
+    .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .filters, .report-period) { border-radius: 20px; }
     .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) strong { font-size: 28px; }
     .content.content-full:has(.community) { padding: 0; }
     .content .community { border: 0; border-radius: 0; }
@@ -124,7 +124,6 @@ html[data-skin="premium"][data-compose="nova"] {
 
 /* Correções vistas nas capturas. */
 html[data-skin="premium"][data-compose="nova"] {
-  .content .clients-list .tasks-search { flex: 0 0 auto; height: 42px; }
   .content .calendar-nav button { min-width: 38px; padding: 0 10px; }
   .content .tasks-view-toggle { flex-wrap: nowrap; }
   .content .schedule-hero .schedule-hero-date * { color: var(--studio-blue); }

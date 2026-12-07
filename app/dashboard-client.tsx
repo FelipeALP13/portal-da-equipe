@@ -67,6 +67,7 @@ import { useJiraAutoSync } from "./use-jira-sync";
 import Contact from "lucide-react/icons/contact";
 import ListTodo from "lucide-react/icons/list-todo";
 import Box from "lucide-react/icons/box";
+import ChartColumn from "lucide-react/icons/chart-column";
 import CalendarClock from "lucide-react/icons/calendar-clock";
 import Coffee from "lucide-react/icons/coffee";
 import FileDown from "lucide-react/icons/file-down";
@@ -476,10 +477,10 @@ export default function Home() {
           ] },
           { label: "Copa", items: modules.copa ? [
             { key: "stock-module", label: "Estoque", icon: <PackageCheck />, open: stockMenu, onClick: () => setStockMenu((open) => !open), children: [
-              { key: "stock", label: "Itens e saldos", icon: null, onClick: () => go("stock", true) },
-              { key: "requests", label: "Pedidos da equipe", icon: null, onClick: () => go("requests", true) },
-              ...(permissions.viewPlanning ? [{ key: "planning", label: "Planejamento", icon: null, onClick: () => go("planning", true) }] : []),
-              ...(permissions.viewHistory ? [{ key: "reports", label: "Relatórios", icon: null, onClick: () => go("reports", true) }, { key: "history", label: "Histórico", icon: null, onClick: () => go("history", true) }] : []),
+              { key: "stock", label: "Itens e saldos", icon: premium ? <Box /> : null, onClick: () => go("stock", true) },
+              { key: "requests", label: "Pedidos da equipe", icon: premium ? <ShoppingBasket /> : null, onClick: () => go("requests", true) },
+              ...(permissions.viewPlanning ? [{ key: "planning", label: "Planejamento", icon: premium ? <ShoppingCart /> : null, onClick: () => go("planning", true) }] : []),
+              ...(permissions.viewHistory ? [{ key: "reports", label: "Relatórios", icon: premium ? <ChartColumn /> : null, onClick: () => go("reports", true) }, { key: "history", label: "Histórico", icon: premium ? <History /> : null, onClick: () => go("history", true) }] : []),
             ] },
           ] : [] },
           { label: "Administração", items: isAdmin ? [
@@ -507,6 +508,7 @@ export default function Home() {
           brand={brand.name} brandDetail={brand.tagline || undefined} brandIcon={<BrandLogo fallback={<Users />} />} onHome={() => go("hub")}
           user={currentUser ? { name: currentUser.name, role: roleLabel(currentUser.role), avatar: <MemberVisual member={currentUser} /> } : null}
           onProfile={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }} />
+        <CompareSwitch inMenu />
       </aside> :
       <aside className={`sidebar glass-menu ${mobileMenu ? "open" : ""} ${menuExpanded ? "expanded" : ""}`}
         onMouseEnter={mobileScreen ? undefined : () => setMenuSoon(true)}
@@ -519,13 +521,14 @@ export default function Home() {
           onAccount={() => { if (currentUser) setModal({ kind: "profile" }); setMobileMenu(false); }}
           accountAction={<button type="button" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut /></button>}
           sections={navSections} />
+        <CompareSwitch inMenu />
       </aside>}
 
       <main data-screen={tab}>
         <header className="topbar">
           <button className="menu-button" onClick={() => setMobileMenu(true)} aria-label="Abrir menu"><Menu /></button>
           <div>{premium && !studio && tab === "hub" && <small className="topbar-date" suppressHydrationWarning>{todayLong()}</small>}{premium && tab !== "hub" && crumb && <small className="topbar-crumb">{crumb}</small>}<h1>{tab === "hub" ? (premium && !studio ? <span suppressHydrationWarning>{greeting()}{currentUser ? `, ${currentUser.name.trim().split(" ")[0]}` : ""} <span aria-hidden="true">👋</span></span> : "Visão geral") : screenTitle}</h1></div>
-          <div className="topbar-actions"><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <UserMenu name={currentUser.name} role={roleLabel(currentUser.role)} avatar={<MemberVisual member={currentUser} />} onProfile={() => setModal({ kind: "profile" })} onHelp={() => go("help")} onLogout={logout} />}</div>
+          <div className="topbar-actions"><CompareSwitch /><DataToolsButton screen={tab} onImported={() => { void load(true); setDataVersion((value) => value + 1); }} />{currentUser?.active && currentUser.role !== "viewer" && <TimerBadge onOpenTask={openTask} />}{createMenu.length > 0 && <MoreMenu label="Criar" title={createMenu.map((action) => action.label).join(", ")} icon={<Plus size={16} />} className="primary-button create-menu-button" actions={createMenu.map((action) => { const Icon = action.icon ?? Plus; return { key: action.id, label: action.label, icon: <Icon size={15} />, onClick: action.run }; })} />}<CommandSearch onPick={openSearchHit} actions={quickActions} />{currentUser?.active && tab !== "community" && <ChatPanelButton unread={navCounts?.chat ?? 0} direct={navCounts?.chatDirect ?? 0} active={chatPanel} onClick={() => setChatPanel((value) => !value)} />}<NotificationsBell onOpenTask={openTask} onOpenTicket={openTicket} onOpenEvent={openAgenda} onOpenView={(view) => openView(view)} /><span className="role-chip">{currentUser ? roleLabel(currentUser.role) : "Carregando"}</span>{premium && currentUser && <UserMenu name={currentUser.name} role={roleLabel(currentUser.role)} avatar={<MemberVisual member={currentUser} />} onProfile={() => setModal({ kind: "profile" })} onHelp={() => go("help")} onLogout={logout} />}</div>
         </header>
 
         <section key={dataVersion} className={`content ${tab === "community" ? "content-full" : ""}`}>
@@ -613,7 +616,6 @@ export default function Home() {
           ) : tab === "schedule" ? <ScheduleView schedule={schedule} loading={loading} canEdit={permissions.manageSchedule} onNewTeam={() => setModal({ kind: "supportTeam" })} onEditTeam={(team) => setModal({ kind: "supportTeam", team })} onNewWeek={() => setModal({ kind: "supportWeek" })} onEditWeek={(week) => setModal({ kind: "supportWeek", week })} onGenerate={() => setModal({ kind: "generateWeeks" })} onScheduleChanged={() => void load(true)} /> :tab === "planning" ? <PlanningView items={items} loading={loading} shopping={shopping} upcoming={upcomingStock} coverDays={coverDays} onCoverDays={setCoverDays} today={stockToday} onTrip={permissions.registerPurchases ? () => setTrip(true) : undefined} /> : tab === "requests" ? <CopaRequestsView stockTeamId={stockTeamId} items={items} onStockChanged={() => void load(true)} /> : tab === "maintenance" ? <MaintenanceView /> : tab === "reports" ? <ReportsView stockTeamId={stockTeamId} /> : tab === "tasks" ? <TasksView openRequest={taskToOpen} onOpenRequestHandled={clearTaskToOpen} createRequest={newTaskRequest} onCreateRequestHandled={clearNewTaskRequest} /> : tab === "people" ? <PeopleView key={`${personSearch}-${subTab.key}`} initialSearch={personSearch} initialTab={subTab.people} /> : tab === "projects" ? <ProjectsView onOpenTask={openTask} openRequest={projectToOpen} onOpenRequestHandled={clearProjectToOpen} /> : tab === "panel" ? <LeadershipView onOpenTask={openTask} onOpenProjects={() => setTab("projects")} /> : tab === "tickets" ? <TicketsView openRequest={ticketToOpen} onOpenRequestHandled={clearTicketToOpen} createRequest={newTicketRequest} onCreateRequestHandled={clearNewTicketRequest} onOpenTask={openTask} onOpenArticle={(articleId) => openKnowledge({ articleId })} onSaveSolution={(draft) => openKnowledge({ draft })} /> : tab === "clients" ? <ClientsArea key={subTab.key} initialTab={subTab.clients} onOpenTask={openTask} onOpenTicket={openTicket} /> : tab === "sprints" ? <SprintsView onOpenTask={openTask} /> : tab === "reviews" ? <ReviewsView key={reviewsTab.key} initialTab={reviewsTab.tab} /> : tab === "community" ? <CommunityView key={communityTab.key} openChannel={communityTab.channel} /> : tab === "agenda" ? <AgendaView openRequest={eventToOpen} onOpenRequestHandled={clearEventToOpen} /> : tab === "calendar" ? <CalendarView schedule={schedule} onOpenTask={openTask} onOpenEvent={openAgenda} onOpenProject={(id) => { setTab("projects"); setProjectToOpen(id); }} /> : tab === "admin" && isAdmin ? <AdminView /> : tab === "knowledge" ? <KnowledgeView openRequest={articleToOpen} draft={articleDraft} onRequestHandled={clearArticleRequest} onOpenTicket={openTicket} /> :tab === "team" ? <TeamView members={members} currentUser={currentUser} saving={saving} onAddMember={() => setModal({ kind: "member" })} onEditMember={(member) => setModal({ kind: "member", member })} onDeleteMember={deleteMember} onUpdateRole={(userId, role) => submit({ action: "updateMemberRole", userId, role }, "Permissão atualizada.")} onUpdateActive={(userId, active) => submit({ action: "updateMemberActive", userId, active }, active ? "Acesso reativado." : "Acesso desativado.")} /> : tab === "help" ? <HelpView /> : tab === "portalReports" ? <PortalReportsView screen={reportScreen} /> : <HistoryView movements={movements} loading={loading} />}
         </section>
       </main>
-      <CompareSwitch />
       {premium && <BottomBar activeKey={tab} counts={navCounts} onMenu={() => setMobileMenu(true)} onGo={(key) => { setMobileMenu(false); if (key === "tickets") openTicket(); else if (key === "tasks") go("tasks"); else go(key); }} />}
       {chatPanel && tab !== "community" && <ChatPanel onClose={() => setChatPanel(false)} onOpenFull={(channel) => { setChatPanel(false); go("community"); setCommunityTab((current) => ({ key: current.key + 1, channel })); }} />}
 

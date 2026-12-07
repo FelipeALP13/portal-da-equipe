@@ -5,7 +5,8 @@
 import { saveCompose, saveSkin } from "./theme";
 import { useCompareFlag, useCompose, useSkin } from "./use-skin";
 
-export default function CompareSwitch() {
+/** `inMenu`: no celular o seletor fica na gaveta do menu (no topo não cabe). */
+export default function CompareSwitch({ inMenu = false }: { inMenu?: boolean }) {
   const skin = useSkin();
   const compose = useCompose();
   const flagged = useCompareFlag();
@@ -18,8 +19,11 @@ export default function CompareSwitch() {
     { key: "nova", label: "Nova", pick: () => { saveCompose("nova"); saveSkin("premium"); } },
   ];
 
-  return <div className="compare-switch" role="group" aria-label="Comparar aparências">
+  return <div className={`compare-switch ${inMenu ? "in-menu" : "in-top"}`} role="group" aria-label="Comparar aparências">
     <span aria-hidden="true">Comparar</span>
     {options.map((option) => <button key={option.key} type="button" aria-pressed={current === option.key} onClick={option.pick}>{option.label}</button>)}
+    <select aria-label="Comparar aparências" value={current} onChange={(event) => options.find((option) => option.key === event.target.value)?.pick()}>
+      {options.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+    </select>
   </div>;
 }

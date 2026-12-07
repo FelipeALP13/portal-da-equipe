@@ -87,6 +87,14 @@ Para criar: no menu **⋯** da tela de Chamados, abra **Respostas prontas** → 
 
 Se o administrador ligou o assistente, o chamado mostra o botão **Assistente**. Ele resume chamados longos e sugere uma resposta a partir do chamado, da base de conhecimento e de chamados parecidos. A sugestão pode errar: revise antes de clicar em **Usar no comentário**. Use **Fazer de novo** para outra sugestão ou **Descartar**.
 
+## Movimentar vários chamados de uma vez
+
+Na lista, clique em **Selecionar**, marque os chamados (ou **Selecionar todos**) e clique em **Movimentar**. Escolha o **Status**, o **Time responsável** e/ou o **Responsável**; o que ficar em **Não mudar** continua como está. Clique em **Continuar**, confira e clique em **Confirmar movimentação**. No fim, a janela mostra o que foi movimentado, o que já estava assim e o que deu erro. Valem as mesmas permissões e avisos de mudar um chamado por vez; nos chamados do Jira, o status também muda lá quando o fluxo permite.
+
+## Abas por origem
+
+Quando há chamados do Jira, aparecem abas acima da lista: **Todas**, uma para cada cliente ligado a um projeto em **Contas do Jira** e **Portal** (abertos por aqui ou pelo atendimento). Busca, filtros, indicadores, quadro e **Exportar Excel** respeitam a aba escolhida.
+
 ## Chamados do Jira
 
 Administradores podem ligar contas do Jira (menu **⋯ → Contas do Jira**). Os chamados abertos nos projetos marcados aparecem sozinhos na fila do Suporte, com o cliente certo. O Portal busca novos chamados a cada 2 minutos enquanto alguém da equipe está com ele aberto. Chamados que vieram do Jira mostram o botão **Abrir no Jira**. Veja [Administração](17-administracao.md#jira).

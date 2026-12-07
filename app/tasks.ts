@@ -1,4 +1,6 @@
 // Mesmos status das planilhas de demandas, na ordem do fluxo, mais "Cancelado".
+import type { BulkItem } from "./bulk";
+
 export const taskStatuses = ["backlog", "todo", "in_progress", "in_review", "waiting", "blocked", "paused", "done", "canceled"] as const;
 export type TaskStatus = (typeof taskStatuses)[number];
 
@@ -145,4 +147,29 @@ export function describeTaskEvent(kind: TaskEventKind, body: string) {
   if (kind === "title") return `renomeou para “${body}”`;
   if (kind === "team") return body ? `moveu para o time ${body}` : "removeu o time";
   return body;
+}
+
+/* ---- Movimentação em lote ---- */
+
+export type TaskBulkMove = { status?: TaskStatus; teamId?: number | null; ownerId?: number | null };
+export type TaskBulkChanges = { status?: TaskStatus; teamId?: number | null; owners?: number[] };
+export type TaskBulkRow = { id: number; status: TaskStatus; teamId: number | null; owners: number[] };
+
+/**
+ * O que vai acontecer com cada demanda, com a mesma regra do servidor: quem não é somente leitura muda
+ * qualquer demanda. O responsável escolhido substitui todos os atuais (o apoio continua).
+ */
+export function planBulkTasks(rows: readonly TaskBulkRow[], move: TaskBulkMove, viewer: { canEdit: boolean }): BulkItem<TaskBulkChanges>[] {
+  return rows.map((task) => {
+    const changes: TaskBulkChanges = {};
+    if (move.status !== undefined && move.status !== task.status) changes.status = move.status;
+    if (move.teamId !== undefined && move.teamId !== task.teamId) changes.teamId = move.teamId;
+    if (move.ownerId !== undefined) {
+      const owners = move.ownerId === null ? [] : [move.ownerId];
+      if (owners.length !== task.owners.length || owners.some((id) => !task.owners.includes(id))) changes.owners = owners;
+    }
+    if (!Object.keys(changes).length) return { id: task.id, kind: "same", changes, reason: "Já está assim." };
+    if (!viewer.canEdit) return { id: task.id, kind: "blocked", changes: {}, reason: "Seu perfil pode apenas visualizar as demandas." };
+    return { id: task.id, kind: "move", changes, reason: "" };
+  });
 }

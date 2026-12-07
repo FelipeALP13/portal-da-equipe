@@ -10,7 +10,8 @@ import * as inventoryRoute from "./api/inventory/route";
 import * as searchRoute from "./api/search/route";
 import * as reportsRoute from "./api/portal-reports/route";
 import { taskStatusLabels, taskStatuses, taskPriorityLabels, type TaskPriority } from "./tasks";
-import { ticketStatusLabels, ticketStatuses, ticketTypes, ticketUrgencies } from "./tickets";
+import { ticketCode, ticketStatusLabels, ticketStatuses, ticketTypeLabels, ticketTypes, ticketUrgencies, ticketUrgencyLabels } from "./tickets";
+import { dayInput, demandId, findTicket, statusWords, typeWords, urgencyWords, word } from "./mcp-input";
 
 type Handler = (request: Request) => Promise<Response> | Response;
 type Route = { GET?: Handler; POST?: Handler };
@@ -42,7 +43,6 @@ async function call<T = Json>(ctx: ToolContext, path: string, method: "GET" | "P
 
 const fold = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").trim();
 const str = (value: unknown, max = 2000) => String(value ?? "").trim().slice(0, max);
-const day = (value: unknown) => { const text = str(value, 10); return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null; };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
 /** Acha uma pessoa (ou time, item...) pelo nome: igual, depois "começa com", depois "contém". Ambíguo = erro claro. */
@@ -58,6 +58,18 @@ function byName<T extends { id: number; name: string }>(list: readonly T[], name
 }
 
 const priorityByWord: Record<string, TaskPriority> = { critica: 1, alta: 2, media: 3, baixa: 4, sem: 0, nenhuma: 0 };
+
+type TicketRow = { id: number; title: string; description: string; status: keyof typeof ticketStatusLabels; urgency: keyof typeof ticketUrgencyLabels; type: keyof typeof ticketTypeLabels; client: string; teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; createdAt: string; commentCount: number; source: string; externalKey: string | null };
+type TicketsData = { tickets: TicketRow[]; members: { id: number; name: string }[]; teams: { id: number; name: string }[] };
+
+function ticketSummary(ticket: TicketRow, data: TicketsData) {
+  return {
+    codigo: ticketCode(ticket.id), id: ticket.id, titulo: ticket.title, status: ticketStatusLabels[ticket.status] ?? ticket.status,
+    urgencia: ticketUrgencyLabels[ticket.urgency] ?? ticket.urgency, tipo: ticketTypeLabels[ticket.type] ?? ticket.type, cliente: ticket.client || null,
+    time: data.teams.find((team) => team.id === ticket.teamId)?.name ?? null, aberto_por: ticket.requesterName,
+    atendente: data.members.find((person) => person.id === ticket.assigneeId)?.name ?? null, chave_jira: ticket.externalKey,
+  };
+}
 const taskStatusEnum = [...taskStatuses];
 
 type Task = { id: number; title: string; description: string; status: string; priority: TaskPriority; dueDate: string | null; owners: number[]; support: number[]; clientId: number | null; teamId: number | null; category: string; commentCount: number; updatedAt: string };
@@ -119,7 +131,7 @@ export const tools: Tool[] = [
     description: "Detalhes de uma demanda: descrição, checklist e comentários recentes.",
     inputSchema: { type: "object", properties: { id: { type: "number", description: "Número da demanda (DEM-123 → 123)." } }, required: ["id"] },
     run: async (args, ctx) => {
-      const id = Number(String(args.id).replace(/\D/g, ""));
+      const id = demandId(args.id);
       const data = await call<TasksData>(ctx, "/api/tasks", "GET");
       const task = data.tasks.find((entry) => entry.id === id);
       if (!task) throw new Error(`Demanda DEM-${id} não encontrada.`);
@@ -148,7 +160,7 @@ export const tools: Tool[] = [
       const clientId = args.cliente ? byName(data.clients ?? [], args.cliente, "cliente").id : null;
       const result = await call<{ task: Task }>(ctx, "/api/tasks", "POST", {
         action: "createTask", title: str(args.titulo, 200), description: str(args.descricao, 5000), status: str(args.status) || "todo",
-        priority: priorityByWord[fold(str(args.prioridade))] ?? 0, dueDate: day(args.prazo), owners, clientId,
+        priority: word(args.prioridade, priorityByWord, "a prioridade") ?? 0, dueDate: dayInput(args.prazo) ?? null, owners, clientId,
       });
       return { criada: `DEM-${result.task.id}`, id: result.task.id, titulo: result.task.title };
     },
@@ -162,10 +174,10 @@ export const tools: Tool[] = [
       prazo: { type: "string", description: "AAAA-MM-DD, ou 'sem' para tirar o prazo." }, titulo: { type: "string" },
     }, required: ["id"] },
     run: async (args, ctx) => {
-      const changes: Json = { action: "updateTask", taskId: Number(String(args.id).replace(/\D/g, "")) };
+      const changes: Json = { action: "updateTask", taskId: demandId(args.id) };
       if (args.status) changes.status = str(args.status);
-      if (args.prioridade) changes.priority = priorityByWord[fold(str(args.prioridade))] ?? 0;
-      if (args.prazo) changes.dueDate = fold(str(args.prazo)) === "sem" ? null : day(args.prazo);
+      if (args.prioridade) changes.priority = word(args.prioridade, priorityByWord, "a prioridade") ?? 0;
+      if (args.prazo) changes.dueDate = fold(str(args.prazo)) === "sem" ? null : dayInput(args.prazo);
       if (args.titulo) changes.title = str(args.titulo, 200);
       if (Object.keys(changes).length <= 2) throw new Error("Diga o que mudar: status, prioridade, prazo ou título.");
       const result = await call<{ task: Task }>(ctx, "/api/tasks", "POST", changes);
@@ -176,25 +188,38 @@ export const tools: Tool[] = [
     name: "comentar_demanda",
     description: "Escreve um comentário numa demanda (quem acompanha recebe aviso). Use @Nome para mencionar.",
     inputSchema: { type: "object", properties: { id: { type: "number" }, texto: { type: "string" } }, required: ["id", "texto"] },
-    run: async (args, ctx) => { await call(ctx, "/api/tasks", "POST", { action: "addComment", taskId: Number(String(args.id).replace(/\D/g, "")), body: str(args.texto, 4000) }); return { ok: true }; },
+    run: async (args, ctx) => { await call(ctx, "/api/tasks", "POST", { action: "addComment", taskId: demandId(args.id), body: str(args.texto, 4000) }); return { ok: true }; },
   },
   {
     name: "listar_chamados",
-    description: "Lista chamados internos. Por padrão, os abertos que a pessoa abriu ou atende.",
+    description: "Lista chamados internos (código CH-número; os do Jira têm também a chave de lá). Por padrão, os abertos que a pessoa abriu ou atende.",
     inputSchema: { type: "object", properties: {
-      escopo: { type: "string", enum: ["meus", "todos"] }, status: { type: "string", enum: [...ticketStatuses, "abertos"] }, limite: { type: "number" },
+      escopo: { type: "string", enum: ["meus", "todos"] }, status: { type: "string", enum: [...ticketStatuses, "abertos"] },
+      texto: { type: "string", description: "Filtra por título, cliente, código CH ou chave do Jira." }, limite: { type: "number" },
     } },
     run: async (args, ctx) => {
-      const data = await call<{ tickets: { id: number; title: string; status: string; urgency: string; type: string; client: string; teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; createdAt: string; commentCount: number }[]; members: { id: number; name: string }[]; teams: { id: number; name: string }[] }>(ctx, "/api/tickets", "GET");
-      const status = str(args.status) || "abertos";
+      const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const status = fold(str(args.status)) === "abertos" || !str(args.status) ? "abertos" : word(args.status, statusWords, "o status")!;
+      const text = fold(str(args.texto, 80));
       const list = data.tickets.filter((ticket) => (args.escopo === "todos" || ticket.requesterId === ctx.member.id || ticket.assigneeId === ctx.member.id)
-        && (status === "abertos" ? !["resolved", "canceled"].includes(ticket.status) : ticket.status === status));
+        && (status === "abertos" ? !["resolved", "canceled"].includes(ticket.status) : ticket.status === status)
+        && (!text || fold(`${ticketCode(ticket.id)} ${ticket.externalKey ?? ""} ${ticket.title} ${ticket.client}`).includes(text)));
       const limit = Math.min(100, Math.max(1, Number(args.limite) || 30));
-      return { total: list.length, chamados: list.slice(0, limit).map((ticket) => ({
-        codigo: `SUP-${ticket.id}`, id: ticket.id, titulo: ticket.title, status: ticketStatusLabels[ticket.status as keyof typeof ticketStatusLabels] ?? ticket.status,
-        urgencia: ticket.urgency, tipo: ticket.type, cliente: ticket.client || null, time: data.teams.find((team) => team.id === ticket.teamId)?.name ?? null,
-        aberto_por: ticket.requesterName, atendente: data.members.find((person) => person.id === ticket.assigneeId)?.name ?? null, aberto_em: ticket.createdAt, comentarios: ticket.commentCount,
-      })) };
+      return { total: list.length, chamados: list.slice(0, limit).map((ticket) => ({ ...ticketSummary(ticket, data), aberto_em: ticket.createdAt, comentarios: ticket.commentCount })) };
+    },
+  },
+  {
+    name: "ver_chamado",
+    description: "Detalhes de um chamado: descrição e comentários recentes.",
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "CH-123, só o número, ou a chave do Jira." } }, required: ["id"] },
+    run: async (args, ctx) => {
+      const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const ticket = findTicket(data.tickets, args.id);
+      const detail = await call<{ events: { kind: string; body: string; actorName: string; createdAt: string }[] }>(ctx, "/api/tickets", "GET", undefined, `?ticketId=${ticket.id}`);
+      return {
+        ...ticketSummary(ticket, data), descricao: ticket.description,
+        comentarios_recentes: detail.events.filter((event) => event.kind === "comment").slice(-10).map((event) => ({ de: event.actorName, quando: event.createdAt, texto: event.body })),
+      };
     },
   },
   {
@@ -205,26 +230,58 @@ export const tools: Tool[] = [
       tipo: { type: "string", enum: [...ticketTypes] }, urgencia: { type: "string", enum: [...ticketUrgencies] }, cliente: { type: "string" },
     }, required: ["titulo", "time"] },
     run: async (args, ctx) => {
-      const data = await call<{ teams: { id: number; name: string }[] }>(ctx, "/api/tickets", "GET");
+      // Confere tudo antes de gravar: nada é trocado por um padrão sem avisar.
+      const type = word(args.tipo, typeWords, "o tipo") ?? "question";
+      const urgency = word(args.urgencia, urgencyWords, "a urgência") ?? "normal";
+      const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
       const team = byName(data.teams, args.time, "time");
-      const result = await call<{ ticket: { id: number; title: string } }>(ctx, "/api/tickets", "POST", {
-        action: "createTicket", title: str(args.titulo, 200), description: str(args.descricao, 5000), teamId: team.id,
-        type: str(args.tipo) || "question", urgency: str(args.urgencia) || "normal", client: str(args.cliente, 80),
+      const result = await call<{ ticket: TicketRow }>(ctx, "/api/tickets", "POST", {
+        action: "createTicket", title: str(args.titulo, 200), description: str(args.descricao, 5000), teamId: team.id, type, urgency, client: str(args.cliente, 80),
       });
-      return { aberto: `SUP-${result.ticket.id}`, id: result.ticket.id, time: team.name };
+      return { aberto: ticketCode(result.ticket.id), ...ticketSummary(result.ticket, data) };
     },
   },
   {
     name: "comentar_chamado",
-    description: "Escreve um comentário num chamado.",
-    inputSchema: { type: "object", properties: { id: { type: "number" }, texto: { type: "string" } }, required: ["id", "texto"] },
-    run: async (args, ctx) => { await call(ctx, "/api/tickets", "POST", { action: "addComment", ticketId: Number(String(args.id).replace(/\D/g, "")), body: str(args.texto, 4000) }); return { ok: true }; },
+    description: "Escreve um comentário num chamado. Em chamado do Jira, fica como nota interna (o cliente não vê).",
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "CH-123, só o número, ou a chave do Jira." }, texto: { type: "string" } }, required: ["id", "texto"] },
+    run: async (args, ctx) => {
+      const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const ticket = findTicket(data.tickets, args.id);
+      await call(ctx, "/api/tickets", "POST", { action: "addComment", ticketId: ticket.id, body: str(args.texto, 4000) });
+      return { comentado: ticketCode(ticket.id), titulo: ticket.title, ...(ticket.source === "jira" ? { aviso: "Ficou como nota interna; não foi enviado ao cliente no Jira." } : {}) };
+    },
   },
   {
     name: "atualizar_chamado",
-    description: "Muda o status de um chamado (quem atende ou quem abriu, conforme as regras do Portal).",
-    inputSchema: { type: "object", properties: { id: { type: "number" }, status: { type: "string", enum: [...ticketStatuses] } }, required: ["id", "status"] },
-    run: async (args, ctx) => { await call(ctx, "/api/tickets", "POST", { action: "updateTicket", ticketId: Number(String(args.id).replace(/\D/g, "")), status: str(args.status) }); return { ok: true, status: ticketStatusLabels[str(args.status) as keyof typeof ticketStatusLabels] }; },
+    description: "Muda um chamado: status, urgência, tipo, time responsável ou responsável (conforme as regras do Portal).",
+    inputSchema: { type: "object", properties: {
+      id: { type: "string", description: "CH-123, só o número, ou a chave do Jira." },
+      status: { type: "string", enum: [...ticketStatuses] }, urgencia: { type: "string", enum: [...ticketUrgencies] }, tipo: { type: "string", enum: [...ticketTypes] },
+      time: { type: "string", description: "Nome do time que passa a atender." },
+      responsavel: { type: "string", description: "Nome da pessoa, 'eu' ou 'ninguem'." },
+    }, required: ["id"] },
+    run: async (args, ctx) => {
+      const status = word(args.status, statusWords, "o status");
+      const urgency = word(args.urgencia, urgencyWords, "a urgência");
+      const type = word(args.tipo, typeWords, "o tipo");
+      const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const ticket = findTicket(data.tickets, args.id);
+      const wanted: Json = {};
+      if (status) wanted.status = status;
+      if (urgency) wanted.urgency = urgency;
+      if (type) wanted.type = type;
+      if (str(args.time)) wanted.teamId = byName(data.teams, args.time, "time").id;
+      if (str(args.responsavel)) {
+        const who = fold(str(args.responsavel));
+        wanted.assigneeId = who === "ninguem" ? null : who === "eu" ? ctx.member.id : byName(data.members, args.responsavel, "pessoa").id;
+      }
+      if (!Object.keys(wanted).length) throw new Error("Diga o que mudar: status, urgência, tipo, time ou responsável.");
+      const changes = Object.fromEntries(Object.entries(wanted).filter(([key, value]) => ticket[key as keyof TicketRow] !== value));
+      if (!Object.keys(changes).length) return { nada_mudou: true, motivo: "O chamado já estava assim.", ...ticketSummary(ticket, data) };
+      const result = await call<{ ticket: TicketRow; jiraWarning?: string | null }>(ctx, "/api/tickets", "POST", { action: "updateTicket", ticketId: ticket.id, ...changes });
+      return { atualizado: ticketCode(ticket.id), ...ticketSummary(result.ticket, data), ...(result.jiraWarning ? { aviso_jira: result.jiraWarning } : {}) };
+    },
   },
   {
     name: "minha_agenda",

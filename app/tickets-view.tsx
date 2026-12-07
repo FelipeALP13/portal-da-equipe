@@ -41,12 +41,14 @@ import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { fillReply, onTicketBoard, REPLY_FIELDS, repliesFor, TICKET_BOARD_STATUSES, type TicketBoardStatus } from "./team-tools";
 import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionHours, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketTypeLabels, ticketTypes, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
 import { askConfirm } from "./confirm-dialog";
+import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
+import { originTabs, planBulkMove, ticketOrigin, type BulkMove, type JiraOrigin } from "./tickets";
 
 type Ticket = {
   id: number; title: string; description: string; type: TicketType; urgency: TicketUrgency; status: TicketStatus; client: string;
   teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; taskId: number | null;
   firstResponseAt: string | null; resolvedAt: string | null; createdAt: string; updatedAt: string; commentCount: number;
-  source: "portal" | "jira" | "atendechat"; externalKey: string | null; externalUrl: string | null; externalStatus: string | null;
+  source: "portal" | "jira" | "atendechat"; jiraConnectionId: number | null; externalKey: string | null; externalUrl: string | null; externalStatus: string | null;
   rating: number | null; ratingComment: string; ratedAt: string | null; ratedBy: string;
 };
 type Person = { id: number; name: string; avatarIcon: string; avatarKey: string | null };
@@ -54,13 +56,17 @@ type Team = { id: number; name: string; color: string };
 type Viewer = { id: number; isAdmin: boolean; canEdit: boolean; teamIds: number[] };
 type TicketEvent = { id: number; kind: TicketEventKind; body: string; actorId: number | null; actorName: string; createdAt: string; canDelete: boolean; externalId?: string | null };
 type Reply = { id: number; title: string; body: string; teamId: number | null; createdByName: string; canEdit: boolean };
-type Data = { tickets: Ticket[]; members: Person[]; teams: Team[]; me: Viewer; replies?: Reply[] };
+type Data = { tickets: Ticket[]; members: Person[]; teams: Team[]; me: Viewer; replies?: Reply[]; jiraOrigins?: JiraOrigin[] };
 type Layout = "list" | "board";
 const LAYOUT_KEY = "portal.tickets.layout";
 function savedLayout(): Layout {
   try { return typeof window !== "undefined" && window.localStorage.getItem(LAYOUT_KEY) === "board" ? "board" : "list"; } catch { return "list"; }
 }
 type Scope = "queue" | "requested" | "assigned" | "all";
+const ORIGIN_KEY = "portal.tickets.origin";
+function savedOrigin() {
+  try { return typeof window !== "undefined" ? window.localStorage.getItem(ORIGIN_KEY) ?? "" : ""; } catch { return ""; }
+}
 
 async function post(payload: Record<string, unknown>) {
   const response = await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -120,6 +126,8 @@ function SlaBadge({ ticket }: { ticket: Ticket }) {
 /** Áreas da API que esta tela mostra: só recarrega quando uma delas muda. */
 const LIVE_AREAS = ["tickets", "knowledge", "clients", "integrations", "jira"];
 
+const TICKETS = { one: "chamado", many: "chamados" };
+
 export default function TicketsView({ openRequest = null, onOpenRequestHandled, onOpenTask, onOpenArticle, onSaveSolution, createRequest = 0, onCreateRequestHandled }: { openRequest?: number | null; onOpenRequestHandled?: () => void; onCreateRequestHandled?: () => void; onOpenTask: (taskId: number) => void; onOpenArticle: (articleId: number) => void; onSaveSolution: (draft: ArticleDraft) => void; createRequest?: number }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
@@ -133,6 +141,13 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
   const [jiraOpen, setJiraOpen] = useState(false);
   const [layout, setLayoutState] = useState<Layout>(savedLayout);
   const [managingReplies, setManagingReplies] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [originChoice, setOriginState] = useState(savedOrigin);
+  function setOrigin(next: string) {
+    setOriginState(next);
+    selection.clear();
+    try { window.localStorage.setItem(ORIGIN_KEY, next); } catch { /* só preferência */ }
+  }
   function setLayout(next: Layout) {
     setLayoutState(next);
     try { window.localStorage.setItem(LAYOUT_KEY, next); } catch { /* só preferência */ }
@@ -199,27 +214,37 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
     });
   }, [data, effectiveScope, teamFilter]);
 
+  // Origem (sistema ou empresa): cada chamado do Jira pertence a uma aba só.
+  const originOf = useCallback((ticket: Ticket) => ticketOrigin(ticket, data?.jiraOrigins ?? []), [data]);
   const matchesSearch = useCallback((ticket: Ticket) => {
     const query = fold(search.trim());
     return !query || fold(`${ticketCode(ticket.id)} ${ticket.externalKey ?? ""} ${ticket.title} ${ticket.client} ${ticket.requesterName}`).includes(query);
   }, [search]);
-  const visible = useMemo(() => inScope.filter((ticket) => {
+  const [boardNow] = useState(() => Date.now());
+  const matching = useMemo(() => inScope.filter((ticket) => {
+    // No quadro a situação é a própria coluna.
+    if (layout === "board") return matchesSearch(ticket) && ticket.status !== "canceled" && onTicketBoard(ticket, boardNow);
     if (statusFilter === "active" && !isActiveTicket(ticket.status)) return false;
     if (statusFilter === "closed" && isActiveTicket(ticket.status)) return false;
     return matchesSearch(ticket);
-  }).sort(compareTickets), [inScope, statusFilter, matchesSearch]);
+  }), [inScope, statusFilter, matchesSearch, layout, boardNow]);
+  const tabs = useMemo(() => originTabs(data?.tickets ?? [], matching, originOf), [data, matching, originOf]);
+  const origin = tabs.some((tab) => tab.key === originChoice) ? originChoice : "";
+  const inOrigin = useMemo(() => (origin ? inScope.filter((ticket) => originOf(ticket).key === origin) : inScope), [inScope, origin, originOf]);
+  const visible = useMemo(() => matching.filter((ticket) => !origin || originOf(ticket).key === origin).sort(compareTickets), [matching, origin, originOf]);
+  // Seleção para movimentar vários (só na lista).
+  const selection = useBulkSelection(visible);
   // A etiqueta do time só aparece quando a lista tem chamados de mais de um time.
   const mixedTeams = useMemo(() => new Set(visible.map((ticket) => ticket.teamId ?? 0)).size > 1, [visible]);
   // Quadro: os em aberto e os resolvidos nos últimos 7 dias, por coluna.
-  const [boardNow] = useState(() => Date.now());
   const board = useMemo(() => {
     const columns = Object.fromEntries(TICKET_BOARD_STATUSES.map((status) => [status, [] as Ticket[]])) as Record<TicketBoardStatus, Ticket[]>;
-    for (const ticket of inScope) if (onTicketBoard(ticket, data ? boardNow : 0) && matchesSearch(ticket) && ticket.status !== "canceled") columns[ticket.status as TicketBoardStatus].push(ticket);
+    for (const ticket of inOrigin) if (onTicketBoard(ticket, data ? boardNow : 0) && matchesSearch(ticket) && ticket.status !== "canceled") columns[ticket.status as TicketBoardStatus].push(ticket);
     for (const status of TICKET_BOARD_STATUSES) columns[status].sort(status === "resolved" ? (a, b) => (b.resolvedAt ?? "").localeCompare(a.resolvedAt ?? "") : compareTickets);
     return columns;
-  }, [inScope, matchesSearch, data, boardNow]);
+  }, [inOrigin, matchesSearch, data, boardNow]);
 
-  const active = inScope.filter((ticket) => isActiveTicket(ticket.status));
+  const active = inOrigin.filter((ticket) => isActiveTicket(ticket.status));
   const stats = {
     open: active.filter((ticket) => ticket.status === "open").length,
     progress: active.filter((ticket) => ticket.status === "in_progress").length,
@@ -270,6 +295,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
           ["Chamados no arquivo", `${visible.length}`],
           ["Quais", scopes.find((entry) => entry.key === effectiveScope)?.label ?? ""],
           ["Time", teamFilter ? teamsById.get(Number(teamFilter))?.name ?? "" : "Todos os times"],
+          ["Origem", origin ? tabs.find((tab) => tab.key === origin)?.label ?? "" : "Todas"],
           ["Situação", statusFilter === "active" ? "Em aberto" : statusFilter === "closed" ? "Encerrados" : "Todos"],
           ["Busca", search.trim() || "—"],
         ],
@@ -299,6 +325,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
         <button className={layout === "board" ? "active" : ""} aria-pressed={layout === "board"} onClick={() => setLayout("board")} title="Quadro"><Columns3 size={15} /> Quadro</button>
       </div>
       <button type="button" className={`filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="chamados-filtros" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filtros{activeFilters > 0 && <b>{activeFilters}</b>}</button>
+      {data?.me.canEdit && layout === "list" && <BulkToggle active={selection.selecting} noun={TICKETS} onStart={selection.start} onStop={selection.stop} />}
       <MoreMenu actions={[
         ...(data?.me.canEdit ? [{ key: "replies", label: "Respostas prontas", icon: <MessageSquareText size={15} />, onClick: () => setManagingReplies(true), title: "Textos prontos para responder os chamados" }] : []),
         ...(data ? [{ key: "export", label: "Exportar Excel", icon: <Download size={15} />, onClick: exportExcel, disabled: !visible.length, title: "Baixa em Excel os chamados que estão na tela, com os filtros aplicados" }] : []),
@@ -310,6 +337,10 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
 
     {!data ? <div className="loading-list">{[1, 2, 3].map((line) => <span key={line} />)}</div> : <>
+      {tabs.length > 0 && <div className="tasks-scope ticket-origins" role="group" aria-label="Origem dos chamados">
+        <button type="button" className={origin ? "" : "active"} aria-pressed={!origin} onClick={() => setOrigin("")}>Todas <b>{matching.length}</b></button>
+        {tabs.map((tab) => <button type="button" key={tab.key} className={origin === tab.key ? "active" : ""} aria-pressed={origin === tab.key} onClick={() => setOrigin(tab.key)}>{tab.label} <b>{tab.count}</b></button>)}
+      </div>}
       <div className="ticket-stats">
         <article><small>Abertos</small><strong>{stats.open}</strong><p>Aguardando alguém assumir</p></article>
         <article><small>Em atendimento</small><strong>{stats.progress}</strong><p>Com alguém trabalhando</p></article>
@@ -318,12 +349,14 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
       </div>
 
       {layout === "board" ? <TicketBoard columns={board} me={data.me} teamsById={teamsById} peopleById={peopleById} onOpen={setOpenId} onMove={(ticketId, status) => void update(ticketId, { status })} /> : visible.length === 0 ? <div className="empty-state"><span><LifeBuoy /></span><h3>{data.tickets.length ? "Nenhum chamado aqui" : "Nenhum chamado ainda"}</h3><p>{data.tickets.length ? "Troque a fila, o filtro de situação ou a busca." : "Quando alguém precisar de outro time, é só abrir um chamado. Ele cai direto na fila do time."}</p>{data.me.canEdit && !data.tickets.length && <div><button className="primary-button" onClick={() => setCreating(true)}><Plus size={16} /> Abrir chamado</button></div>}</div> : (
+        <>
+        {selection.selecting && <BulkBar selection={selection} noun={TICKETS} onMove={() => setBulkOpen(true)} />}
         <div className="ticket-list">
           {visible.map((ticket) => {
             const team = ticket.teamId ? teamsById.get(ticket.teamId) : null;
             // Menos etiquetas por linha: urgência só quando pede atenção; time só quando a lista mistura times.
             const loud = ticket.urgency === "critical" || ticket.urgency === "high";
-            return <button key={ticket.id} className={`ticket-row ${isActiveTicket(ticket.status) ? "" : "closed"}`} onClick={() => setOpenId(ticket.id)}>
+            const content = <>
               {loud ? <UrgencyBadge urgency={ticket.urgency} /> : <span className="urgency-badge is-quiet" title={`Urgência ${ticketUrgencyLabels[ticket.urgency].toLowerCase()}`} aria-hidden="true" />}
               <span className="ticket-main">
                 <span className="ticket-title"><span className="task-code">{ticketCode(ticket.id)}</span><strong>{ticket.title}</strong></span>
@@ -335,12 +368,32 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
                 <StatusPill status={ticket.status} />
                 <Avatar member={ticket.assigneeId ? peopleById.get(ticket.assigneeId) : null} />
               </span>
-            </button>;
+            </>;
+            const closed = isActiveTicket(ticket.status) ? "" : "closed";
+            if (selection.selecting) return <label key={ticket.id} className={`ticket-row selecting ${closed} ${selection.selected.has(ticket.id) ? "picked" : ""}`}><input type="checkbox" checked={selection.selected.has(ticket.id)} onChange={() => selection.toggle(ticket.id)} aria-label={`Selecionar ${ticketCode(ticket.id)} ${ticket.title}`} />{content}</label>;
+            return <button key={ticket.id} className={`ticket-row ${closed}`} onClick={() => setOpenId(ticket.id)}>{content}</button>;
           })}
         </div>
+        </>
       )}
     </>}
 
+    {bulkOpen && data && <BulkMoveDialog<BulkMove> noun={TICKETS}
+      items={selection.picked.map((ticket) => ({ id: ticket.id, code: ticketCode(ticket.id), title: ticket.title }))}
+      fields={[
+        { key: "status", label: "Status", full: true, options: ticketStatuses.map((value) => ({ value, label: ticketStatusLabels[value] })) },
+        ...(data.teams.length ? [{ key: "teamId", label: "Time responsável", options: data.teams.map((team) => ({ value: String(team.id), label: team.name })) }] : []),
+        { key: "assigneeId", label: "Responsável", options: [{ value: "none", label: "Ninguém" }, ...data.members.map((person) => ({ value: String(person.id), label: person.name }))] },
+      ]}
+      plan={(values) => planBulkMove(selection.picked, {
+        ...(values.status ? { status: values.status as BulkMove["status"] } : {}),
+        ...(values.teamId ? { teamId: Number(values.teamId) } : {}),
+        ...(values.assigneeId ? { assigneeId: values.assigneeId === "none" ? null : Number(values.assigneeId) } : {}),
+      }, data.me)}
+      notes={(values, moving) => values.status && moving.some((item) => data.tickets.some((ticket) => ticket.id === item.id && ticket.source === "jira")) ? ["Há chamados do Jira: o status deles também muda lá, quando o fluxo permitir."] : []}
+      onClose={() => setBulkOpen(false)}
+      onMove={async (ticketId, changes) => (await post({ action: "updateTicket", ticketId, ...changes })).jiraWarning ?? null}
+      onDone={(movedIds) => { selection.drop(movedIds); void load(); }} />}
     {jiraOpen && <JiraSettings onClose={() => setJiraOpen(false)} onSynced={load} />}
     {creating && data && <NewTicketModal teams={data.teams} tickets={data.tickets} onOpenArticle={(articleId) => { setCreating(false); onOpenArticle(articleId); }} onOpenTicket={(id) => { setCreating(false); setOpenId(id); }} defaultTeamId={teamFilter ? Number(teamFilter) : null} onClose={() => setCreating(false)} onCreated={async (id) => { setCreating(false); setStatusFilter("active"); await load(); setOpenId(id); }} />}
     {managingReplies && data && <RepliesModal replies={data.replies ?? []} teams={data.teams} me={data.me} onClose={() => setManagingReplies(false)} onChanged={load} />}

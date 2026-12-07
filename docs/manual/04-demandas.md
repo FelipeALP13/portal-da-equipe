@@ -30,6 +30,19 @@ Demanda **Pausado** não tem prazo: ao pausar, o **Prazo** é apagado e a demand
 
 **Crítica**, **Alta**, **Média**, **Baixa** ou sem prioridade.
 
+## Movimentar várias demandas de uma vez
+
+1. Na **Lista**, clique em **Selecionar**.
+2. Marque as demandas, ou use **Selecionar todas**. Só entram as demandas que estão à vista: grupo recolhido e demanda escondida pelo filtro ficam de fora.
+3. Clique em **Movimentar** e escolha o destino: **Status**, **Time** e/ou **Responsável**. O que ficar em **Não mudar** continua como está.
+4. Clique em **Continuar**, confira a lista e clique em **Confirmar movimentação**.
+5. O resultado mostra quais foram movimentadas, quais já estavam assim e quais deram erro, com o motivo.
+
+Atenção:
+
+- O **Responsável** escolhido substitui todos os responsáveis atuais. **Ninguém** tira todos. O apoio continua.
+- Demanda **Pausada** perde o prazo.
+
 ## Criar uma demanda
 
 1. Clique em **Nova demanda** (ou aperte a tecla **C**, ou use **+ Criar → Nova demanda**). Nas colunas do quadro e nos dias da semana há um **+** que já cria no status ou no dia certo.
@@ -111,6 +124,7 @@ Só administradores excluem demandas (ícone de lixeira no painel da demanda). P
 | --- | --- | --- | --- |
 | Ver demandas | Sim | Sim | Sim |
 | Criar e editar demandas, checklist e dependências | Sim | Sim | Não |
+| Movimentar várias demandas de uma vez | Sim | Sim | Não |
 | Comentar e anexar arquivos | Sim | Sim | Não |
 | Excluir um comentário | Qualquer um | Os seus | Não |
 | Excluir um anexo | Qualquer um | Os que enviou | Não |

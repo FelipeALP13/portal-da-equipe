@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, min, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { clients, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
+import { clients, jiraProjects, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
 import { getSessionMember, type SessionMember } from "../../auth-session";
 import { writeAudit } from "../../audit";
 import { asTicketKind, commentRecipients, findMentions, snippet, type NotificationKind } from "../../notifications";
@@ -88,7 +88,18 @@ export async function GET(request: Request) {
       console.error("ticket replies load failed", error);
     }
 
-    return json({ tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies });
+    // Origem dos chamados do Jira (cliente de cada projeto), para separar a lista em abas. Só consulta se houver algum.
+    let jiraOrigins: { connectionId: number; key: string; label: string }[] = [];
+    if (ticketRows.some((ticket) => ticket.source === "jira")) {
+      try {
+        const rows = await db.select({ connectionId: jiraProjects.connectionId, key: jiraProjects.projectKey, name: jiraProjects.projectName, clientName: clients.name }).from(jiraProjects).leftJoin(clients, eq(jiraProjects.clientId, clients.id));
+        jiraOrigins = rows.map((row) => ({ connectionId: row.connectionId, key: row.key, label: row.clientName ?? row.name }));
+      } catch (error) {
+        console.error("jira origins load failed", error);
+      }
+    }
+
+    return json({ tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies, jiraOrigins });
   } catch (error) {
     return failure(error);
   }

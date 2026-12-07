@@ -73,6 +73,8 @@ html[data-skin="premium"] .premium-menu .nav-badge.danger { color: var(--danger-
 html[data-skin="premium"] .premium-menu .sidebar-nav.collapsed .nav-badge { position: absolute; top: 0; left: 28px; min-width: 16px; height: 16px; padding: 0 4px; }
 html[data-skin="premium"] .premium-menu .nav-child { padding-left: 44px; min-height: 32px; }
 html[data-skin="premium"] .premium-menu .nav-child::before { display: none; }
+html[data-skin="premium"] .premium-menu .sidebar-nav.collapsed .nav-submenu > div { padding-left: 0; }
+html[data-skin="premium"] .premium-menu .sidebar-nav.collapsed .nav-child { min-height: 33px; padding-left: var(--space-2); }
 html[data-skin="premium"] .premium-collapse { display: flex; align-items: center; gap: var(--space-3); min-height: 36px; margin-top: auto; padding: 0 var(--space-3); border: 0; border-radius: var(--radius); color: var(--text-muted); background: transparent; font-size: var(--fs-sm); cursor: pointer; }
 html[data-skin="premium"] .premium-collapse:hover { color: var(--text); background: var(--surface-sunken); }
 
@@ -98,9 +100,9 @@ html[data-skin="premium"] :is(.primary-button, .secondary-button) { min-height: 
 html[data-skin="premium"] .primary-button { box-shadow: var(--shadow-sm); }
 html[data-skin="premium"] .secondary-button { box-shadow: none; }
 html[data-skin="premium"] :is(.content, .modal) :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"])) { border-radius: var(--radius); }
-html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle, .section-tabs) { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-sunken); }
-html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle, .section-tabs) button { min-height: 32px; padding-inline: var(--space-3); border: 0; border-radius: 7px; color: var(--text-muted); background: transparent; font-weight: 600; cursor: pointer; }
-html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle) button.active,
+html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters) { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-sunken); }
+html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters) button { min-height: 32px; padding-inline: var(--space-3); border: 0; border-radius: 7px; color: var(--text-muted); background: transparent; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+html[data-skin="premium"] :is(.tasks-scope, .tasks-view-toggle, .panel-tabs, .portal-reports-tabs, .filters) button.active,
 html[data-skin="premium"] .section-tabs button[aria-current="page"] { color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
 html[data-skin="premium"] .section-tabs { margin-bottom: var(--space-4); }
 
@@ -250,6 +252,7 @@ html[data-skin="premium"] .hub-main .hub-work-grid { grid-template-columns: minm
   html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar { gap: var(--space-2); margin-bottom: var(--space-3); }
   html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-scope { order: 1; }
   html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-view-toggle { order: 2; margin-left: auto; }
+  html[data-skin="premium"] :is(.tickets-page, .tasks-page) > .tasks-toolbar > .bulk-toggle { order: 3; }
   html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .more-menu { order: 3; }
   html[data-skin="premium"] :is(.tasks-page, .tickets-page) > .tasks-toolbar > .tasks-new { order: 4; margin-left: 0; }
   html[data-skin="premium"] .tickets-page > .tasks-toolbar::after { order: 5; flex-basis: 100%; height: 0; content: ""; }
@@ -397,6 +400,8 @@ html[data-skin="premium"] .premium-menu .nav-badge.danger { color: #fff; backgro
 html[data-skin="premium"] .premium-collapse { color: rgb(255 255 255 / .72); }
 html[data-skin="premium"] .premium-collapse:hover { color: #fff; background: rgb(255 255 255 / .09); }
 html[data-skin="premium"] .premium-menu button:focus-visible { outline-color: #fff; }
+/* Mouse em cima do item aberto: continua com o destaque de aberto (vale para Atual e Nova). */
+html[data-skin="premium"] .premium-menu .sidebar-nav .nav-section button.active:hover { color: var(--on-brand); background: transparent; }
 
 /* ---- Topo mais leve e título maior ---- */
 html[data-skin="premium"] .topbar { min-height: 80px; border-bottom: 0; background: var(--canvas); }
@@ -511,6 +516,7 @@ html[data-skin="premium"] :is(.report-table tbody tr, .team-row, .project-entry,
 /* ---- Teclado e toque ---- */
 html[data-skin="premium"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 html[data-skin="premium"] .premium-menu :is(button, a):focus-visible { outline-color: #fff; outline-offset: -2px; }
+html[data-skin="premium"] :is(.tasks-search, .cv-search, .search, .assets-search, .agenda-search, .cv-compose) :is(input, select, textarea):focus-visible { outline: none; }
 html[data-skin="premium"] :is(.topbar button, .task-drawer-head button, .modal-head button) { min-height: 36px; }
 
 @media (max-width: 760px) {

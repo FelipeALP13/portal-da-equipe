@@ -55,6 +55,8 @@ const actions: Record<string, { label: string; group: AuditGroup; sensitive?: bo
   team_updated: { label: "Editou time", group: "people" },
   team_deleted: { label: "Excluiu time", group: "people", sensitive: true },
   task_deleted: { label: "Excluiu demanda", group: "work", sensitive: true },
+  mcp_tool: { label: "A IA conectada fez uma alteração", group: "integration" },
+  mcp_tool_error: { label: "A IA conectada tentou e não conseguiu", group: "integration" },
   ticket_deleted: { label: "Excluiu chamado", group: "work", sensitive: true },
   attachment_deleted: { label: "Excluiu um anexo", group: "work" },
   project_deleted: { label: "Excluiu projeto", group: "work", sensitive: true },

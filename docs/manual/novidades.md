@@ -13,6 +13,18 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-07
+
+- **Movimentar várias demandas** de uma vez: status, time e responsável, com confirmação e resultado de cada uma ([Demandas](04-demandas.md#movimentar-várias-demandas-de-uma-vez)).
+- **Telas padronizadas**: abas e campos com o mesmo desenho e tamanho em todo o Portal, cores antigas trocadas pela cor do Portal e ajustes no celular em **Usuários** e **Painel** ([Primeiros passos](01-primeiros-passos.md)).
+- **Menu lateral e chat**: itens do menu alinhados, subtelas da Copa com ícone no menu recolhido, e o seletor **Comparar** saiu de cima do botão **Enviar** ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
+
+## 2026-12-04
+
+- **Movimentar vários chamados** de uma vez, com confirmação e resultado de cada um ([Chamados](05-chamados.md#movimentar-vários-chamados-de-uma-vez)).
+- **Chamados separados por origem** em abas ([Chamados](05-chamados.md#abas-por-origem)).
+- **IA conectada**: usa o código CH dos chamados, muda também urgência, tipo, time e responsável, e avisa quando não entende um pedido ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
+
 ## 2026-12-03
 
 - **Barras de rolagem e sombras padronizadas** em todo o Portal: barra fina e discreta, sombras mais leves e, no visual novo, menu que não corta itens em telas baixas e mostra sempre a tela aberta ([Primeiros passos](01-primeiros-passos.md)).
