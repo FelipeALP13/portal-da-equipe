@@ -1,34 +1,7 @@
 /*
- * Composição nova (em avaliação): <html data-skin="premium" data-compose="nova">.
+ * Visual do Portal: <html data-skin="premium" data-compose="nova"> (fixo em layout.tsx).
  * Menu flutuante claro, topo em cápsulas e Visão geral em blocos. Tudo sai do azul da marca (--brand).
- * Nada aqui vale no visual clássico nem na composição atual.
  */
-/* Comparar aparências: fica no topo, junto das ações. Nunca flutua sobre o conteúdo. */
-.compare-switch { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
-.compare-switch span { padding: 0 6px 0 10px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
-.compare-switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; color: var(--text-secondary, var(--text)); background: transparent; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.compare-switch button[aria-pressed="true"] { color: var(--on-brand); background: var(--brand); }
-.compare-switch select { display: none; }
-@media (max-width: 1750px) { .compare-switch span { display: none; } }
-/* Telas menores: uma lista curta no lugar dos três botões. */
-@media (max-width: 1600px) {
-  .compare-switch { padding: 0; border: 0; background: transparent; }
-  .compare-switch button { display: none; }
-  .compare-switch select { display: block; width: auto; height: var(--control-h); max-width: 104px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; }
-}
-.compare-switch.in-menu { display: none; }
-@media (max-width: 760px) {
-  .compare-switch.in-top { display: none; }
-  .compare-switch.in-menu { display: flex; justify-content: center; margin-top: 8px; padding: 3px; border: 1px solid var(--border); background: var(--surface); }
-  .compare-switch.in-menu button { display: block; flex: 1; }
-  .compare-switch.in-menu select { display: none; }
-  aside.glass-menu:has(.compare-switch) { display: flex; flex-direction: column; }
-  aside.glass-menu:has(.compare-switch) > :first-child { flex: 1; min-height: 0; }
-  /* O menu do Clássico tem a altura da tela: reserva o espaço do seletor embaixo. */
-  aside.glass-menu:has(.compare-switch) .gn-sidebar { block-size: calc(100dvh - 68px); }
-}
-@media print { .compare-switch { display: none; } }
-
 .topbar-who { display: none; }
 
 html[data-skin="premium"][data-compose="nova"] {
@@ -80,7 +53,7 @@ html[data-skin="premium"][data-compose="nova"] .premium-user:hover { color: #fff
 html[data-skin="premium"][data-compose="nova"] .premium-user :is(small, strong) { color: inherit; }
 
 /* ---- Topo: título à esquerda, busca larga no meio, ações em cápsula ---- */
-html[data-skin="premium"][data-compose="nova"] .topbar { gap: 12px; min-height: 76px; border: 0; background: transparent; box-shadow: none; }
+html[data-skin="premium"][data-compose="nova"] .topbar { gap: 12px; min-height: 76px; border: 0; background: var(--canvas); box-shadow: none; }
 html[data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 20px; font-weight: 600; }
 html[data-skin="premium"][data-compose="nova"] :is(.topbar-search, .data-tools-button, .bell-button, .chat-panel-button, .create-menu-button) { height: 44px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
 html[data-skin="premium"][data-compose="nova"] :is(.bell-button, .chat-panel-button) { width: 44px; }

@@ -14,7 +14,7 @@ Você escolhe:
 
 - **Quais chamados**: **Fila do meu time**, **Abertos por mim**, **Atribuídos a mim** ou todos.
 - **Situação**: **Em aberto**, **Encerrados** ou **Todos**.
-- **Como mostrar**: **Lista** ou **Quadro** (colunas por status; arraste para mudar o status). No quadro, a coluna de resolvidos mostra os últimos 7 dias.
+- **Como mostrar**: **Lista** ou **Quadro** (colunas por status; arraste para mudar o status). No quadro, a coluna de resolvidos mostra os últimos 7 dias. Ele ocupa a altura da tela, cada coluna rola por dentro e, arrastando um cartão até a borda, o quadro rola sozinho.
 - **Busca** por título, código ou cliente, e filtro por time.
 
 O cartão **Chamados** no topo mostra o que espera por você: atribuídos a você ou sem dono na fila do seu time.

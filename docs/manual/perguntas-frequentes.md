@@ -5,7 +5,7 @@
 ## Acesso
 
 **Esqueci a minha senha. Como recupero?**
-Não há recuperação por e-mail. Peça para um administrador redefinir a sua senha em **Usuários → Editar**. Depois, troque por uma sua em **Meu perfil → Alterar senha**.
+Não há recuperação por e-mail. Peça para um administrador redefinir a sua senha em **Pessoas → Acessos**. Depois, troque por uma sua em **Meu perfil → Segurança**.
 
 **Perdi o celular com o aplicativo autenticador.**
 Use um dos **códigos de recuperação** no lugar do código do aplicativo. Se não tiver os códigos, peça a um administrador para **desligar a verificação em duas etapas** da sua conta e ligue de novo com o celular novo.
@@ -14,7 +14,7 @@ Use um dos **códigos de recuperação** no lugar do código do aplicativo. Se n
 O Portal pede a senha de novo quando você fecha todas as abas dele, fecha o navegador, desliga o computador ou fica 12 horas sem usar. Também pode ser que você ou um administrador tenha usado **Sair de todos** ou **Desconectar de todos os aparelhos**.
 
 **Esqueci o Portal aberto num computador que não é meu.**
-Em **Meu perfil → Aparelhos conectados**, encerre aquele aparelho ou clique em **Sair de todos**.
+Em **Meu perfil → Segurança → Aparelhos conectados**, encerre aquele aparelho ou clique em **Sair de todos**.
 
 **Um botão aparece apagado ou nem aparece para mim.**
 O seu perfil ou as suas permissões não liberam aquela ação. Veja a seção **Quem pode** do capítulo e, se precisar, peça a um administrador.
@@ -47,7 +47,7 @@ Em **Clientes**, botão **Novo cliente** (só administradores). Depois, use **Ed
 Na ficha do cliente, **Mais → Excluir cliente** (só administradores). Se ele já tiver demandas, chamados, projetos ou artigos, o Portal não exclui e oferece **Desativar**: ele some das listas de escolha e o histórico fica guardado.
 
 **Como cadastro uma pessoa nova?**
-Em **Usuários → Adicionar membro** (só administradores). Ao salvar, a pessoa já aparece em **Pessoas**.
+Em **Pessoas → Adicionar membro** (só administradores). Ao salvar, a pessoa já aparece em **Pessoas**.
 
 **Posso criar uma categoria de demanda nova?**
 Ainda não: as categorias são uma lista fixa do Portal. Peça a quem mantém o sistema.
@@ -58,7 +58,7 @@ Ainda não: as categorias são uma lista fixa do Portal. Peça a quem mantém o 
 Confira se o campo **Avisar** não está em "Sem aviso" e se o horário não tinha passado. Os avisos dependem de alguém da equipe estar com o Portal aberto; para receber no celular, ligue os **Avisos no celular**.
 
 **Como vejo a agenda do Portal no Outlook?**
-Em **Minha agenda**, use **Ver no Outlook**. O link é pessoal e secreto.
+Em **Agenda**, use **Ver no Outlook**. O link é pessoal e secreto.
 
 ## Chat
 
@@ -96,7 +96,7 @@ O Portal precisa de pelo menos um ciclo completo (abrir e consumir) para calcula
 ## Outros
 
 **Como mudo para o tema escuro?**
-**Meu perfil → Aparência → Escuro** (ou **Automático**, para seguir o computador ou o celular).
+**Meu perfil → Aparência e avisos → Escuro** (ou **Automático**, para seguir o computador ou o celular).
 
 **Posso usar o Portal no celular?**
 Sim. Ele funciona no navegador do celular e pode ser instalado como aplicativo pelo menu do navegador ("Instalar" ou "Adicionar à tela inicial").

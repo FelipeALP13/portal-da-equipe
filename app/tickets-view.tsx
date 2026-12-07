@@ -41,6 +41,7 @@ import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { fillReply, onTicketBoard, REPLY_FIELDS, repliesFor, TICKET_BOARD_STATUSES, type TicketBoardStatus } from "./team-tools";
 import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionHours, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketTypeLabels, ticketTypes, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
 import { askConfirm } from "./confirm-dialog";
+import { useBoard } from "./use-board";
 import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
 import { originTabs, planBulkMove, ticketOrigin, type BulkMove, type JiraOrigin } from "./tickets";
 
@@ -639,7 +640,8 @@ function TicketBoard({ columns, me, teamsById, peopleById, onOpen, onMove }: { c
   const [drag, setDrag] = useState<Ticket | null>(null);
   const [over, setOver] = useState<TicketBoardStatus | null>(null);
   const finish = () => { setDrag(null); setOver(null); };
-  return <div className="task-board ticket-board">
+  const boardRef = useBoard();
+  return <div className="task-board ticket-board" ref={boardRef}>
     {TICKET_BOARD_STATUSES.map((status) => <section key={status} className={`board-column ${over === status ? "drop-target" : ""}`}
       onDragOver={(event) => { if (!drag || drag.status === status) return; event.preventDefault(); if (over !== status) setOver(status); }}
       onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null); }}

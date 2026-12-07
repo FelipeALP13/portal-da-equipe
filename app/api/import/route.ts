@@ -157,7 +157,7 @@ async function commit(db: Db, plan: Plan, actor: { userId: string; name: string 
     teamIds[key] = found ? found.id : (await db.insert(teams).values({ name: teamNames[key], color: key === "support" ? "purple" : "blue" }).returning())[0].id;
   }
 
-  // 2. Pessoas novas, sem senha (o administrador libera o acesso depois em Usuários).
+  // 2. Pessoas novas, sem senha (o administrador libera o acesso depois em Pessoas, aba Acessos).
   const usedEmails = new Set((await db.select({ email: members.email }).from(members)).map((row) => row.email));
   const memberIds = new Map([...plan.memberByKey].map(([key, member]) => [key, member.id]));
   for (const person of plan.newPeople) {

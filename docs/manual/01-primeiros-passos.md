@@ -15,7 +15,7 @@ O **Usuário** não diferencia maiúsculas de minúsculas. Espaços sobrando no 
 
 Se a sua conta tiver a verificação em duas etapas ligada, o Portal pede em seguida o **código do aplicativo autenticador** (veja abaixo).
 
-**Esqueceu a senha ou perdeu o celular?** Não existe "esqueci a senha" por e-mail. Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em **Usuários**.
+**Esqueceu a senha ou perdeu o celular?** Não existe "esqueci a senha" por e-mail. Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em **Pessoas → Acessos**.
 
 Por segurança, o Portal pede a senha de novo quando você:
 
@@ -35,58 +35,36 @@ Com ela ligada, além da senha o Portal pede um código de 6 números que muda a
 
 **Para ligar:**
 
-1. Clique no seu nome, no menu lateral, para abrir **Meu perfil**.
-2. Em **Verificação em duas etapas**, clique em **Ligar a verificação em duas etapas**.
+1. Clique na sua foto, no topo, e em **Meu perfil**.
+2. Em **Segurança**, em **Verificação em duas etapas**, clique em **Ligar a verificação em duas etapas**.
 3. Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro).
 4. No aplicativo, toque em "adicionar" e leia o QR code. Se não conseguir, digite a chave que aparece embaixo dele.
 5. Digite o código de 6 números do aplicativo e clique em **Ligar**.
 6. O Portal mostra os **códigos de recuperação**. Guarde-os em lugar seguro, fora do celular. Cada um serve uma vez para entrar se você perder o celular. Eles não aparecem de novo. Clique em **Já guardei**.
 
-**Para desligar:** em Meu perfil, clique em **Desligar a verificação**, digite um código do aplicativo e confirme.
+**Para desligar:** em **Meu perfil → Segurança**, clique em **Desligar a verificação**, digite um código do aplicativo e confirme.
 
 ## Meu perfil
 
-Clique no seu nome no menu lateral (ou busque "Meu perfil" com **Ctrl+K**). Ali você:
+Clique na sua foto no topo, ou no seu nome no fim do menu lateral (ou busque "Meu perfil" com **Ctrl+K**). A janela mostra, ao lado, a sua foto, o seu cargo, o seu nível de acesso e os seus times (quem inclui você num time é o administrador). Escolha a seção:
 
-- muda a sua **foto ou ícone**, nome, e-mail, cargo e telefone;
-- vê os **seus times** (quem inclui você num time é o administrador);
-- **altera a senha**: preencha a senha atual e a nova (8 ou mais caracteres, com letras e números). Deixe os dois campos vazios para manter a senha;
-- escolhe a **Aparência** (claro, escuro ou automático) e o **Visual** (Clássico ou Novo, em teste);
-- liga a **verificação em duas etapas**;
-- liga os **avisos no celular**;
-- vê os **aparelhos conectados** e pode **Sair de todos**;
-- vê a sua atividade do último ano (mapa de calor) e o seu nível de acesso;
-- pode **Ver o tour** de novo.
+- **Meus dados**: **foto ou ícone**, nome, usuário, e-mail, cargo e telefone.
+- **Segurança**: **Alterar senha** (preencha a atual e a nova, com 8 ou mais caracteres, letras e números; deixe vazio para manter), **verificação em duas etapas** e **aparelhos conectados** (**Sair de todos**).
+- **Aparência e avisos**: tema claro, escuro ou automático, **avisos no celular** e **Ver o tour**.
+- **Conectar uma IA**: as suas chaves pessoais.
+- **Minha atividade**: o seu último ano num mapa de calor.
+
+**Salvar perfil** grava os dados, a foto e a senha. Tema, avisos, verificação em duas etapas, aparelhos e chaves de IA valem na hora.
 
 ## Tema claro e escuro
 
-Em **Meu perfil → Aparência**, escolha **Claro**, **Escuro** ou **Automático** (segue o modo do computador ou do celular). A escolha vale para o navegador em que você está.
-
-## Visual novo (teste)
-
-Em **Meu perfil → Visual**, escolha **Novo (teste)** para experimentar o novo visual do Portal; **Clássico** volta ao visual de sempre. A escolha vale só para o navegador em que você está e dá para trocar quando quiser.
-
-No visual novo, o seletor **Comparar**, no topo da tela (no celular, embaixo do menu), troca na hora entre **Clássico**, **Atual** (o visual novo de sempre) e **Nova**. A opção **Nova** é uma proposta em avaliação: menu flutuante, topo com a busca no meio e a Visão geral remontada, com o quadro **Seu foco** (quanto das suas demandas e da fila de chamados está no prazo), o gráfico de chamados das últimas 8 semanas e a agenda do dia em destaque. As outras telas seguem o mesmo desenho: título grande na página, abas e filtros arredondados, cada linha das listas num cartão e os números principais em destaque. Os dados, as ações e as permissões são os mesmos.
-
-O que muda no visual novo:
-
-- telas claras e limpas (ou escuras), com o menu na cor da marca e a letra dos títulos diferente; na **Visão geral**, uma faixa de destaque na cor da marca com os números grandes;
-- o menu lateral fica **aberto, com os nomes**, em grupos; **Recolher menu**, embaixo, deixa só os ícones;
-- algumas telas ficam juntas: **Agenda** (Minha agenda e Calendário da equipe), **Projetos e sprints**, **Administração** (Usuários e permissões, Marca e segurança, só para administradores) e **Ajuda** (Manual e Reportar problema). Use as abas no topo para trocar;
-- no topo, o grupo da tela aparece acima do título; a sua foto abre um menu com **Meu perfil**, o tema (**Claro**, **Escuro** ou **Do aparelho**), **Ajuda** e **Sair do sistema**; o botão **+ Criar** fica discreto nas telas que já têm o próprio botão principal;
-- embaixo do menu lateral, o seu nome abre o **Meu perfil**; com o menu recolhido, o nome de cada item aparece ao passar o mouse;
-- na **Visão geral**, primeiro os quatro números e o **Meu trabalho**; depois os gráficos das **Últimas 8 semanas** (chamados abertos e resolvidos, demandas concluídas, com filtro por **Time** e **Ver números**) e a **Atividade recente**; ao lado, a **semana**, a agenda de hoje e o **Mural de avisos**. Os gráficos podem levar até 10 minutos para refletir uma mudança;
-- em **Demandas** e **Chamados**, em cima ficam o que ver e o botão principal; embaixo, a busca e os filtros (um filtro em uso fica destacado em Demandas);
-- as demais telas seguem o mesmo padrão, em claro e escuro;
-- no celular, uma barra embaixo com **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**.
-
-Os atalhos (como **Ctrl+K**) e os avisos do sino continuam levando ao mesmo lugar.
+Em **Meu perfil → Aparência e avisos**, escolha **Claro**, **Escuro** ou **Automático** (segue o modo do computador ou do celular). A escolha vale para o navegador em que você está.
 
 ## Conectar uma IA (MCP)
 
 Você pode conectar uma IA (Claude, ChatGPT, Cursor ou outra que aceite MCP) ao Portal e pedir em português: "quais demandas minhas vencem esta semana?", "abre um chamado para o Desenvolvimento sobre...", "comenta na DEM-120 que...". A IA age **como você**: só vê e faz o que você já pode fazer no Portal, e tudo passa pelas mesmas regras e avisos.
 
-1. Abra **Meu perfil** e desça até **Conectar uma IA (MCP)**.
+1. Abra **Meu perfil** e escolha **Conectar uma IA**.
 2. Dê um nome à chave (ex.: "Claude no notebook") e clique em **Criar chave**.
 3. **Copie a chave na hora**: ela aparece uma vez só. Não compartilhe: quem tiver a chave age como você.
 4. Em **Como conectar**, copie o comando (Claude Code) ou a configuração (Claude Desktop, Cursor e outros) e cole na sua IA.
@@ -97,11 +75,11 @@ Cada chave vale por um ano. Na lista aparece quando ela foi usada pela última v
 
 ## Aparelhos conectados
 
-Em **Meu perfil → Aparelhos conectados** aparece cada computador ou celular em que você está logado. Esqueceu o Portal aberto em outro computador? Encerre a sessão dele ali, ou use **Sair de todos**.
+Em **Meu perfil → Segurança → Aparelhos conectados** aparece cada computador ou celular em que você está logado. Esqueceu o Portal aberto em outro computador? Encerre a sessão dele ali, ou use **Sair de todos**.
 
 ## Avisos no celular
 
-Em **Meu perfil → Avisos no celular**, clique em **Ligar neste aparelho** e aceite a permissão do navegador. A partir daí os avisos do sino (chamado novo, menção, lembrete...) chegam como notificação mesmo com o Portal fechado. Use **Enviar um teste** para conferir e **Desligar neste aparelho** para parar.
+Em **Meu perfil → Aparência e avisos → Avisos no celular**, clique em **Ligar neste aparelho** e aceite a permissão do navegador. A partir daí os avisos do sino (chamado novo, menção, lembrete...) chegam como notificação mesmo com o Portal fechado. Use **Enviar um teste** para conferir e **Desligar neste aparelho** para parar.
 
 > Alguns navegadores (como o Brave) bloqueiam esse tipo de aviso por padrão. Se der erro, o Portal explica o que ajustar.
 
@@ -113,18 +91,24 @@ No celular ou no computador, o navegador oferece **Instalar** ou **Adicionar à 
 
 ### Menu lateral
 
-O menu fica à esquerda e abre ao passar o mouse (no celular, pelo botão de menu no topo). Ele é dividido em grupos:
+O menu fica à esquerda, aberto, com os nomes. **Recolher menu**, embaixo, deixa só os ícones; com ele recolhido, o nome de cada item aparece ao passar o mouse. Ele é dividido em grupos:
 
-- **Início**: Visão geral, Minha agenda, Calendário e Chat.
-- **Trabalho**: Demandas, Chamados, Sprints e retros, Projetos, Clientes e Base de conhecimento.
+- **No topo**: Visão geral, Agenda e Chat.
+- **Trabalho**: Demandas, Chamados, Projetos e sprints, Clientes e Base de conhecimento.
 - **Equipe**: Escala, Avaliações e metas, Pessoas, Painel e Manutenção.
 - **Copa**: Estoque (Itens e saldos, Pedidos da equipe, Planejamento, Relatórios e Histórico).
-- **Administração** (só administradores): Usuários e Marca e segurança.
+- **Administração** (só administradores): marca, módulos e cópia de segurança. Os usuários ficam em **Pessoas → Acessos**.
 - **Ajuda**: este manual, dentro do Portal (veja abaixo).
+
+Algumas telas ficam juntas, com abas no topo:
+
+- **Agenda**: Minha agenda e Calendário da equipe.
+- **Projetos e sprints**: Projetos e Sprints e retros.
+- **Ajuda**: Manual e Reportar problema.
 
 Números ao lado dos itens mostram o que espera por você (demandas em aberto, chamados na fila do seu time, mensagens não lidas). Em vermelho, há algo atrasado ou uma conversa direta.
 
-No rodapé do menu fica o seu nome (abre **Meu perfil**) e o botão **Sair do sistema**.
+No celular, uma barra embaixo tem **Início**, **Demandas**, **Chamados**, **Chat** e **Menu**. **Menu** abre todo o resto.
 
 ### Barra do topo
 
@@ -134,7 +118,7 @@ No rodapé do menu fica o seu nome (abre **Meu perfil**) e o botão **Sair do si
 - **Buscar em tudo** (**Ctrl+K**).
 - **Chat**: abre o chat num painel ao lado, sem sair da tela.
 - **Sino de avisos**.
-- O seu perfil de acesso (Administrador, Membro ou Somente leitura).
+- A sua foto: abre **Meu perfil**, o tema (**Claro**, **Escuro** ou **Do aparelho**), **Ajuda** e **Sair do sistema**. Embaixo do seu nome aparece o perfil de acesso (Administrador, Membro ou Somente leitura).
 
 ### Buscar em tudo (Ctrl+K)
 
@@ -165,7 +149,7 @@ O histórico completo fica em **Ajuda → Novidades**.
 
 Achou um erro ou tem uma ideia para o Portal? Conte por aqui, em vez de mandar no chat: fica registrado e você acompanha.
 
-1. No menu, clique em **Reportar problema** (fica abaixo da **Ajuda**). Também dá pelo **+ Criar → Reportar problema no Portal** ou pela busca (**Ctrl + K**).
+1. Abra **Ajuda** no menu e escolha a aba **Reportar problema**. Também dá pelo **+ Criar → Reportar problema no Portal** ou pela busca (**Ctrl + K**).
 2. Clique em **Reportar problema** e escolha **Erro ou algo estranho** ou **Sugestão de melhoria**.
 3. Preencha **O que aconteceu?** (ou **Qual a ideia?**) e, se quiser, os **Detalhes**: o que você fez antes, o que esperava e o que apareceu.
 4. Se ajudar, clique em **Anexar print** ou cole a imagem com **Ctrl + V**.
@@ -179,7 +163,7 @@ Ações que não têm volta (excluir, cancelar, recusar) abrem uma janela pedind
 
 ### Tour do Portal
 
-Na primeira entrada, um tour curto mostra onde fica cada coisa: menu, demandas, chamados, busca, chat, avisos e perfil. Para ver de novo: **Meu perfil → Ver o tour**, ou busque "tour" no **Ctrl+K**.
+Na primeira entrada, um tour curto mostra onde fica cada coisa: menu, demandas, chamados, busca, chat, avisos e perfil. Para ver de novo: **Meu perfil → Aparência e avisos → Ver o tour**, ou busque "tour" no **Ctrl+K**.
 
 ### Ajuda (este manual no Portal)
 

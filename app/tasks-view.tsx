@@ -25,8 +25,8 @@ import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { type Task, type TaskTeam, type TasksData, type Lookups, boardStatuses, BOARD_DONE_LIMIT, todayInSaoPaulo, fold, postTask, StatusIcon, PriorityIcon, TeamChip, AvatarStack, DueChip } from "./task-shared";
 import { NewTaskModal, TaskDrawer, TemplatesModal, ClientsModal } from "./task-drawer";
 import { TaskWeek } from "./task-week";
+import { useBoard } from "./use-board";
 import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
-import { useSkin } from "./use-skin";
 
 type Filters = { scope: "all" | "mine" | "team"; person: string; priority: string; team: string; client: string; category: string; search: string };
 
@@ -48,7 +48,6 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
   const [data, setData] = useState<TasksData | null>(null);
   const [error, setError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const premium = useSkin() === "premium";
   const [view, setView] = useState<TasksLayout>("list");
   const [creatingDue, setCreatingDue] = useState<{ dueDate: string; duePeriod: TaskDuePeriod | null } | null>(null);
   const [filters, setFilters] = useState<Filters>({ scope: "all", person: "", priority: "", team: "", client: "", category: "", search: "" });
@@ -250,7 +249,7 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
   const myOpen = data ? data.tasks.filter((task) => involves(task, data.me.id) && !isClosedStatus(task.status)).length : 0;
   const activeFilters = [filters.person, filters.priority, filters.team, filters.client, filters.category].filter(Boolean).length;
 
-  // No visual novo a busca fica junto dos filtros, para a barra de cima caber numa linha.
+  // A busca fica junto dos filtros, para a barra de cima caber numa linha.
   const searchBox = <label className="tasks-search"><Search size={14} /><input value={filters.search} onChange={(event) => setFilters({ ...filters, search: event.target.value })} placeholder="Buscar por título, código (ex.: AS-0019) ou cliente" /></label>;
 
   return <div className="tasks-page">
@@ -260,7 +259,6 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
         <button className={filters.scope === "mine" ? "active" : ""} aria-pressed={filters.scope === "mine"} onClick={() => setFilters({ ...filters, scope: "mine" })}>Minhas{myOpen > 0 && <b>{myOpen}</b>}</button>
         {(data?.me.teamIds.length ?? 0) > 0 && <button className={filters.scope === "team" ? "active" : ""} aria-pressed={filters.scope === "team"} onClick={() => setFilters({ ...filters, scope: "team" })}>Do meu time</button>}
       </div>
-      {!premium && searchBox}
       <div className="tasks-view-toggle" role="group" aria-label="Visualização">
         <button className={view === "list" ? "active" : ""} aria-pressed={view === "list"} onClick={() => changeView("list")} title="Lista"><LayoutList size={15} /><span>Lista</span></button>
         <button className={view === "board" ? "active" : ""} aria-pressed={view === "board"} onClick={() => changeView("board")} title="Quadro"><Columns3 size={15} /><span>Quadro</span></button>
@@ -279,7 +277,7 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
       {data?.me.canEdit && <button className="primary-button tasks-new" onClick={() => setCreating("todo")} title="Atalho: tecla C"><Plus size={16} /> Nova demanda</button>}
     </div>
     <div id="demandas-filtros" className={`tasks-filters ${filtersOpen ? "is-open" : ""}`}>
-      {premium && searchBox}
+      {searchBox}
       <select aria-label="Filtrar por pessoa" value={filters.person} onChange={(event) => setFilters({ ...filters, person: event.target.value })}>
         <option value="">Todas as pessoas</option>
         <option value="none">Sem responsável</option>
@@ -390,8 +388,9 @@ function Board({ byStatus, lookups, teamsById, canEdit, today, onOpen, onMove, o
   const [showAllDone, setShowAllDone] = useState(false);
 
   function finish() { setDragId(null); setTarget(null); }
+  const boardRef = useBoard();
 
-  return <div className="task-board">
+  return <div className="task-board" ref={boardRef}>
     {boardStatuses.map((status) => {
       const fullColumn = byStatus[status];
       // "Concluído" pode ter centenas de cartões: mostra os mais recentes primeiro.

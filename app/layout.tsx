@@ -8,6 +8,7 @@ import "./dark-theme.css";
 import "./premium-skin.css";
 import "./studio.css";
 import "./studio-screens.css";
+import "./profile.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./lamp-login.css";
@@ -66,8 +67,9 @@ export default async function RootLayout({
   const brand = await loadBrand();
   const modules = await loadModules();
   const initial = { name: brand.name, shortName: brand.shortName, tagline: brand.tagline, color: brand.color, logoUrl: brandLogoUrl(brand), updatedAt: brand.updatedAt };
+  // data-skin e data-compose: o visual do Portal; os estilos em premium-skin.css e studio*.css partem deles.
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" data-skin="premium" data-compose="nova" suppressHydrationWarning>
       {/* Aplica o tema (claro/escuro) antes de desenhar, para não piscar; as cores da marca vêm junto. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />

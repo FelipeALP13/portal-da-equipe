@@ -68,7 +68,6 @@ html[data-theme="dark"] { --brand-text: #6c95e4; --brand-soft: #17233d; --brand-
 :where(html[data-theme="dark"]) .retroactive-opening { background: #1d3523; }
 :where(html[data-theme="dark"]) .form-grid label > small.field-error { color: #d27e75; }
 :where(html[data-theme="dark"]) .visual-editor { border: 1px solid #313d4d; }
-:where(html[data-theme="dark"]) .password-change { background: #1f3225; }
 :where(html[data-theme="dark"]) .permission-help { border: 1px solid #313c4c; }
 :where(html[data-theme="dark"]) .modal-error { color: #ca7068; }
 @media (max-width: 1040px) {
@@ -227,8 +226,6 @@ html[data-theme="dark"] { --chart-grid: #263244; --chart-baseline: #495669; }
 :where(html[data-theme="dark"]) .image-viewer-bar a:focus-visible, :where(html[data-theme="dark"]) .image-viewer-bar button:focus-visible, :where(html[data-theme="dark"]) .image-viewer-nav:focus-visible { outline: 2px solid #1a2028; }
 :where(html[data-theme="dark"]) .cropper-frame { box-shadow: inset 0 0 0 2px rgba(19, 27, 40, .9); }
 :where(html[data-theme="dark"]) .cropper-view.circle .cropper-frame { box-shadow: 0 0 0 9999px rgba(15, 23, 42, .5), inset 0 0 0 2px rgba(19, 27, 40, .9); }
-:where(html[data-theme="dark"]) .glass-menu .gn-scope { --gn-edge-light: #1a2028; --gn-shadow: #d6dce9; }
-html[data-theme="dark"][data-theme="dark"] .glass-menu .gn-scope { --gn-shadow: #ebebeb; }
 :where(html[data-theme="dark"]) .primary-button.danger-button { color: #ffffff; }
 :where(html[data-theme="dark"]) .portal-reports-tabs b { color: #ffffff; }
 :where(html[data-theme="dark"]) .portal-report-thumb button { color: #ffffff; }

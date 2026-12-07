@@ -53,7 +53,7 @@ Um **sprint** é um período curto (1 ou 2 semanas) com as demandas que o time s
 
 ### Criar um sprint
 
-1. Abra **Sprints e retros** no menu, aba **Sprints**, e clique em **Novo sprint**.
+1. Abra **Projetos e sprints** no menu, escolha **Sprints e retros** e a aba **Sprints**, e clique em **Novo sprint**.
 2. Dê um **Nome** (ex.: "Sprint 12"), escolha o **Time**, o **Início** e o **Fim**.
 3. Em **Horas por dia de cada pessoa**, informe o tempo realmente dedicado às demandas (descontando reuniões e suporte).
 4. Escreva o **Objetivo** (ex.: "Entregar o módulo de boletos para homologação") e salve.

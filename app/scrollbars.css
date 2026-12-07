@@ -29,7 +29,6 @@ html[data-skin="premium"] .premium-menu .sidebar-nav::-webkit-scrollbar-thumb { 
 html[data-skin="premium"] .premium-menu:is(:hover, :focus-within) .sidebar-nav::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
 html[data-skin="premium"] .premium-menu:not(.expanded) .sidebar-nav::-webkit-scrollbar { width: 0; }
 /* Menu escuro (composição atual): barra clara sobre o azul. */
-html[data-skin="premium"]:not([data-compose="nova"]) .premium-menu { --scroll-thumb: rgb(255 255 255 / .28); }
 
 /* Telas baixas: o menu ganha altura útil. */
 @media (min-width: 761px) and (max-height: 760px) {
@@ -44,3 +43,6 @@ html[data-skin="premium"]:not([data-compose="nova"]) .premium-menu { --scroll-th
 }
 /* Ao rolar até a tela aberta, ela fica fora das bordas esfumadas. */
 html[data-skin="premium"] .premium-menu .sidebar-nav button { scroll-margin-block: 28px; }
+
+/* Quadro: barra horizontal mais alta, fácil de pegar com o mouse. */
+.task-board::-webkit-scrollbar { height: 14px; }

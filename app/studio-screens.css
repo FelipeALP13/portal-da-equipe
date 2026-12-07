@@ -25,7 +25,7 @@ html[data-skin="premium"][data-compose="nova"] {
   /* ---- Botões e campos ---- */
   .content :is(.primary-button, .secondary-button) { border-radius: 999px; padding-inline: 18px; }
   .content .primary-button { box-shadow: var(--shadow-md); }
-  .content :is(.tasks-search, .search, .cv-search) { border-radius: 999px; }
+  .content :is(.tasks-search, .search, .cv-search, .assets-search, .agenda-search) { border-radius: 999px; }
   .content :is(.tasks-search, .search) { min-height: 42px; padding-inline: 16px; border: 1px solid var(--border); background: var(--surface); }
   .content :is(.tasks-filters, .tasks-toolbar, .people-toolbar, .report-filters, .stock-team-bar, .calendar-layers) select { min-height: var(--control-h); border: 1px solid var(--border); border-radius: 999px !important; background-color: var(--surface); padding-inline: 14px; }
 
@@ -52,7 +52,7 @@ html[data-skin="premium"][data-compose="nova"] {
   .content .stats-grid > :first-child .stat-icon { color: var(--studio-blue); background: #fff; }
 
   /* ---- Cartões ---- */
-  .content :is(.report-card, .client-section, .client-head, .client-report, .schedule-team-card, .schedule-week, .swap-panel, .handoff, .schedule-toolbar, .agenda-row, .calendar-side, .team-intro, .permission-cards > *, .admin-backup, .portal-reports-intro, .help-article, .person-card, .insight-card, .overview-hero, .sprints-list, .copa-ask, .copa-board, .planning-card, .kb-card, .task-column, .board-column, .week-column, .clients-list, .help-index) { border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--studio-card-shadow); }
+  .content :is(.report-card, .client-section, .client-head, .schedule-team-card, .schedule-week, .swap-panel, .handoff, .schedule-toolbar, .agenda-row, .calendar-side, .team-intro, .permission-cards > *, .admin-backup, .portal-reports-intro, .help-article, .person-card, .insight-card, .overview-hero, .sprints-list, .copa-ask, .copa-board, .planning-card, .kb-card, .task-column, .board-column, .week-column, .clients-list, .help-index) { border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--studio-card-shadow); }
   .content :is(.help-index, .clients-list, .sprints-list) { padding: 14px; background: var(--surface); }
   .content :is(.report-card h3, .client-section h3, .report-card-head h3, .insight-head h3, .copa-board h3) { font-size: 17px; font-weight: 600; }
 
@@ -95,6 +95,9 @@ html[data-skin="premium"][data-compose="nova"] {
   .content .person-card { position: relative; overflow: hidden; }
   .content .person-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 22%, var(--surface)), color-mix(in srgb, var(--brand) 6%, var(--surface))); }
   .content .person-card > * { position: relative; }
+  .content .people-grid.list { gap: 8px; overflow: visible; border: 0; background: transparent; }
+  .content .people-grid.list .person-card { min-height: 64px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
+  .content .people-grid.list .person-card::before { display: none; }
 
   /* ---- Chat ---- */
   .content .community { overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
@@ -136,3 +139,52 @@ html[data-skin="premium"][data-compose="nova"] .content .schedule-toolbar { back
 @media (max-width: 760px) {
   html[data-skin="premium"][data-compose="nova"] .content .tasks-toolbar > .more-menu > button { padding: 0; }
 }
+
+/* Celular: Lista, Quadro e Semana viram só ícone; sem o recuo das abas, o ícone fica do tamanho normal. */
+@media (max-width: 760px) { html[data-skin="premium"][data-compose="nova"] .content .tasks-view-toggle > button { padding-inline: 0; font-size: 0; } }
+
+/* Quadro aberto: título e barras mais baixos, para sobrar altura para as colunas (a tela inteira sem zoom). */
+@media (min-width: 761px) {
+  html[data-skin="premium"][data-compose="nova"] .content:has(.task-board) .studio-page-head { margin-bottom: 8px; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.task-board) .studio-page-head small { display: none; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.task-board) .studio-page-head p { font-size: 24px; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.task-board) :is(.tasks-toolbar, .tasks-filters) { margin-bottom: 8px; }
+  html[data-skin="premium"][data-compose="nova"] .app-shell:has(.task-board) .topbar { min-height: 64px; padding-block: 8px; }
+  /* Quadro usa a largura toda: cabem mais status de uma vez. */
+  html[data-skin="premium"][data-compose="nova"] .content:has(.task-board) { width: 100%; max-width: none; padding: 4px 16px 8px; }
+}
+/* Chamados em quadro: os quatro números viram uma faixa baixa e as abas de origem encostam nela. */
+@media (min-width: 761px) {
+  html[data-skin="premium"][data-compose="nova"] .content:has(.ticket-board) .ticket-stats { gap: 8px; margin-bottom: 8px; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.ticket-board) .ticket-stats article { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; padding: 6px 16px; border-radius: 14px; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.ticket-board) .ticket-stats strong { margin: 0; font-size: 22px; line-height: 1.2; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.ticket-board) .ticket-stats p { display: none; }
+  html[data-skin="premium"][data-compose="nova"] .content:has(.ticket-board) .ticket-origins { margin-bottom: 8px; }
+}
+
+/* Pessoas: as abas ocupam uma linha; busca, time e Cartões/Lista ficam juntos na de baixo. */
+@media (min-width: 761px) {
+  html[data-skin="premium"][data-compose="nova"] .people-toolbar:has(> .tasks-search) > * { order: 2; }
+  html[data-skin="premium"][data-compose="nova"] .people-toolbar:has(> .tasks-search) > .tasks-scope:first-child { order: 0; }
+  html[data-skin="premium"][data-compose="nova"] .people-toolbar:has(> .tasks-search)::after { order: 1; flex-basis: 100%; content: ""; }
+}
+/* Projetos: o cabeçalho usa as mesmas colunas das linhas (48 px do botão de abrir + as colunas da linha). */
+@media (min-width: 761px) {
+  .content .project-head { grid-template-columns: 36px minmax(0,2.4fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 112px; padding-left: 1px; padding-right: 15px; }
+  .content .project-row { grid-template-columns: minmax(0,2.4fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 112px; }
+}
+/* Painel da liderança: o título em cima e os controles numa linha só, embaixo. */
+.content .leadership-page > .report-filters { flex-direction: column; align-items: stretch; gap: 12px; }
+
+/* Quando a barra não cabe numa linha, o botão principal desce para a direita, nunca solto à esquerda. */
+@media (min-width: 761px) {
+  html[data-skin="premium"][data-compose="nova"] .content .tasks-toolbar > .tasks-new { margin-left: auto; }
+  /* Equipamentos: abas e botões em cima, busca na linha de baixo. */
+  html[data-skin="premium"][data-compose="nova"] .content .assets-toolbar > .assets-search { order: 5; flex-basis: 100%; }
+  html[data-skin="premium"][data-compose="nova"] .content .assets-toolbar > .assets-search + * { margin-left: auto; }
+  /* Painel: time e período numa linha; as ações na de baixo. */
+  html[data-skin="premium"][data-compose="nova"] .content .leadership-filters > .secondary-button { order: 2; }
+  html[data-skin="premium"][data-compose="nova"] .content .leadership-filters::after { order: 1; flex-basis: 100%; content: ""; }
+}
+/* Nome de projeto longo quebra em duas linhas em vez de cortar. */
+.content .project-name strong { overflow: visible; white-space: normal; }

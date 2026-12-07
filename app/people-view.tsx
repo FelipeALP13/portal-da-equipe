@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveRefresh } from "./live";
 import Mail from "lucide-react/icons/mail";
 import Pencil from "lucide-react/icons/pencil";
+import KeyRound from "lucide-react/icons/key-round";
+import UserPlus from "lucide-react/icons/user-plus";
 import Phone from "lucide-react/icons/phone";
 import Plus from "lucide-react/icons/plus";
 import Search from "lucide-react/icons/search";
@@ -24,6 +26,7 @@ import { ActivityHeatmap } from "./activity-heatmap";
 import { PersonProfile } from "./person-profile";
 import { askConfirm } from "./confirm-dialog";
 import { LayoutToggle, useStoredLayout } from "./layout-toggle";
+import { AccessTable, type MemberAccess } from "./member-access";
 
 export type Person = { id: number; name: string; email: string; role: "admin" | "member" | "viewer"; active: boolean; avatarIcon: string; avatarKey: string | null; jobTitle: string; phone: string; birthday?: string | null; startedOn?: string | null };
 
@@ -45,10 +48,12 @@ async function post(payload: Record<string, unknown>) {
 
 const fold = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
 
-export default function PeopleView({ initialSearch = "", initialTab = "people" }: { initialSearch?: string; initialTab?: "people" | "assets" | "absences" }) {
+/** `access` só vem para administradores: liga a aba Acessos, "Adicionar membro" e o botão de acesso em cada pessoa. */
+export default function PeopleView({ initialSearch = "", initialTab = "people", access }: { initialSearch?: string; initialTab?: "people" | "assets" | "absences" | "access"; access?: MemberAccess }) {
   const [data, setData] = useState<PeopleData | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"people" | "teams" | "absences" | "onboarding" | "assets">(initialTab);
+  const [tab, setTab] = useState<"people" | "teams" | "absences" | "onboarding" | "assets" | "access">(initialTab);
+  const [accessLayout, setAccessLayout] = useStoredLayout("portal.users.layout", "list");
   const { absences } = useAbsences();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const [search, setSearch] = useState(initialSearch);
@@ -79,6 +84,16 @@ export default function PeopleView({ initialSearch = "", initialTab = "people" }
 
   useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
 
+  // Usuário criado, editado ou excluído aqui: o diretório recarrega na hora (só quando algo muda de fato).
+  const accounts = access?.members.map((member) => [member.id, member.name, member.email, member.role, member.active, member.avatarIcon, member.avatarKey].join(":")).join("|") ?? "";
+  const loadedAccounts = useRef(accounts);
+  useEffect(() => {
+    if (loadedAccounts.current === accounts) return;
+    loadedAccounts.current = accounts;
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [accounts, load]);
+
   const teamsOf = useCallback((personId: number) => (data?.teams ?? []).flatMap((team) => {
     const row = team.members.find((entry) => entry.memberId === personId);
     return row ? [{ team, isLead: row.isLead }] : [];
@@ -104,32 +119,36 @@ export default function PeopleView({ initialSearch = "", initialTab = "people" }
         <button role="tab" aria-selected={tab === "absences"} className={tab === "absences" ? "active" : ""} onClick={() => setTab("absences")}>Férias e ausências{absences.some((absence) => absence.startDate <= today && absence.endDate >= today) && <b className="count">{new Set(absences.filter((absence) => absence.startDate <= today && absence.endDate >= today).map((absence) => absence.memberId)).size}</b>}</button>
         <button role="tab" aria-selected={tab === "onboarding"} className={tab === "onboarding" ? "active" : ""} onClick={() => setTab("onboarding")}>Integração</button>
         <button role="tab" aria-selected={tab === "assets"} className={tab === "assets" ? "active" : ""} onClick={() => setTab("assets")}>Equipamentos</button>
+        {access && <button role="tab" aria-selected={tab === "access"} className={tab === "access" ? "active" : ""} onClick={() => setTab("access")}>Acessos <b className="count" title="Usuários cadastrados, contando os desativados">{access.members.length}</b></button>}
       </div>
-      {tab === "absences" || tab === "onboarding" || tab === "assets" ? null : tab === "people" ? <>
+      {tab === "absences" || tab === "onboarding" || tab === "assets" ? null : tab === "people" || tab === "access" ? <>
         <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome, cargo ou e-mail" /></label>
         <select aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}>
           <option value="">Todos os times</option>
           {data.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
           <option value="none">Sem time</option>
         </select>
-        <LayoutToggle value={layout} onChange={setLayout} label="Como mostrar as pessoas" />
+        <LayoutToggle value={tab === "access" ? accessLayout : layout} onChange={tab === "access" ? setAccessLayout : setLayout} label="Como mostrar as pessoas" />
+        {access && <button className="primary-button people-new" onClick={access.onAddMember}><UserPlus size={16} /> Adicionar membro</button>}
       </> : data.me.isAdmin && <button className="primary-button people-new" onClick={() => setEditingTeam("new")}><Plus size={16} /> Novo time</button>}
     </div>
 
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
 
-    {tab === "assets" ? <AssetsView /> : tab === "onboarding" ? <OnboardingView /> : tab === "absences" ? <AbsencesView people={data.people} /> : tab === "people" ? (
+    {tab === "access" && access ? <AccessTable {...access} members={access.members.filter((member) => people.some((person) => person.id === member.id))} layout={accessLayout} /> : tab === "assets" ? <AssetsView /> : tab === "onboarding" ? <OnboardingView /> : tab === "absences" ? <AbsencesView people={data.people} /> : tab === "people" ? (
       people.length ? <div className={`people-grid ${layout === "list" ? "list" : ""}`}>
         {people.map((person) => {
           const memberships = teamsOf(person.id);
           const canEdit = data.me.isAdmin || person.id === data.me.id;
+          const account = person.id === data.me.id ? undefined : access?.members.find((member) => member.id === person.id);
           return <article key={person.id} className={`person-card ${person.active ? "" : "inactive"}`}>
             <div className="person-head">
               <button type="button" className="person-open" onClick={() => setViewing(person)} aria-label={`Ver o perfil de ${person.name}`}>
                 <Avatar member={person} size={44} />
                 <div><strong>{person.name}{person.id === data.me.id && <small> (você)</small>}</strong><span>{person.jobTitle || <em>Cargo não informado</em>}</span></div>
               </button>
-              {canEdit && <button className="person-edit" onClick={() => setEditingPerson(person)} aria-label={`Editar ${person.name}`} title="Editar"><Pencil size={14} /></button>}
+              {canEdit && <button className="person-edit" onClick={() => setEditingPerson(person)} aria-label={`Editar ${person.name}`} title="Editar cargo, contato e times"><Pencil size={14} /></button>}
+              {account && <button className="person-edit" onClick={() => access!.onEditMember(account)} aria-label={`Acesso de ${person.name}`} title="Login, senha e permissões"><KeyRound size={14} /></button>}
             </div>
             <div className="person-teams">{memberships.length ? memberships.map(({ team, isLead }) => <TeamChip key={team.id} team={team} lead={isLead} />) : <span className="person-noteam">Sem time</span>}{!person.active && <span className="person-inactive">Desativado</span>}{(() => { const away = absenceOn(absences, person.id, today); return away ? <span className="person-away">{describeAbsence(away, today)}</span> : null; })()}</div>
             <div className="person-contact">

@@ -2,7 +2,7 @@
 
 [← Índice](README.md)
 
-Abra **Pessoas** no menu. A tela tem as abas **Pessoas**, **Times**, **Férias e ausências**, **Integração** e **Equipamentos**.
+Abra **Pessoas** no menu. A tela tem as abas **Pessoas**, **Times**, **Férias e ausências**, **Integração** e **Equipamentos**. Administradores têm também a aba **Acessos**, com o login e as permissões (veja [Administração](17-administracao.md#usuários-e-permissões)).
 
 ## Pessoas (diretório)
 
@@ -18,7 +18,7 @@ O diretório da empresa: nome, cargo, contato, times, aniversário, tempo de cas
 
 ### Como uma pessoa entra no diretório
 
-Toda pessoa cadastrada em **Usuários** (só administradores) já aparece aqui (veja [Administração](17-administracao.md#cadastrar-um-usuário)). Depois, inclua-a num time na aba **Times**.
+Toda pessoa cadastrada com **Adicionar membro** (só administradores) já aparece aqui (veja [Administração](17-administracao.md#cadastrar-um-usuário)). Depois, inclua-a num time na aba **Times**.
 
 ### Editar o seu perfil no diretório
 
@@ -71,7 +71,7 @@ Um checklist dos primeiros dias de quem entra na empresa (acessos, ambiente, apr
 
 ### Começar uma integração (administradores)
 
-1. Crie antes o usuário da pessoa em **Usuários**.
+1. Crie antes o usuário da pessoa, em **Adicionar membro**.
 2. Na aba **Integração**, clique em **Nova integração**.
 3. Escolha **Quem está chegando**, o **Padrinho ou madrinha** e o **Primeiro dia**.
 4. Ajuste os **Passos** (um por linha). Já vem uma lista sugerida.

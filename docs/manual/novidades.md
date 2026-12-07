@@ -15,9 +15,14 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-07
 
+- **Usuários dentro de Pessoas**: administradores criam e editam acessos na própria tela **Pessoas** ([Administração](17-administracao.md#usuários-e-permissões)).
+- Telas alinhadas: filtros de **Incidentes**, **Avaliações e metas** e **Equipamentos**, lista de **Pessoas**, cabeçalho de **Projetos**, números do **Painel** e o topo, que não deixa mais o conteúdo passar por trás ([Primeiros passos](01-primeiros-passos.md#conhecendo-a-tela)).
+- **Quadro** de Demandas e Chamados cabe na altura da tela, com barra de rolagem à vista; arrastar um cartão até a borda rola o quadro ([Demandas](04-demandas.md#as-telas-de-demandas)).
+- **Meu perfil** maior e organizado em seções ([Primeiros passos](01-primeiros-passos.md#meu-perfil)).
+- **Visual novo para todo mundo**: menu lateral com os nomes, sua foto no topo (perfil, tema, ajuda e sair), Visão geral com gráficos e atividade recente e, no celular, uma barra de atalhos embaixo. **Calendário** fica dentro de **Agenda**, **Sprints** dentro de **Projetos e sprints**, **Reportar problema** dentro de **Ajuda** e os **usuários** dentro de **Pessoas**, na aba **Acessos** (só administradores) ([Primeiros passos](01-primeiros-passos.md#menu-lateral)).
 - **Movimentar várias demandas** de uma vez: status, time e responsável, com confirmação e resultado de cada uma ([Demandas](04-demandas.md#movimentar-várias-demandas-de-uma-vez)).
+- **No celular**, o chat não fica mais atrás da barra de baixo.
 - **Telas padronizadas**: abas e campos com o mesmo desenho e tamanho em todo o Portal, cores antigas trocadas pela cor do Portal e ajustes no celular em **Usuários** e **Painel** ([Primeiros passos](01-primeiros-passos.md)).
-- **Menu lateral e chat**: itens do menu alinhados, subtelas da Copa com ícone no menu recolhido, e o seletor **Comparar** saiu de cima do botão **Enviar** ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 
 ## 2026-12-04
 
@@ -27,20 +32,13 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-03
 
-- **Barras de rolagem e sombras padronizadas** em todo o Portal: barra fina e discreta, sombras mais leves e, no visual novo, menu que não corta itens em telas baixas e mostra sempre a tela aberta ([Primeiros passos](01-primeiros-passos.md)).
-- **Opção Nova em todas as telas (em avaliação)**: o desenho novo agora vale também para Demandas, Chamados, Clientes, Escala, Pessoas, Painel e as demais telas ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
-- **Visão geral nova, em avaliação**: no visual novo, o seletor **Comparar** troca entre **Clássico**, **Atual** e **Nova** ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
-- **Visual novo (teste)**: menu da sua foto no topo (perfil, tema, ajuda e sair), seu nome no rodapé do menu, o grupo da tela acima do título e dicas no menu recolhido ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
+- **Barras de rolagem e sombras padronizadas** em todo o Portal: barra fina e discreta, sombras mais leves ([Primeiros passos](01-primeiros-passos.md)).
 - **Nova tela de entrada**: puxe a corrente do abajur para acender a luz e entrar. Ela segue a cor do Portal e dá para desligar o som ([Primeiros passos](01-primeiros-passos.md#entrar-no-portal)).
 
 ## 2026-12-02
 
 - **Módulos opcionais**: o administrador pode ligar ou desligar a **Copa** e a **Manutenção** em Marca e segurança. Para quem já usava, nada muda: continuam ligados ([Administração](17-administracao.md#módulos)).
 - Textos mais gerais no **Painel da liderança**, na importação de planilhas e na integração com o atendimento automático, e instalações novas nascem sem escala, clientes ou gestores preenchidos ([Administração](17-administracao.md)).
-
-## 2026-12-01
-
-- **Visual novo (teste)**: em **Meu perfil → Visual**, experimente o visual mais limpo, com o menu aberto com nomes, barra de atalhos no celular e, na Visão geral, gráficos das últimas 8 semanas, atividade recente e a semana ao lado. O visual de sempre continua como padrão ([Primeiros passos](01-primeiros-passos.md#visual-novo-teste)).
 
 ## 2026-11-30
 

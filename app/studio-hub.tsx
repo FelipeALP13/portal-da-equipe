@@ -1,6 +1,6 @@
 "use client";
 
-// Visão geral da composição nova (em avaliação). Só monta a tela: os dados e os blocos vêm do hub-view.tsx,
+// Montagem da Visão geral. Só monta a tela: os dados e os blocos vêm do hub-view.tsx,
 // então nada muda em consultas, permissões ou ações.
 import { useState, type ReactNode } from "react";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";

@@ -2,17 +2,21 @@
 
 [← Índice](README.md)
 
-Este capítulo é para **administradores**. O grupo **Administração** do menu só aparece para eles e tem duas telas: **Usuários** e **Marca e segurança**.
+Este capítulo é para **administradores**. Os usuários ficam em **Pessoas**, na aba **Acessos**. A marca, os módulos e a cópia de segurança ficam em **Administração**, no menu. Os dois só aparecem para administradores.
 
 ## Usuários e permissões
 
-Cada pessoa entra com a própria conta, e tudo o que ela faz fica registrado no nome dela. Cargo, telefone e times ficam na área **Pessoas**.
+Cada pessoa entra com a própria conta, e tudo o que ela faz fica registrado no nome dela. Abra **Pessoas** no menu:
 
-Em **Usuários cadastrados**, **Lista** mostra os usuários numa tabela e **Cartões** mostra um cartão por pessoa, com as mesmas opções (perfil, ativo ou desativado e ações).
+- na aba **Acessos**, você vê todos os usuários, inclusive os desativados, com perfil, status e ações. A busca e o filtro de time valem ali também;
+- na aba **Pessoas**, cada cartão tem o botão de chave, que abre o login, a senha e as permissões daquela pessoa;
+- **Adicionar membro** fica nas duas abas.
+
+**Lista** mostra os usuários numa tabela e **Cartões** mostra um cartão por pessoa, com as mesmas opções. **O que cada perfil pode fazer**, acima da lista, resume os três perfis.
 
 ### Cadastrar um usuário
 
-1. Abra **Usuários** e clique em **Adicionar membro**.
+1. Abra **Pessoas** e clique em **Adicionar membro**.
 2. Na aba **Geral**, preencha **Nome**, **Usuário de acesso** (ex.: "ana"), **E-mail** (ex.: ana@empresa.com) e a **senha inicial** (8 ou mais caracteres, com letras e números).
 3. Escolha o **Perfil base**: **Administrador**, **Membro** ou **Somente leitura** (veja [Perfis de acesso](README.md#perfis-de-acesso)).
 4. Deixe o **Status** como **Ativo**.
@@ -43,7 +47,7 @@ Administradores sempre têm acesso completo. As permissões são conferidas de n
 
 - **Permissão**: troque o perfil direto na linha da pessoa.
 - **Status**: **Desativado** bloqueia o acesso sem apagar o histórico da pessoa. Reative quando quiser.
-- **Editar**: muda os dados e **redefine a senha** de quem esqueceu.
+- **Editar acesso** (o lápis na aba **Acessos**, ou a chave no cartão da pessoa): muda os dados e **redefine a senha** de quem esqueceu.
 - **Desconectar de todos os aparelhos**: encerra todas as sessões da pessoa (ex.: celular perdido).
 - **Desligar a verificação em duas etapas**: para quem perdeu o celular e os códigos de recuperação. A pessoa entra só com a senha e pode ligar de novo.
 - **Excluir membro**: apaga o usuário. Prefira **Desativado** se a pessoa só saiu da empresa.

@@ -3,23 +3,15 @@
 import { askConfirm } from "./confirm-dialog";
 
 import LockKeyhole from "lucide-react/icons/lock-keyhole";
-import ThemePicker from "./theme-picker";
-import McpAccess from "./mcp-access";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { passwordPolicyError } from "./auth-policy";
 import { marketCategories, marketUnits } from "./inventory-standards";
 import { parseMovementDate } from "./movement-policy";
-import { TeamChip } from "./tasks-view";
-import SessionsPanel from "./sessions-panel";
-import TwoFactorPanel from "./two-factor-panel";
-import PushPanel from "./push-panel";
 import { addDays, findOverlappingWeek, generateRotation, normalizeTeamMembers, supportTeamColorLabels, supportTeamColors, weekRangeError, type SupportTeamColor } from "./support-schedule";
 import Trash2 from "lucide-react/icons/trash-2";
 import TriangleAlert from "lucide-react/icons/triangle-alert";
 import X from "lucide-react/icons/x";
-import { OPEN_TOUR_EVENT } from "./product-tour";
-import { ActivityHeatmap } from "./activity-heatmap";
-import { type MemberRole, type MemberPermissions, permissionPresets, permissionOptions, type CurrentUser, type Item, type ModalState, type Schedule, movementCopy, fmt, roleLabel, personIcons, uploadImage, StandardChoice, VisualEditor, isoDateInSaoPaulo, weekLabel, findTeam } from "./dashboard-shared";
+import { type MemberRole, type MemberPermissions, permissionPresets, permissionOptions, type Item, type ModalState, type Schedule, movementCopy, fmt, roleLabel, personIcons, uploadImage, StandardChoice, VisualEditor, isoDateInSaoPaulo, weekLabel, findTeam } from "./dashboard-shared";
 
 function nextMondayAfter(isoDate: string) {
   const weekday = new Date(`${isoDate}T12:00:00Z`).getUTCDay();
@@ -46,7 +38,8 @@ function SupportTeamFields({ name, setName, color, setColor, membersText, setMem
   </>;
 }
 
-export function Modal({ state, items, schedule, currentUser, saving, onClose, onSubmit }: { state: NonNullable<ModalState>; items: Item[]; schedule: Schedule; currentUser: CurrentUser | null; saving: boolean; onClose: () => void; onSubmit: (payload: Record<string, unknown>, success: string) => Promise<string | null> }) {
+/** Janelas de escala, usuários, itens e movimentações. Meu perfil tem a própria janela (profile-modal.tsx). */
+export function Modal({ state, items, schedule, saving, onClose, onSubmit }: { state: Exclude<NonNullable<ModalState>, { kind: "profile" }>; items: Item[]; schedule: Schedule; saving: boolean; onClose: () => void; onSubmit: (payload: Record<string, unknown>, success: string) => Promise<string | null> }) {
   const editingTeam = state.kind === "supportTeam" ? state.team : undefined;
   const editingWeek = state.kind === "supportWeek" ? state.week : undefined;
   const suggestion = useMemo(() => scheduleSuggestion(schedule), [schedule]);
@@ -92,47 +85,23 @@ export function Modal({ state, items, schedule, currentUser, saving, onClose, on
   const [unopenedQty, setUnopenedQty] = useState(String(preselected?.unopenedQty ?? selected?.unopenedQty ?? 0));
   const [openedQty, setOpenedQty] = useState(String(preselected?.openedQty ?? selected?.openedQty ?? 0));
   const [note, setNote] = useState("");
-  const profile = state.kind === "profile" ? currentUser : null;
-  const [memberName, setMemberName] = useState(editingMember?.name ?? profile?.name ?? "");
-  const [memberEmail, setMemberEmail] = useState(editingMember?.email ?? profile?.email ?? "");
-  const [memberUsername, setMemberUsername] = useState(editingMember?.username ?? profile?.username ?? "");
-  const [currentPassword, setCurrentPassword] = useState("");
+  const [memberName, setMemberName] = useState(editingMember?.name ?? "");
+  const [memberEmail, setMemberEmail] = useState(editingMember?.email ?? "");
+  const [memberUsername, setMemberUsername] = useState(editingMember?.username ?? "");
   const [memberPassword, setMemberPassword] = useState("");
-  const [memberRole, setMemberRole] = useState<MemberRole>(editingMember?.role ?? profile?.role ?? "member");
-  const [memberPermissions, setMemberPermissions] = useState<MemberPermissions>(editingMember?.permissions ?? profile?.permissions ?? permissionPresets.member);
+  const [memberRole, setMemberRole] = useState<MemberRole>(editingMember?.role ?? "member");
+  const [memberPermissions, setMemberPermissions] = useState<MemberPermissions>(editingMember?.permissions ?? permissionPresets.member);
   const [memberActive, setMemberActive] = useState(editingMember?.active ?? true);
   const [memberTab, setMemberTab] = useState<"general" | "permissions">("general");
-  const [avatarIcon, setAvatarIcon] = useState(editingMember?.avatarIcon ?? profile?.avatarIcon ?? "👤");
-  const [avatarKey] = useState<string | null>(editingMember?.avatarKey ?? profile?.avatarKey ?? null);
-  const [avatarMode, setAvatarMode] = useState<"icon" | "image">((editingMember?.avatarKey ?? profile?.avatarKey) ? "image" : "icon");
+  const [avatarIcon, setAvatarIcon] = useState(editingMember?.avatarIcon ?? "👤");
+  const [avatarKey] = useState<string | null>(editingMember?.avatarKey ?? null);
+  const [avatarMode, setAvatarMode] = useState<"icon" | "image">(editingMember?.avatarKey ? "image" : "icon");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [profileExtra, setProfileExtra] = useState<{ memberId: number; jobTitle: string; phone: string; teams: { name: string; color: string; isLead: boolean }[] } | null>(null);
-
-  // Cargo, telefone e times vêm da área Pessoas.
-  useEffect(() => {
-    if (state.kind !== "profile") return;
-    let cancelled = false;
-    void (async () => {
-      try {
-        const response = await fetch("/api/people", { cache: "no-store" });
-        if (!response.ok) return;
-        const people = await response.json() as { people: { id: number; jobTitle: string; phone: string }[]; teams: { name: string; color: string; members: { memberId: number; isLead: boolean }[] }[]; me: { id: number } };
-        const mine = people.people.find((person) => person.id === people.me.id);
-        if (!cancelled && mine) setProfileExtra({
-          memberId: mine.id,
-          jobTitle: mine.jobTitle,
-          phone: mine.phone,
-          teams: people.teams.flatMap((team) => team.members.filter((row) => row.memberId === mine.id).map((row) => ({ name: team.name, color: team.color, isLead: row.isLead }))),
-        });
-      } catch { /* sem a área Pessoas, o perfil continua funcionando */ }
-    })();
-    return () => { cancelled = true; };
-  }, [state.kind]);
   const [formError, setFormError] = useState("");
 
-  const title = state.kind === "supportTeam" ? (editingTeam ? "Editar equipe" : "Nova equipe") : state.kind === "supportWeek" ? (editingWeek ? "Editar semana" : "Nova semana") : state.kind === "generateWeeks" ? "Gerar semanas" : state.kind === "profile" ? "Meu perfil" : state.kind === "member" ? (editingMember ? "Editar membro" : "Adicionar membro") : state.kind === "item" ? (editing ? "Editar item" : "Novo item") : movementCopy[state.type].label;
-  const description = state.kind === "supportTeam" ? "Defina o nome, a cor e quem faz parte desta equipe de atendimento." : state.kind === "supportWeek" ? "Escolha o período e a equipe responsável pelo atendimento." : state.kind === "generateWeeks" ? "Crie várias semanas de uma vez, alternando as equipes na ordem escolhida." : state.kind === "profile" ? "Atualize seus dados de acesso e como você aparece nos registros." : state.kind === "member" ? (editingMember ? "Atualize os dados, redefina a senha e ajuste as permissões deste usuário." : "Crie o usuário, a senha inicial e escolha exatamente o que a pessoa poderá fazer.") : state.kind === "item" ? "Edite os dados e a aparência do item." : {
+  const title = state.kind === "supportTeam" ? (editingTeam ? "Editar equipe" : "Nova equipe") : state.kind === "supportWeek" ? (editingWeek ? "Editar semana" : "Nova semana") : state.kind === "generateWeeks" ? "Gerar semanas" : state.kind === "member" ? (editingMember ? "Editar membro" : "Adicionar membro") : state.kind === "item" ? (editing ? "Editar item" : "Novo item") : movementCopy[state.type].label;
+  const description = state.kind === "supportTeam" ? "Defina o nome, a cor e quem faz parte desta equipe de atendimento." : state.kind === "supportWeek" ? "Escolha o período e a equipe responsável pelo atendimento." : state.kind === "generateWeeks" ? "Crie várias semanas de uma vez, alternando as equipes na ordem escolhida." : state.kind === "member" ? (editingMember ? "Atualize os dados, redefina a senha e ajuste as permissões deste usuário." : "Crie o usuário, a senha inicial e escolha exatamente o que a pessoa poderá fazer.") : state.kind === "item" ? "Edite os dados e a aparência do item." : {
     purchase: "A quantidade comprada será adicionada ao estoque fechado.",
     open: "A quantidade sairá do estoque fechado e passará para aberto.",
     consume: "O consumo será descontado somente das embalagens abertas.",
@@ -170,23 +139,12 @@ export function Modal({ state, items, schedule, currentUser, saving, onClose, on
         if (submissionError) throw new Error(submissionError);
         return;
       }
-      if (state.kind === "profile" || state.kind === "member") {
-        if (state.kind === "member" && !editingMember && !memberPassword) throw new Error("Crie uma senha inicial para o novo membro.");
+      if (state.kind === "member") {
+        if (!editingMember && !memberPassword) throw new Error("Crie uma senha inicial para o novo membro.");
         const passwordError = memberPassword ? passwordPolicyError(memberPassword) : null;
         if (passwordError) throw new Error(passwordError);
-        if (state.kind === "profile" && memberPassword && !currentPassword) throw new Error("Informe sua senha atual para criar uma nova senha.");
         const uploadedAvatarKey = avatarMode === "image" && avatarFile ? await uploadImage(avatarFile, "profile") : avatarMode === "image" ? avatarKey : null;
-        let submissionError: string | null;
-        if (state.kind === "profile") {
-          // Cargo e telefone moram em Pessoas; salva antes, porque o onSubmit fecha a janela.
-          if (profileExtra) {
-            const response = await fetch("/api/people", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "updatePerson", memberId: profileExtra.memberId, jobTitle: profileExtra.jobTitle, phone: profileExtra.phone }) });
-            if (!response.ok) throw new Error(((await response.json()) as { error?: string }).error || "Não foi possível salvar cargo e telefone.");
-          }
-          submissionError = await onSubmit({ action: "updateProfile", name: memberName, email: memberEmail, username: memberUsername, currentPassword, password: memberPassword, avatarIcon, avatarKey: uploadedAvatarKey }, "Perfil e acesso atualizados.");
-        } else {
-          submissionError = await onSubmit({ action: editingMember ? "updateMember" : "addMember", userId: editingMember?.userId, name: memberName, email: memberEmail, username: memberUsername, password: memberPassword, role: memberRole, permissions: memberPermissions, active: memberActive, avatarIcon, avatarKey: uploadedAvatarKey }, editingMember ? "Membro atualizado." : "Membro adicionado.");
-        }
+        const submissionError = await onSubmit({ action: editingMember ? "updateMember" : "addMember", userId: editingMember?.userId, name: memberName, email: memberEmail, username: memberUsername, password: memberPassword, role: memberRole, permissions: memberPermissions, active: memberActive, avatarIcon, avatarKey: uploadedAvatarKey }, editingMember ? "Membro atualizado." : "Membro adicionado.");
         if (submissionError) throw new Error(submissionError);
         return;
       }
@@ -242,25 +200,6 @@ export function Modal({ state, items, schedule, currentUser, saving, onClose, on
           <div className="full generate-teams"><span className="field-label">Equipes no rodízio</span><div>{schedule.teams.map((team) => <label key={team.id} className={`generate-team ${team.color}`}><input type="checkbox" checked={generateTeamIds.includes(team.id)} onChange={(event) => { const checked = event.target.checked; setGenerateTeamIds((current) => checked ? [...current, team.id] : current.filter((id) => id !== team.id)); if (!checked && Number(generateFirstTeam) === team.id) setGenerateFirstTeam(String(schedule.teams.find((other) => other.id !== team.id && generateTeamIds.includes(other.id))?.id ?? "")); }} /><i />{team.name}</label>)}</div></div>
           <div className="full generate-preview"><span className="field-label">Prévia</span>{generatedPreview.length ? <ol>{generatedPreview.map((week) => { const team = findTeam(schedule, week.teamId); return <li key={week.start} className={week.conflict ? "conflict" : ""}><span className={`generate-dot ${team?.color ?? "purple"}`} /><strong>{weekLabel(week)}</strong><small>{team?.name}</small>{week.conflict && <em>conflita com {weekLabel(week.conflict)}</em>}</li>; })}</ol> : <small>Preencha os campos para ver as semanas.</small>}</div>
           {generateBlocked && generatedPreview.length > 0 && <p className="schedule-conflict full"><TriangleAlert size={15} /> Algumas semanas conflitam com a escala atual. Mude a data inicial ou a quantidade.</p>}
-        </> : state.kind === "profile" ? <>
-          <VisualEditor label="Sua imagem" icons={personIcons} mode={avatarMode} setMode={setAvatarMode} icon={avatarIcon} setIcon={setAvatarIcon} imageKey={avatarKey} file={avatarFile} setFile={setAvatarFile} />
-          <label className="full"><span>Nome</span><input autoFocus required value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder="Ex.: Ana Souza" /></label>
-          <label><span>Usuário</span><input required minLength={3} autoCapitalize="none" value={memberUsername} onChange={(e) => setMemberUsername(e.target.value)} placeholder="Ex.: ana" /></label>
-          <label><span>E-mail</span><input required type="email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} placeholder="ana@empresa.com" /></label>
-          {profileExtra && <>
-            <label><span>Cargo</span><input maxLength={60} value={profileExtra.jobTitle} onChange={(e) => setProfileExtra({ ...profileExtra, jobTitle: e.target.value })} placeholder="Ex.: Analista de Suporte" /></label>
-            <label><span>Telefone ou ramal</span><input maxLength={30} inputMode="tel" value={profileExtra.phone} onChange={(e) => setProfileExtra({ ...profileExtra, phone: e.target.value })} placeholder="Ex.: (11) 98765-4321" /></label>
-            <div className="profile-teams full"><span>Seus times</span><div>{profileExtra.teams.length ? profileExtra.teams.map((team) => <TeamChip key={team.name} team={team} lead={team.isLead} />) : <small>Você ainda não está em nenhum time. Peça a um administrador para incluir você.</small>}</div></div>
-          </>}
-          <div className="password-change full"><div><strong>Alterar senha</strong><small>Deixe os dois campos vazios para manter a senha atual. A nova senha deve ter 8+ caracteres, letras e números.</small></div><div className="password-change-fields"><label><span>Senha atual</span><input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Sua senha atual" /></label><label><span>Nova senha</span><input type="password" value={memberPassword} onChange={(e) => setMemberPassword(e.target.value)} placeholder="8+ caracteres, letras e números" /><small className={memberPassword && passwordPolicyError(memberPassword) ? "field-error" : ""}>{memberPassword ? passwordPolicyError(memberPassword) || "Senha válida." : "Mínimo de 8 caracteres, com letras e números."}</small></label></div></div>
-          <div className="full"><ActivityHeatmap title="Sua atividade no último ano" /></div>
-          <ThemePicker />
-          <PushPanel />
-          <div className="tour-again full"><div><strong>Tour do Portal</strong><small>Mostra de novo onde fica cada coisa: menu, demandas, chamados, busca, chat e avisos.</small></div><button type="button" className="secondary-button" onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new Event(OPEN_TOUR_EVENT)), 250); }}>Ver o tour</button></div>
-          <TwoFactorPanel />
-          <SessionsPanel />
-          <McpAccess />
-          <div className="profile-role full"><span>Seu nível de acesso</span><strong>{roleLabel(memberRole)}</strong></div>
         </> : state.kind === "member" ? memberTab === "general" ? <>
           <VisualEditor label="Avatar do usuário" icons={personIcons} mode={avatarMode} setMode={setAvatarMode} icon={avatarIcon} setIcon={setAvatarIcon} imageKey={avatarKey} file={avatarFile} setFile={setAvatarFile} />
           <label><span>Nome</span><input autoFocus required value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder="Ex.: Ana Souza" /></label>
@@ -295,7 +234,7 @@ export function Modal({ state, items, schedule, currentUser, saving, onClose, on
         </>}
       </div>
       {formError && <p className="modal-error">{formError}</p>}
-      <div className="modal-actions">{(editingTeam || editingWeek) && <button type="button" className="secondary-button modal-delete" disabled={saving} onClick={handleScheduleDelete}><Trash2 size={15} /> Excluir</button>}<button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button className="primary-button" disabled={saving || uploading || (state.kind === "movement" && !itemId) || Boolean(weekConflict) || generateBlocked}>{saving || uploading ? "Salvando..." : state.kind === "supportTeam" ? (editingTeam ? "Salvar equipe" : "Criar equipe") : state.kind === "supportWeek" ? (editingWeek ? "Salvar semana" : "Adicionar semana") : state.kind === "generateWeeks" ? `Gerar ${generatedPreview.length || ""} semanas` : state.kind === "profile" ? "Salvar perfil" : state.kind === "member" ? (editingMember ? "Salvar membro" : "Adicionar membro") : "Confirmar"}</button></div>
+      <div className="modal-actions">{(editingTeam || editingWeek) && <button type="button" className="secondary-button modal-delete" disabled={saving} onClick={handleScheduleDelete}><Trash2 size={15} /> Excluir</button>}<button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button className="primary-button" disabled={saving || uploading || (state.kind === "movement" && !itemId) || Boolean(weekConflict) || generateBlocked}>{saving || uploading ? "Salvando..." : state.kind === "supportTeam" ? (editingTeam ? "Salvar equipe" : "Criar equipe") : state.kind === "supportWeek" ? (editingWeek ? "Salvar semana" : "Adicionar semana") : state.kind === "generateWeeks" ? `Gerar ${generatedPreview.length || ""} semanas` : state.kind === "member" ? (editingMember ? "Salvar membro" : "Adicionar membro") : "Confirmar"}</button></div>
     </form></div>
   );
 }

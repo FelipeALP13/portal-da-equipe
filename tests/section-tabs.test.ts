@@ -13,7 +13,7 @@ test("menu enxuto: cada tela juntada pertence a uma entrada só, e a entrada é 
 test("menu enxuto: a tela aberta acende a entrada certa do menu", () => {
   assert.equal(menuKeyFor("calendar"), "agenda", "Calendário fica dentro de Agenda");
   assert.equal(menuKeyFor("sprints"), "projects");
-  assert.equal(menuKeyFor("admin"), "team");
+  assert.equal(menuKeyFor("admin"), "admin", "Administração é uma tela só; os acessos ficam em Pessoas");
   assert.equal(menuKeyFor("portalReports"), "help");
   assert.equal(menuKeyFor("tasks"), "tasks", "telas que não foram juntadas ficam como estão");
 });

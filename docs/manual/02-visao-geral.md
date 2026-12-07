@@ -8,9 +8,13 @@ A **Visão geral** é a página inicial do Portal. Ela junta, numa tela só, o q
 
 ## O que aparece na Visão geral
 
-- **Saudação e atalhos**: botões **Nova demanda**, **Abrir chamado** e **Meu dia**.
-- **Meu trabalho**: as suas demandas em aberto, a fila de chamados do seu time e, se houver, a copa com itens para comprar. Clique para abrir cada lista.
-- **Minha agenda de hoje**: os compromissos do dia, com o botão **Entrar** nas reuniões online. **Anotar compromisso** cria um novo; **Ver agenda** abre a agenda completa.
+- **Saudação e atalhos**: a data, o aviso do que está fora do prazo e os botões **Nova demanda**, **Abrir chamado** e **Meu dia**.
+- **Seu foco**: quanto das suas demandas e da fila de chamados está no prazo, com as duas listas a um clique.
+- **Chamados**: abertos e resolvidos nas últimas 8 semanas, com filtro por time e **Ver números**.
+- **Demandas concluídas**, **Fora hoje** e **Copa: para comprar**.
+- **Meu trabalho**: as suas demandas em aberto e a fila de chamados do seu time.
+- **Hoje**: a semana e **Minha agenda de hoje**, com o botão **Entrar** nas reuniões online. **Anotar compromisso** cria um novo; **Ver agenda** abre a agenda completa.
+- **Atividade recente**: o que aconteceu em demandas e chamados de todos os times. Os gráficos e a atividade podem levar até 10 minutos para refletir uma mudança.
 - **Mural de avisos**: comunicados da liderança (veja abaixo).
 - **Daily de segunda**: a daily assíncrona da equipe, só às segundas-feiras (veja abaixo).
 - **Hoje na equipe**: quem está na escala de atendimento esta semana (**Ver escala**).

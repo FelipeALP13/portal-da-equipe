@@ -10,7 +10,7 @@ Anotar compromissos e reuniões com horário. O sino toca (com som) antes e na h
 
 ### Criar um compromisso
 
-1. Abra **Minha agenda** no menu e clique em **Novo compromisso** (ou use **+ Criar → Novo compromisso**).
+1. Abra **Agenda** no menu e clique em **Novo compromisso** (ou use **+ Criar → Novo compromisso**).
 2. Escolha o **Tipo**: **Anotação** (só um lembrete) ou **Reunião online**.
 3. Preencha o título, o **Dia** e o **Início** (e o fim, se quiser).
 4. Em **Avisar**, escolha quando o sino toca: 5, 10, 15 ou 30 minutos antes, 1 hora antes, só na hora ou sem aviso.
@@ -49,7 +49,7 @@ Ver o mês inteiro num lugar só: prazos de demandas, férias e ausências, esca
 
 ### Como usar
 
-1. Abra **Calendário** no menu.
+1. Abra **Agenda** no menu e escolha a aba **Calendário da equipe**.
 2. Navegue com **Mês anterior**, **Próximo mês** e **Hoje**.
 3. Em **O que mostrar**, ligue ou desligue: **Minha agenda**, **Prazos de demandas**, **Férias e ausências**, **Escala do Suporte** e **Projetos**.
 4. Em **Quais prazos**, escolha **Meus prazos**, **Do meu time** ou **Todos os prazos**.

@@ -128,7 +128,7 @@ export default function ImportModal({ onClose, onImported }: { onClose: () => vo
         {Object.keys(report.byStatus).length > 0 && <p className="import-status">{Object.entries(report.byStatus).map(([status, count]) => <span key={status}>{taskStatusLabels[status as TaskStatus]}: <b>{count}</b></span>)}</p>}
 
         <div className="import-lists">
-          <section><h4>Pessoas novas ({report.newPeople.length})</h4><p>Entram sem senha. Libere o acesso em Usuários quando quiser.</p><ul>{report.newPeople.length ? report.newPeople.map((person) => <li key={person.name}>{person.name}{person.team && <small>{person.team}</small>}</li>) : <li className="muted">Ninguém novo</li>}</ul></section>
+          <section><h4>Pessoas novas ({report.newPeople.length})</h4><p>Entram sem senha. Libere o acesso em Pessoas, aba Acessos, quando quiser.</p><ul>{report.newPeople.length ? report.newPeople.map((person) => <li key={person.name}>{person.name}{person.team && <small>{person.team}</small>}</li>) : <li className="muted">Ninguém novo</li>}</ul></section>
           <section><h4>Clientes novos ({report.newClients.length})</h4><p>Nomes que ainda não estão na lista de clientes.</p><ul>{report.newClients.length ? report.newClients.map((client) => <li key={client}>{client}</li>) : <li className="muted">Nenhum</li>}</ul></section>
         </div>
 

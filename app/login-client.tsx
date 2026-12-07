@@ -127,7 +127,7 @@ export default function LoginScreen() {
             {!setupRequired && <div className="lamp-row">
               <button type="button" className="lamp-link" aria-expanded={showHelp} onClick={() => setShowHelp((value) => !value)}>{challenge ? "Perdeu o código?" : "Esqueceu a senha?"}</button>
             </div>}
-            {showHelp && <p className="lamp-text" role="status">Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em Usuários.</p>}
+            {showHelp && <p className="lamp-text" role="status">Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em Pessoas, aba Acessos.</p>}
             {error && <p className="lamp-error" role="alert"><CircleAlert aria-hidden="true" />{error}</p>}
             <button className="lamp-submit" disabled={loading || setupRequired === null}>{loading ? "Aguarde..." : setupRequired === null ? "Verificando..." : setupRequired ? "Criar acesso e entrar" : challenge ? "Confirmar código" : "Entrar"}<span aria-hidden="true">→</span></button>
             <small className="lamp-foot">As senhas são protegidas e nunca aparecem para outros usuários.</small>

@@ -6,7 +6,6 @@
  * movimento 120/200/320 ms, quebras em 640, 960 e 1280 px (e 760 px, o limite do menu no celular).
  */
 
-html:not([data-skin="premium"]) :is(.topbar-account, .topbar-date, .bottom-bar, .section-tabs, .hub-stat-bar) { display: none; }
 
 html[data-skin="premium"] {
   --canvas: #f6f7f9; --surface: #ffffff; --surface-alt: #f9fafb; --surface-sunken: #f1f2f5;
@@ -124,7 +123,7 @@ html[data-skin="premium"] .ticket-stats strong { font-size: 30px; }
 
 /* ---- Vidro só no que flutua: janelas, menus, busca e avisos ---- */
 html[data-skin="premium"] :is(.modal, .command-search, .bell-panel, .more-menu-pop) { border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--float-fill); box-shadow: var(--shadow-lg); -webkit-backdrop-filter: var(--float-blur); backdrop-filter: var(--float-blur); }
-html[data-skin="premium"] .more-menu-pop { border-radius: var(--radius-md); }
+html[data-skin="premium"] .more-menu-pop { border-radius: var(--radius-lg); }
 @media (prefers-reduced-transparency: reduce) {
   html[data-skin="premium"] { --float-fill: var(--surface); --float-blur: none; }
 }
@@ -529,3 +528,8 @@ html[data-skin="premium"] :is(.topbar button, .task-drawer-head button, .modal-h
   html[data-skin="premium"] :is(.person-card, .team-card, .kb-card):hover, html[data-skin="premium"] :is(.primary-button, .secondary-button):active { transform: none; }
 }
 html[data-skin="premium"] .user-menu { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+
+/* Celular: o chat termina acima da barra de baixo, para o campo, os anexos e o Enviar ficarem à vista. */
+@media (max-width: 760px) {
+  html[data-skin="premium"] .community:not(.chat-panel) { height: calc(100dvh - 76px - 61px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 0; }
+}

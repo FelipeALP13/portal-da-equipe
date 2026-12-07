@@ -13,7 +13,7 @@ Abra **Demandas** no menu. No topo você escolhe:
 - **Quais**: **Todas**, **Do meu time** ou **Minhas** (as que você é responsável ou apoia).
 - **Visualização**:
   - **Lista**: demandas agrupadas por status.
-  - **Quadro**: colunas por status. **Arraste** uma demanda de uma coluna para outra para mudar o status.
+  - **Quadro**: colunas por status. **Arraste** uma demanda de uma coluna para outra para mudar o status. O quadro ocupa a altura da tela: cada coluna rola por dentro e a barra de baixo anda de lado (ou segure **Shift** e use a roda do mouse). Arrastando um cartão até a borda, o quadro rola sozinho até o status que você quer.
   - **Semana**: os dias da semana com as demandas de cada dia. Mostra também as **Atrasadas** e as **Sem prazo**. Arraste uma demanda para outro dia para mudar o prazo. Navegue com **Semana anterior** e **Próxima semana**.
 - **Busca**: por título, código (ex.: DEM-12) ou cliente.
 - **Filtros**: pessoa (ou **Sem responsável**), cliente ou projeto, categoria, time e prioridade.

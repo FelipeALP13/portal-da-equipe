@@ -47,7 +47,7 @@ A importação **nunca apaga** registros. Como o Portal reconhece um registro qu
 - **Projetos**: o nome do projeto;
 - **Clientes**: o nome do cliente;
 - **Artigos**: o título;
-- **Pessoas**: o e-mail. Pessoas novas entram **sem senha**: o acesso é criado depois, em **Usuários**;
+- **Pessoas**: o e-mail. Pessoas novas entram **sem senha**: o acesso é criado depois, em **Pessoas → Acessos**;
 - **Ausências**: mesma pessoa, tipo e início;
 - **Equipamentos e licenças**: tipo e patrimônio (ou o nome, sem patrimônio);
 - **Itens do estoque**: o **Time** e o nome (cada time tem o próprio estoque). Com a coluna **Time** em branco, o item vai para o seu time, se você for de um só. Você só exporta e importa o estoque dos seus times (administradores, de todos). Os saldos não mudam pela planilha: use compra ou ajuste.
@@ -66,7 +66,7 @@ Para trazer as planilhas de demandas que a equipe usava antes do Portal (só adm
 5. Se houver problemas, corrija as linhas direto na planilha, baixe o .xlsx de novo e gere outra prévia.
 6. Confirme. Aparece **Importação concluída**.
 
-Linhas já importadas antes não entram de novo. Se tudo já estiver no Portal, a prévia mostra **Nada novo para importar**. Pessoas novas entram sem senha; libere o acesso em **Usuários** quando quiser.
+Linhas já importadas antes não entram de novo. Se tudo já estiver no Portal, a prévia mostra **Nada novo para importar**. Pessoas novas entram sem senha; libere o acesso em **Pessoas → Acessos** quando quiser.
 
 ## Quem pode
 

@@ -90,7 +90,7 @@ const SETS = {
   schedule: { label: "Escala de atendimento", file: "escala", importable: false, fields: [
     { key: "startDate", header: "Início", kind: "date", width: 12 }, { key: "endDate", header: "Fim", kind: "date", width: 12 }, { key: "team", header: "Equipe", width: 20 }, { key: "people", header: "Pessoas", width: 40 }, { key: "note", header: "Observação", width: 30 },
   ] },
-  people: { label: "Pessoas", file: "pessoas", importable: true, match: "O e-mail identifica a pessoa. Pessoas novas entram sem senha: o acesso é criado em Usuários.", fields: [
+  people: { label: "Pessoas", file: "pessoas", importable: true, match: "O e-mail identifica a pessoa. Pessoas novas entram sem senha: o acesso é criado em Pessoas, aba Acessos.", fields: [
     { key: "name", header: "Nome", required: true, max: 120, width: 26 },
     { key: "email", header: "E-mail", required: true, max: 160, width: 30 },
     { key: "jobTitle", header: "Cargo", max: 80, width: 22 },
@@ -149,7 +149,7 @@ export const importFields = (key: DataSetKey) => dataFields(key).filter((field) 
 /** Quais conjuntos aparecem em cada tela do Portal. */
 export const SCREEN_DATA: Record<string, DataSetKey[]> = {
   tasks: ["tasks", "hours"], tickets: ["tickets"], projects: ["projects"], clients: ["clients", "incidents"], knowledge: ["knowledge"], schedule: ["schedule"],
-  people: ["people", "absences", "assets"], team: ["people"], maintenance: ["maintenance"], stock: ["items"], history: ["movements"],
+  people: ["people", "absences", "assets"], maintenance: ["maintenance"], stock: ["items"], history: ["movements"],
   admin: ["tasks", "tickets", "projects", "clients", "knowledge", "people", "absences", "assets", "items", "hours", "incidents", "schedule", "maintenance", "movements"],
 };
 
