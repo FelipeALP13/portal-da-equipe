@@ -1,17 +1,20 @@
 import { and, asc, desc, eq, min, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { clients, jiraProjects, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
+import { jiraConnections, clients, jiraProjects, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
 import { getSessionMember, type SessionMember } from "../../auth-session";
 import { writeAudit } from "../../audit";
 import { asTicketKind, commentRecipients, findMentions, snippet, type NotificationKind } from "../../notifications";
 import { hasTrustedOrigin } from "../../request-security";
 import { cleanMultiline, cleanTitle, MAX_COMMENT_LENGTH, MAX_DESCRIPTION_LENGTH, sortOrderBetween, taskCode } from "../../tasks";
 import { sendJiraComment, transitionJira } from "../../jira-sync";
-import { canHandleTicket, isTicketStatus, isTicketType, isTicketUrgency, requesterCanSetStatus, ticketCode, ticketStatusLabels, type TicketUrgency } from "../../tickets";
+import { canHandleTicket, isTicketStatus, isTicketUrgency, requesterCanSetStatus, ticketCode, ticketStatusLabels, type TicketUrgency } from "../../tickets";
 import { readJsonBody } from "../../api-input";
 import { removeAttachmentsOf } from "../../attachments-store";
 import { canRate, isRating, MAX_RATING_COMMENT, newSurveyToken, RATING_LABELS, stars, surveyUrl } from "../../ticket-rating";
 import { MAX_REPLY_BODY, MAX_REPLY_TITLE } from "../../team-tools";
+import { hoursFor } from "../../ticket-rules";
+import { loadSlaRules, loadTypeRules } from "../../ticket-rules-store";
+import { canUseType, DEFAULT_TYPE } from "../../ticket-types";
 
 type Db = ReturnType<typeof getDb>;
 type EventKind = (typeof ticketEvents.$inferInsert)["kind"];
@@ -99,7 +102,25 @@ export async function GET(request: Request) {
       }
     }
 
-    return json({ tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies, jiraOrigins });
+    let jiraHealth: { name: string; lastSyncAt: string | null; failing: boolean }[] = [];
+    try {
+      const rows = await db.select({ name: jiraConnections.name, lastSyncAt: jiraConnections.lastSyncAt, lastError: jiraConnections.lastError }).from(jiraConnections).where(eq(jiraConnections.active, true));
+      jiraHealth = rows.map((row) => ({ name: row.name, lastSyncAt: row.lastSyncAt, failing: Boolean(row.lastError) }));
+    } catch (error) {
+      console.error("jira health load failed", error);
+    }
+
+    // Só o Painel pede: mudanças de status e o último movimento de cada chamado.
+    let history: { status: (readonly [number, string, string])[]; last: (readonly [number, string])[] } | undefined;
+    if (new URL(request.url).searchParams.has("panel")) {
+      const [rows, last] = await Promise.all([
+        db.select({ id: ticketEvents.ticketId, body: ticketEvents.body, at: ticketEvents.createdAt }).from(ticketEvents).where(eq(ticketEvents.kind, "status")).orderBy(asc(ticketEvents.id)),
+        db.select({ id: ticketEvents.ticketId, at: sql<string>`max(datetime(${ticketEvents.createdAt}))` }).from(ticketEvents).groupBy(ticketEvents.ticketId),
+      ]);
+      history = { status: rows.map((row) => [row.id, row.body, row.at] as const), last: last.map((row) => [row.id, row.at] as const) };
+    }
+
+    return json({ types: await loadTypeRules(db), tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies, jiraOrigins, jiraHealth, history });
   } catch (error) {
     return failure(error);
   }
@@ -131,11 +152,14 @@ export async function POST(request: Request) {
       } else if ((await db.select({ id: teams.id }).from(teams).limit(1)).length) {
         return json({ error: "Escolha para qual time é o chamado." }, 400);
       }
+      const wantedType = String(body.type || DEFAULT_TYPE);
+      if (!canUseType(await loadTypeRules(db), wantedType)) return json({ error: "Este tipo de chamado não existe ou está desativado." }, 400);
       const [ticket] = await db.insert(tickets).values({
         title,
         description: cleanMultiline(body.description, MAX_DESCRIPTION_LENGTH),
-        type: isTicketType(body.type) ? body.type : "question",
+        type: wantedType,
         urgency: isTicketUrgency(body.urgency) ? body.urgency : "normal",
+        ...hoursFor(await loadSlaRules(db), isTicketUrgency(body.urgency) ? body.urgency : "normal"),
         client: cleanTitle(body.client).slice(0, 80),
         teamId,
         requesterId: member.id,
@@ -253,7 +277,8 @@ export async function POST(request: Request) {
       }
       if ("urgency" in body) {
         if (!isTicketUrgency(body.urgency)) return json({ error: "Urgência inválida." }, 400);
-        if (body.urgency !== current.urgency) { changes.urgency = body.urgency; events.push({ kind: "urgency", body: body.urgency }); }
+        // Urgência nova: prazos da regra vigente agora.
+        if (body.urgency !== current.urgency) { Object.assign(changes, { urgency: body.urgency }, hoursFor(await loadSlaRules(db), body.urgency)); events.push({ kind: "urgency", body: body.urgency }); }
       }
       if ("teamId" in body) {
         const teamId = Number(body.teamId) || null;
@@ -270,8 +295,8 @@ export async function POST(request: Request) {
         }
       }
       if ("type" in body) {
-        if (!isTicketType(body.type)) return json({ error: "Tipo inválido." }, 400);
-        changes.type = body.type;
+        if (body.type !== current.type && !canUseType(await loadTypeRules(db), body.type)) return json({ error: "Este tipo de chamado não existe ou está desativado." }, 400);
+        changes.type = String(body.type);
       }
       if ("client" in body) changes.client = cleanTitle(body.client).slice(0, 80);
       if ("title" in body) {

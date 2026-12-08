@@ -21,7 +21,7 @@ import { THEME_BOOT_SCRIPT } from "./theme";
 import { loadBrand } from "./brand-store";
 import { loadModules } from "./modules-store";
 import { ModulesProvider } from "./modules-context";
-import { DEFAULT_BRAND_COLOR, brandCss, brandIconUrl, brandLogoUrl, brandPalette } from "./brand-theme";
+import { DEFAULT_BRAND_COLOR, brandIconUrl, brandLogoUrl, brandPalette, themeCss, toPublicBrand } from "./brand-theme";
 import { BRAND_STYLE_ID, BrandProvider } from "./brand-context";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await loadBrand();
   const logo = brandLogoUrl(brand);
+  const favicon = toPublicBrand(brand).faviconUrl ?? logo;
+  const description = brand.description || APP_DESCRIPTION;
   // Cartão do link colado no WhatsApp/Teams/e-mail: precisa do endereço completo da imagem.
   let site: URL | undefined;
   try {
@@ -39,16 +41,16 @@ export async function generateMetadata(): Promise<Metadata> {
   } catch { /* sem cabeçalhos: fica sem cartão */ }
   return {
     title: brand.name,
-    description: APP_DESCRIPTION,
+    description,
     ...(site ? {
       metadataBase: site,
-      openGraph: { type: "website", locale: "pt_BR", siteName: brand.name, title: brand.name, description: APP_DESCRIPTION, url: site.origin, images: [{ url: new URL("/og.png", site).href, width: 1200, height: 630, alt: `${brand.name}: tudo da equipe em um só lugar` }] },
-      twitter: { card: "summary_large_image", title: brand.name, description: APP_DESCRIPTION, images: [new URL("/og.png", site).href] },
+      openGraph: { type: "website", locale: "pt_BR", siteName: brand.name, title: brand.name, description, url: site.origin, images: [{ url: new URL("/og.png", site).href, width: 1200, height: 630, alt: `${brand.name}: tudo da equipe em um só lugar` }] },
+      twitter: { card: "summary_large_image", title: brand.name, description, images: [new URL("/og.png", site).href] },
     } : {}),
     // Sistema interno: fora dos buscadores (o worker também manda X-Robots-Tag e o robots.txt bloqueia tudo).
     robots: { index: false, follow: false },
     manifest: "/api/manifest",
-    icons: logo ? { icon: logo, shortcut: logo, apple: brandIconUrl(brand, 512) ?? logo } : { icon: "/favicon.png", shortcut: "/favicon.png", apple: "/apple-touch-icon.png" },
+    icons: { icon: favicon ?? "/favicon.png", shortcut: favicon ?? "/favicon.png", apple: brandIconUrl(brand, 512) ?? logo ?? "/apple-touch-icon.png" },
     // No iPhone/iPad: "Adicionar à Tela de Início" abre como app.
     appleWebApp: { capable: true, title: brand.shortName, statusBarStyle: "default" },
   };
@@ -66,14 +68,14 @@ export default async function RootLayout({
 }>) {
   const brand = await loadBrand();
   const modules = await loadModules();
-  const initial = { name: brand.name, shortName: brand.shortName, tagline: brand.tagline, color: brand.color, logoUrl: brandLogoUrl(brand), updatedAt: brand.updatedAt };
+  const initial = toPublicBrand(brand);
   // data-skin e data-compose: o visual do Portal; os estilos em premium-skin.css e studio*.css partem deles.
   return (
     <html lang="pt-BR" data-skin="premium" data-compose="nova" suppressHydrationWarning>
       {/* Aplica o tema (claro/escuro) antes de desenhar, para não piscar; as cores da marca vêm junto. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <style id={BRAND_STYLE_ID} dangerouslySetInnerHTML={{ __html: brandCss(brand.color) }} />
+        <style id={BRAND_STYLE_ID} dangerouslySetInnerHTML={{ __html: themeCss(brand) }} />
       </head>
       <body><BrandProvider initial={initial}><ModulesProvider initial={modules}>{children}</ModulesProvider></BrandProvider><PwaRegister /><ModalAccessibility /><ConfirmHost /></body>
     </html>

@@ -8,7 +8,7 @@ export async function GET() {
   const manifest = {
     name: brand.name,
     short_name: brand.shortName,
-    description: APP_DESCRIPTION,
+    description: brand.description || APP_DESCRIPTION,
     lang: "pt-BR",
     id: "/painel",
     start_url: "/painel",

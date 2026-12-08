@@ -128,3 +128,14 @@ test("escolhe a transição de status no fluxo do Jira", async () => {
   assert.equal(needsTransition("indeterminate", "resolved"), true);
   assert.equal(needsTransition("indeterminate", "waiting"), true);
 });
+
+test("responsável e prazo do Jira: vazio quando o item não tem", () => {
+  const base = { key: "ABC-1", fields: { summary: "Teste", created: "2026-12-01T10:00:00.000-0300" } };
+  const empty = parseIssue(base, "https://x.atlassian.net")!;
+  assert.equal(empty.assignee, "");
+  assert.equal(empty.dueDate, "");
+  const filled = parseIssue({ ...base, fields: { ...base.fields, assignee: { displayName: "Ana Souza" }, duedate: "2026-12-15" } }, "https://x.atlassian.net")!;
+  assert.equal(filled.assignee, "Ana Souza");
+  assert.equal(filled.dueDate, "2026-12-15");
+  assert.equal(parseIssue({ ...base, fields: { ...base.fields, duedate: "15/12/2026" } }, "https://x.atlassian.net")!.dueDate, "");
+});

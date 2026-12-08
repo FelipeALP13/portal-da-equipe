@@ -1,6 +1,6 @@
 import { getDb } from "../../../db";
 import { readJsonBody } from "../../api-input";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { getSessionMember } from "../../auth-session";
 import { loadModules, saveModules } from "../../modules-store";
 import { hasTrustedOrigin } from "../../request-security";
@@ -22,10 +22,14 @@ export async function POST(request: Request) {
     const db = getDb();
     const member = await getSessionMember(db);
     if (!member?.active) return json({ error: "Entre com seu usuário e senha." }, 401);
-    if (member.role !== "admin") return json({ error: "Só administradores ligam e desligam módulos." }, 403);
+    if (member.role !== "admin") {
+      await auditDenied(db, member, "Ligar ou desligar módulos");
+      return json({ error: "Só administradores ligam e desligam módulos." }, 403);
+    }
     if (body.action !== "save" || typeof body.copa !== "boolean" || typeof body.maintenance !== "boolean") return json({ error: "Dados inválidos." }, 400);
+    const previous = await loadModules(db);
     const modules = await saveModules(db, { copa: body.copa, maintenance: body.maintenance });
-    await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "modules_updated", targetType: "brand", details: `Copa ${modules.copa ? "ligada" : "desligada"}, Manutenção ${modules.maintenance ? "ligada" : "desligada"}` }).catch((error) => console.error("audit log failed", error));
+    await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "modules_updated", targetType: "brand", before: { Copa: previous.copa, "Manutenção": previous.maintenance }, after: { Copa: modules.copa, "Manutenção": modules.maintenance }, details: `Copa ${modules.copa ? "ligada" : "desligada"}, Manutenção ${modules.maintenance ? "ligada" : "desligada"}` }).catch((error) => console.error("audit log failed", error));
     return json({ modules });
   } catch (error) {
     console.error("modules request failed", error);

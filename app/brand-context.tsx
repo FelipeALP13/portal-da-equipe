@@ -3,21 +3,21 @@
 // Marca da empresa disponível em todas as telas. O servidor manda a marca já carregada (sem piscar)
 // e a tela "Marca" atualiza aqui na hora, sem recarregar a página.
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { DEFAULT_BRAND, brandCss } from "./brand-theme";
+import { DEFAULT_BRAND, themeCss, toPublicBrand } from "./brand-theme";
 
-export type PublicBrand = { name: string; shortName: string; tagline: string; color: string; logoUrl: string | null; updatedAt: string | null };
+export type PublicBrand = ReturnType<typeof toPublicBrand>;
 
-export const DEFAULT_PUBLIC_BRAND: PublicBrand = { name: DEFAULT_BRAND.name, shortName: DEFAULT_BRAND.shortName, tagline: DEFAULT_BRAND.tagline, color: DEFAULT_BRAND.color, logoUrl: null, updatedAt: null };
+export const DEFAULT_PUBLIC_BRAND: PublicBrand = toPublicBrand(DEFAULT_BRAND);
 
 type BrandState = { brand: PublicBrand; setBrand: (brand: PublicBrand) => void };
 const BrandContext = createContext<BrandState>({ brand: DEFAULT_PUBLIC_BRAND, setBrand: () => undefined });
 
 export const BRAND_STYLE_ID = "brand-theme";
 
-/** Aplica as cores da marca na página (usado também na pré-visualização da tela "Marca"). */
-export function applyBrandColor(color: string) {
+/** Aplica cores, fontes e cantos da marca na página. */
+export function applyBrandTheme(brand: PublicBrand) {
   const style = document.getElementById(BRAND_STYLE_ID);
-  if (style) style.textContent = brandCss(color);
+  if (style) style.textContent = themeCss(brand);
 }
 
 export function BrandProvider({ initial, children }: { initial: PublicBrand; children: React.ReactNode }) {
@@ -27,7 +27,7 @@ export function BrandProvider({ initial, children }: { initial: PublicBrand; chi
       if (document.title === previous.name || !document.title) document.title = next.name;
       return next;
     });
-    applyBrandColor(next.color);
+    applyBrandTheme(next);
   }, []);
   const value = useMemo(() => ({ brand, setBrand }), [brand, setBrand]);
   return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;
@@ -56,5 +56,9 @@ function markLogoBackdrop(image: HTMLImageElement | null) {
 export function BrandLogo({ fallback, className }: { fallback: React.ReactNode; className?: string }) {
   const { brand } = useBrand();
   // eslint-disable-next-line @next/next/no-img-element
-  return brand.logoUrl ? <img ref={markLogoBackdrop} onLoad={(event) => markLogoBackdrop(event.currentTarget)} className={className ? `${className} brand-logo-img` : "brand-logo-img"} src={brand.logoUrl} alt="" /> : <>{fallback}</>;
+  const image = (src: string, extra: string) => <img ref={markLogoBackdrop} onLoad={(event) => markLogoBackdrop(event.currentTarget)} className={[className, "brand-logo-img", extra].filter(Boolean).join(" ")} src={src} alt="" />;
+  if (!brand.logoUrl && !brand.logoDarkUrl) return <>{fallback}</>;
+  // Com logo próprio para fundo escuro, o CSS escolhe qual mostrar (tema escuro e tela de entrada).
+  if (!brand.logoUrl || !brand.logoDarkUrl) return image((brand.logoUrl ?? brand.logoDarkUrl)!, "");
+  return <>{image(brand.logoUrl, "on-light-bg")}{image(brand.logoDarkUrl, "on-dark-bg")}</>;
 }

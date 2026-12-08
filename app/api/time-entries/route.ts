@@ -1,6 +1,6 @@
 import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { members, tasks, taskTimers, timeEntries } from "../../../db/schema";
+import { teamMembers, members, tasks, taskTimers, timeEntries } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { hasTrustedOrigin } from "../../request-security";
 import { cleanMultiline, taskCode } from "../../tasks";
@@ -85,11 +85,18 @@ export async function GET(request: Request) {
 
     const rows = await db.select().from(timeEntries).where(and(...filters)).orderBy(asc(timeEntries.workDate), asc(timeEntries.id));
     const isAdmin = member.role === "admin";
+    // Horas de várias demandas num período são acompanhamento por pessoa: só administrador e líder de time veem
+    // quem lançou. Os demais recebem as horas sem nome nem anotação (os totais por cliente continuam certos).
+    // Dentro de uma demanda (taskId), todos veem os lançamentos dela, como sempre.
+    const seesPeople = taskId ? true : isAdmin || (await db.select({ teamId: teamMembers.teamId }).from(teamMembers).where(and(eq(teamMembers.memberId, member.id), eq(teamMembers.isLead, true))).limit(1)).length > 0;
     return json({
-      entries: rows.map((entry) => ({
-        id: entry.id, taskId: entry.taskId, memberId: entry.memberId, memberName: entry.memberName, workDate: entry.workDate, hours: entry.hours, note: entry.note, createdAt: entry.createdAt,
-        canDelete: isAdmin || entry.memberId === member.id || entry.createdById === member.id,
-      })),
+      entries: rows.map((entry) => {
+        const visible = seesPeople || entry.memberId === member.id;
+        return {
+          id: entry.id, taskId: entry.taskId, memberId: visible ? entry.memberId : null, memberName: visible ? entry.memberName : "", workDate: entry.workDate, hours: entry.hours, note: visible ? entry.note : "", createdAt: entry.createdAt,
+          canDelete: isAdmin || entry.memberId === member.id || entry.createdById === member.id,
+        };
+      }),
     });
   } catch (error) {
     return failure(error);

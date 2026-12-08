@@ -27,7 +27,7 @@ export async function GET() {
     // Fila: chamados ativos dos meus times (ou, sem time, os atribuídos a mim).
     const teamIds = teamRows.map((row) => row.teamId);
     const active = ["open", "in_progress", "waiting"] as const;
-    const queue = await db.select({ createdAt: tickets.createdAt, firstResponseAt: tickets.firstResponseAt, resolvedAt: tickets.resolvedAt, status: tickets.status, urgency: tickets.urgency, assigneeId: tickets.assigneeId })
+    const queue = await db.select({ createdAt: tickets.createdAt, firstResponseAt: tickets.firstResponseAt, resolvedAt: tickets.resolvedAt, status: tickets.status, urgency: tickets.urgency, responseHours: tickets.responseHours, resolutionHours: tickets.resolutionHours, assigneeId: tickets.assigneeId })
       .from(tickets)
       .where(and(inArray(tickets.status, [...active]), teamIds.length ? inArray(tickets.teamId, teamIds) : eq(tickets.assigneeId, member.id)));
     const now = new Date();

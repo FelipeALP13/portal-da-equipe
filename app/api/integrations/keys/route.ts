@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "../../../../db";
 import { integrationKeys, kbArticles, teams } from "../../../../db/schema";
 import { getSessionMember } from "../../../auth-session";
-import { writeAudit } from "../../../audit";
+import { auditDenied, writeAudit } from "../../../audit";
 import { hasTrustedOrigin } from "../../../request-security";
 import { readJsonBody } from "../../../api-input";
 import { allowedArticles, generateIntegrationKey, hashIntegrationKey, keyPrefix, normalizeKbTag } from "../../../integration-tools";
@@ -26,7 +26,10 @@ async function admin() {
   const db = getDb();
   const member = await getSessionMember(db);
   if (!member) return { db, member: null, response: json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401) };
-  if (!member.active || member.role !== "admin") return { db, member: null, response: json({ error: "Só administradores gerenciam integrações." }, 403) };
+  if (!member.active || member.role !== "admin") {
+    if (member.active) await auditDenied(db, member, "Gerenciar chaves de integração");
+    return { db, member: null, response: json({ error: "Só administradores gerenciam integrações." }, 403) };
+  }
   return { db, member, response: null };
 }
 

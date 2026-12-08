@@ -15,11 +15,11 @@ test("gera o código do chamado", () => {
 
 test("calcula o prazo de primeira resposta", () => {
   const now = new Date("2026-11-10T12:00:00Z");
-  assert.deepEqual(slaStatus({ createdAt: "2026-11-10T11:00:00Z", firstResponseAt: null, urgency: "critical" }, now), { state: "ok", minutesLeft: 60 });
-  assert.equal(slaStatus({ createdAt: "2026-11-10 10:20:00", firstResponseAt: null, urgency: "critical" }, now).state, "warning");
-  assert.deepEqual(slaStatus({ createdAt: "2026-11-10T09:00:00Z", firstResponseAt: null, urgency: "critical" }, now), { state: "breached", minutesLeft: -60 });
-  assert.equal(slaStatus({ createdAt: "2026-11-10T09:00:00Z", firstResponseAt: "2026-11-10T10:30:00Z", urgency: "critical" }, now).state, "met");
-  assert.equal(slaStatus({ createdAt: "2026-11-09T09:00:00Z", firstResponseAt: "2026-11-10T10:30:00Z", urgency: "normal" }, now).state, "late");
+  assert.deepEqual(slaStatus({ createdAt: "2026-11-10T11:00:00Z", firstResponseAt: null, urgency: "critical", responseHours: null, resolutionHours: null }, now), { state: "ok", minutesLeft: 60 });
+  assert.equal(slaStatus({ createdAt: "2026-11-10 10:20:00", firstResponseAt: null, urgency: "critical", responseHours: null, resolutionHours: null }, now).state, "warning");
+  assert.deepEqual(slaStatus({ createdAt: "2026-11-10T09:00:00Z", firstResponseAt: null, urgency: "critical", responseHours: null, resolutionHours: null }, now), { state: "breached", minutesLeft: -60 });
+  assert.equal(slaStatus({ createdAt: "2026-11-10T09:00:00Z", firstResponseAt: "2026-11-10T10:30:00Z", urgency: "critical", responseHours: null, resolutionHours: null }, now).state, "met");
+  assert.equal(slaStatus({ createdAt: "2026-11-09T09:00:00Z", firstResponseAt: "2026-11-10T10:30:00Z", urgency: "normal", responseHours: null, resolutionHours: null }, now).state, "late");
 });
 
 test("formata durações", () => {
@@ -56,7 +56,7 @@ test("ordena a fila por situação, urgência e antiguidade", () => {
 
 test("prazo de solução por urgência", async () => {
   const { resolutionStatus, isTicketLate } = await import("../app/tickets.ts");
-  const base = { createdAt: "2026-11-10T12:00:00.000Z", resolvedAt: null, firstResponseAt: "2026-11-10T12:30:00.000Z", urgency: "critical" as const, status: "in_progress" as const };
+  const base = { createdAt: "2026-11-10T12:00:00.000Z", resolvedAt: null, firstResponseAt: "2026-11-10T12:30:00.000Z", urgency: "critical" as const, status: "in_progress" as const, responseHours: null, resolutionHours: null };
   // Crítica: 8 h. Às 17h ainda faltam 3 h (mais de um quarto do prazo).
   assert.deepEqual(resolutionStatus(base, new Date("2026-11-10T17:00:00.000Z")), { state: "ok", minutesLeft: 180 });
   assert.equal(resolutionStatus(base, new Date("2026-11-10T19:00:00.000Z"))?.state, "warning");

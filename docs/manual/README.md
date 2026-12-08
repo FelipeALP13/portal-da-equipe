@@ -2,7 +2,7 @@
 
 Este manual explica como usar o Portal da Equipe no dia a dia. Ele foi escrito para quem usa o sistema, não para quem programa. Ele também aparece dentro do Portal, no item **Ajuda** do menu. Os nomes de pessoas, clientes e números usados nos exemplos são fictícios.
 
-> O nome, o logo e a cor que aparecem no seu Portal podem ser diferentes dos citados aqui: o administrador pode mudá-los em **Marca e segurança**. Os menus e os botões continuam os mesmos.
+> O nome, o logo e a cor que aparecem no seu Portal podem ser diferentes dos citados aqui: o administrador pode mudá-los em **Administração → Marca**. Os menus e os botões continuam os mesmos.
 
 ## Índice
 

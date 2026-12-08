@@ -18,6 +18,9 @@ import { severityLabels, incidentStatusLabels } from "../../people-tools";
 import { maintenancePriorityLabels, maintenanceStatusLabels } from "../../maintenance-tools";
 import { taskCode } from "../../tasks";
 import { ticketCode, ticketStatusLabels } from "../../tickets";
+import { hoursFor } from "../../ticket-rules";
+import { loadSlaRules, loadTypeRules } from "../../ticket-rules-store";
+import { selectableTypes, typeLabels } from "../../ticket-types";
 
 type Db = ReturnType<typeof getDb>;
 type Values = Record<string, string | number | boolean | null>;
@@ -69,6 +72,14 @@ async function lookups(db: Db) {
 type Lookups = Awaited<ReturnType<typeof lookups>>;
 
 /** Linhas de cada conjunto para a planilha, com as mesmas colunas do modelo de importação. */
+/** Colunas de importação; a de tipo de chamado segue os tipos ativos da empresa. */
+async function fieldsOf(db: Db, key: DataSetKey) {
+  const fields = importFields(key);
+  if (key !== "tickets") return fields;
+  const options = typeLabels(selectableTypes(await loadTypeRules(db)));
+  return fields.map((field) => (field.key === "type" ? { ...field, options } : field));
+}
+
 async function exportRows(db: Db, key: DataSetKey, look: Lookups, stockTeamIds: number[]): Promise<Record<string, CellValue>[]> {
   // Estoque da Copa: só os times da pessoa (administradores, todos).
   const myStock = stockTeamIds.length ? inArray(items.teamId, stockTeamIds) : sql`0`;
@@ -78,7 +89,7 @@ async function exportRows(db: Db, key: DataSetKey, look: Lookups, stockTeamIds: 
     const taskRows = await db.select({ id: tasks.id, title: tasks.title, clientId: tasks.clientId }).from(tasks);
     return (await db.select().from(timeEntries)).map((row) => { const task = taskRows.find((entry) => entry.id === row.taskId); return { workDate: row.workDate, person: row.memberName, hours: row.hours, code: taskCode(row.taskId), title: task?.title ?? "", client: look.client(task?.clientId ?? null) }; });
   }
-  if (key === "tickets") return (await db.select().from(tickets)).map((row) => ({ code: ticketCode(row.id), title: row.title, type: label(DATA_SETS.tickets.fields[2].options as Record<string, string>, row.type), urgency: label(DATA_SETS.tickets.fields[3].options as Record<string, string>, row.urgency), client: row.client, team: look.team(row.teamId), assignee: look.person(row.assigneeId), description: row.description, statusLabel: label(ticketStatusLabels, row.status), createdOn: localDay(row.createdAt) }));
+  if (key === "tickets") { const names = typeLabels(await loadTypeRules(db)); return (await db.select().from(tickets)).map((row) => ({ code: ticketCode(row.id), title: row.title, type: label(names, row.type), urgency: label(DATA_SETS.tickets.fields[3].options as Record<string, string>, row.urgency), client: row.client, team: look.team(row.teamId), assignee: look.person(row.assigneeId), description: row.description, statusLabel: label(ticketStatusLabels, row.status), createdOn: localDay(row.createdAt) })); }
   if (key === "projects") return (await db.select().from(projects)).map((row) => ({ name: row.name, client: look.client(row.clientId), farol: label(DATA_SETS.projects.fields[2].options as Record<string, string>, row.farol), phase: label(DATA_SETS.projects.fields[3].options as Record<string, string>, row.phase), deadlineLabel: row.deadlineLabel, startDate: row.startDate, endForecast: row.endForecast, description: row.description, notes: row.notes }));
   if (key === "clients") return (await db.select().from(clients)).map((row) => ({ name: row.name, contactName: row.contactName, contactEmail: row.contactEmail, contactPhone: row.contactPhone, monthlyHours: row.monthlyHours, active: row.active ? "Sim" : "Não", notes: row.notes }));
   if (key === "incidents") return (await db.select().from(incidents)).map((row) => ({ title: row.title, client: look.client(row.clientId), severity: severityLabels[row.severity], status: incidentStatusLabels[row.status], startedOn: localDay(row.startedAt), resolvedOn: localDay(row.resolvedAt), impact: row.impact, cause: row.cause, resolution: row.resolution, prevention: row.prevention }));
@@ -121,7 +132,7 @@ export async function GET(request: Request) {
     const xlsxHeaders = (name: string) => ({ "Cache-Control": "no-store", "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${name}.xlsx"` });
     if (format === "template") {
       if (!canImport(member, key)) return json({ error: "Seu perfil não pode importar estes dados." }, 403);
-      const fields = importFields(key);
+      const fields = await fieldsOf(db, key);
       const file = buildXlsx([
         { name: set.label, columns: fields.map((field) => ({ header: field.header, width: field.width, type: "text" as const })), rows: [] },
         { name: "Como preencher", columns: [{ header: "Coluna", width: 24 }, { header: "Obrigatória", width: 12 }, { header: "O que colocar", width: 70 }], rows: [...templateGuide(key), ["", "", ""], ["Importante", "", set.match ?? ""]] },
@@ -147,7 +158,7 @@ const filled = (values: Values) => Object.fromEntries(Object.entries(values).fil
 const text = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 
 async function planRows(db: Db, key: DataSetKey, rows: SheetRow[], allowUpdate: boolean, me: SessionMember, look: Lookups) {
-  const fields = importFields(key);
+  const fields = await fieldsOf(db, key);
   const plans: Plan[] = [];
   const errors: { line: number; message: string }[] = [];
   const seen = new Set<string>();
@@ -268,6 +279,10 @@ async function commit(db: Db, key: keyof typeof TABLES, plans: Plan[], me: Sessi
   const table = TABLES[key];
   const now = new Date().toISOString();
   const created = plans.filter((plan) => plan.action === "create");
+  if (key === "tickets" && created.length) {
+    const rules = await loadSlaRules(db);
+    created.forEach((plan) => { plan.insert = { ...plan.insert, ...hoursFor(rules, ((plan.insert as { urgency?: "critical" | "high" | "normal" | "low" }).urgency) ?? "normal") }; });
+  }
   if (key === "tasks" && created.length) {
     const [row] = await db.select({ value: min(tasks.sortOrder) }).from(tasks);
     const base = row?.value ?? 0;

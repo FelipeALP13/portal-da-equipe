@@ -14,7 +14,7 @@ const pct = (value: number | null) => (value === null ? "—" : percent.format(v
 const deadlines = { response: firstResponseHours, resolution: resolutionHours };
 
 /** Painel de qualidade do Suporte: prazos cumpridos e tempos, por cliente, pessoa, urgência e mês. */
-export default function SupportQualityView({ teamId, teamLabel, today }: { teamId: number | null; teamLabel: string; today: string }) {
+export default function SupportQualityView({ teamId, teamLabel, today, showPeople }: { showPeople: boolean; teamId: number | null; teamLabel: string; today: string }) {
   const [month, setMonth] = useState<string | null>(today.slice(0, 7));
   const [tickets, setTickets] = useState<(QualityTicket & RatedTicket)[] | null>(null);
   const [people, setPeople] = useState<Map<number, string>>(new Map());
@@ -69,10 +69,10 @@ export default function SupportQualityView({ teamId, teamLabel, today }: { teamI
         ["Em aberto agora", report.backlog], ["Fora do prazo agora", report.lateNow],
       ] },
       { name: "Por cliente", columns: [{ header: "Cliente", width: 24 }, ...ratesColumns], rows: rowsOf(report.byClient, (key: string) => key) },
-      { name: "Por responsável", columns: [{ header: "Responsável", width: 24 }, ...ratesColumns], rows: rowsOf(report.byPerson, (key: number | null) => personName(key)) },
+      ...(showPeople ? [{ name: "Por responsável", columns: [{ header: "Responsável", width: 24 }, ...ratesColumns], rows: rowsOf(report.byPerson, (key: number | null) => personName(key)) }] : []),
       { name: "Por urgência", columns: [{ header: "Urgência", width: 14 }, ...ratesColumns], rows: rowsOf(report.byUrgency, (key: string) => ticketUrgencyLabels[key as TicketUrgency] ?? key) },
       { name: "Satisfação", columns: [{ header: "Responsável", width: 24 }, { header: "Avaliações", type: "number", width: 12 }, { header: "Nota média", type: "number", width: 12 }], rows: [
-        ...satisfaction.byPerson.map((row) => [personName(row.assigneeId), row.count, Math.round(row.average * 10) / 10]),
+        ...(showPeople ? satisfaction.byPerson.map((row) => [personName(row.assigneeId), row.count, Math.round(row.average * 10) / 10]) : []),
         [], ...satisfaction.byTeam.map((row) => [`Time: ${teamName(row.teamId)}`, row.count, Math.round(row.average * 10) / 10]),
         [], ["Total", satisfaction.total, satisfaction.average === null ? null : Math.round(satisfaction.average * 10) / 10], ["Satisfeitos (4 e 5 estrelas)", pct(satisfaction.satisfied)],
       ] },
@@ -114,8 +114,10 @@ export default function SupportQualityView({ teamId, teamLabel, today }: { teamI
         <div className="satisfaction-grid">
           <div className="satisfaction-bars">{[5, 4, 3, 2, 1].map((value) => <div key={value}><span>{value} ★</span><i><b style={{ width: `${(satisfaction.distribution[value - 1] / satisfaction.total) * 100}%` }} /></i><em>{satisfaction.distribution[value - 1]}</em></div>)}</div>
           <div className="satisfaction-lists">
+            {showPeople && <>
             <h4>Por pessoa</h4>
             <ul className="satisfaction-people">{satisfaction.byPerson.map((row) => <li key={String(row.assigneeId)}><span>{personName(row.assigneeId)}</span><b>{row.average.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★</b><small>{row.count}</small></li>)}</ul>
+            </>}
             <h4>Por time</h4>
             <ul className="satisfaction-people">{satisfaction.byTeam.map((row) => <li key={String(row.teamId)}><span>{teamName(row.teamId)}</span><b>{row.average.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ★</b><small>{row.count}</small></li>)}</ul>
           </div>
@@ -136,7 +138,7 @@ export default function SupportQualityView({ teamId, teamLabel, today }: { teamI
 
     <div className="report-columns equal">
       {table("Por cliente", report.byClient, (key: string) => key)}
-      {table("Por responsável", report.byPerson, (key: number | null) => personName(key))}
+      {showPeople && table("Por responsável", report.byPerson, (key: number | null) => personName(key))}
     </div>
     {table("Por urgência", report.byUrgency, (key: string) => ticketUrgencyLabels[key as TicketUrgency] ?? key)}
   </div>;

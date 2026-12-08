@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { clients, members, projectPeople, projects, taskEvents, taskLegacyCodes, taskPeople, tasks, teamMembers, teams } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { fold, mergeDemands, parseWorkbook, personKey, suspiciousHours, type Issue, type MergedDemand, type RawSheet, type WorkbookKind } from "../../demand-import";
 import { hasTrustedOrigin } from "../../request-security";
 import { dueDateForStatus, taskCategories, type TaskStatus } from "../../tasks";
@@ -257,7 +257,10 @@ export async function POST(request: Request) {
     const db = getDb();
     const member = await getSessionMember(db);
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
-    if (member.role !== "admin") return json({ error: "Somente administradores podem importar planilhas." }, 403);
+    if (member.role !== "admin") {
+      await auditDenied(db, member, "Importar planilhas");
+      return json({ error: "Somente administradores podem importar planilhas." }, 403);
+    }
 
     const body = await readJsonBody(request, 8 * 1024 * 1024);
 

@@ -97,6 +97,12 @@ const actions: Record<string, { label: string; group: AuditGroup; sensitive?: bo
   brand_updated: { label: "Mudou a marca do Portal", group: "data", sensitive: true },
   brand_logo_updated: { label: "Mudou o logo do Portal", group: "data", sensitive: true },
   audit_exported: { label: "Exportou o histórico de ações", group: "data" },
+  ticket_rules_updated: { label: "Mudou os prazos de SLA", group: "work", sensitive: true },
+  ticket_types_updated: { label: "Mudou os tipos de chamado", group: "work" },
+  access_denied: { label: "Tentou algo que o perfil não permite", group: "access", sensitive: true },
+  member_teams_updated: { label: "Mudou os times de uma pessoa", group: "people" },
+  api_token_created: { label: "Criou chave pessoal para conectar uma IA", group: "integration", sensitive: true },
+  api_token_revoked: { label: "Revogou chave pessoal de IA", group: "integration", sensitive: true },
 };
 
 export function describeAction(action: string) {

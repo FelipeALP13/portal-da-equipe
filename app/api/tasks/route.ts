@@ -179,13 +179,26 @@ async function loadTeams(db: Db, memberId: number) {
   try {
     const [teamRows, mine] = await Promise.all([
       db.select({ id: teams.id, name: teams.name, color: teams.color }).from(teams).orderBy(asc(teams.name)),
-      db.select({ teamId: teamMembers.teamId }).from(teamMembers).where(eq(teamMembers.memberId, memberId)),
+      db.select({ teamId: teamMembers.teamId, isLead: teamMembers.isLead }).from(teamMembers).where(eq(teamMembers.memberId, memberId)),
     ]);
-    return { teams: teamRows, myTeamIds: mine.map((row) => row.teamId) };
+    return { teams: teamRows, myTeamIds: mine.map((row) => row.teamId), isLead: mine.some((row) => row.isLead) };
   } catch (error) {
     console.error("teams load failed", error);
-    return { teams: [], myTeamIds: [] };
+    return { teams: [], myTeamIds: [], isLead: false };
   }
+}
+
+async function panelHistory(db: Db) {
+  const [rows, last] = await Promise.all([
+    db.select({ id: taskEvents.taskId, kind: taskEvents.kind, body: taskEvents.body, at: taskEvents.createdAt }).from(taskEvents).where(inArray(taskEvents.kind, ["status", "imported"])).orderBy(asc(taskEvents.id)),
+    // datetime() iguala os dois formatos de data guardados antes de pegar o mais recente.
+    db.select({ id: taskEvents.taskId, at: sql<string>`max(datetime(${taskEvents.createdAt}))` }).from(taskEvents).groupBy(taskEvents.taskId),
+  ]);
+  return {
+    status: rows.filter((row) => row.kind === "status").map((row) => [row.id, row.body, row.at] as const),
+    imported: rows.filter((row) => row.kind === "imported").map((row) => row.id),
+    last: last.map((row) => [row.id, row.at] as const),
+  };
 }
 
 export async function GET(request: Request) {
@@ -289,7 +302,9 @@ export async function GET(request: Request) {
       projects: projectRows,
       categories: taskCategories,
       sprints: sprintRows,
-      me: { id: member.id, canEdit: canEdit(member), isAdmin: isAdmin(member), teamIds: teamData.myTeamIds },
+      me: { id: member.id, canEdit: canEdit(member), isAdmin: isAdmin(member), teamIds: teamData.myTeamIds, isLead: teamData.isLead },
+      // Só o Painel pede: mudanças de status e o último movimento de cada demanda.
+      ...(new URL(request.url).searchParams.has("panel") ? { history: await panelHistory(db) } : {}),
     });
   } catch (error) {
     return failure(error);

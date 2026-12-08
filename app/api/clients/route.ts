@@ -8,7 +8,7 @@ import { readJsonBody } from "../../api-input";
 import { cleanMultiline, cleanTitle } from "../../tasks";
 import { openSecret, sealSecret } from "../../secret-key";
 import { clientMonthSummary, isEnvironment, sameClientName, systemUrlError } from "../../office-tools";
-import { parseStoredDate, slaStatus, ticketCode } from "../../tickets";
+import { parseStoredDate, slaStatus, ticketCode, type SlaHours } from "../../tickets";
 import { checkSystem, downSystems } from "../../system-monitor";
 
 type Db = ReturnType<typeof getDb>;
@@ -57,7 +57,7 @@ async function hoursByClient(db: Db, from: string, to: string, clientId?: number
   return new Map(rows.map((row) => [row.clientId, Number(row.hours)]));
 }
 
-function firstResponse(ticket: { createdAt: string; firstResponseAt: string | null; urgency: "low" | "normal" | "high" | "critical" }) {
+function firstResponse(ticket: SlaHours & { createdAt: string; firstResponseAt: string | null }) {
   if (!ticket.firstResponseAt) return { minutes: null, onTime: null };
   const minutes = Math.round((parseStoredDate(ticket.firstResponseAt).getTime() - parseStoredDate(ticket.createdAt).getTime()) / 60000);
   return { minutes, onTime: slaStatus(ticket).state === "met" };

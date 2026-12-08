@@ -106,3 +106,6 @@ No item **Ajuda**, no fim do menu lateral, ou buscando "ajuda" no **Ctrl+K**.
 
 **Onde vejo o que mudou no Portal?**
 Em [Novidades](novidades.md).
+
+**Qual a diferença entre a Daily de segunda e o Modo Daily do Painel?**
+Na [Daily de segunda](02-visao-geral.md#daily-de-segunda), cada pessoa escreve a própria semana. O [Modo Daily](13-painel-da-lideranca.md#modo-daily) é o roteiro da reunião diária, montado com as demandas e chamados, onde se registram os encaminhamentos.

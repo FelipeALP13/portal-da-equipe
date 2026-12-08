@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { clients, jiraConnections, jiraProjects, teams, tickets } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { hasTrustedOrigin } from "../../request-security";
 import { normalizeJiraUrl } from "../../jira";
 import { jiraFetch, syncConnection, syncDue } from "../../jira-sync";
@@ -46,7 +46,10 @@ export async function GET() {
     const db = getDb();
     const member = await getSessionMember(db);
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
-    if (member.role !== "admin") return json({ error: "Somente administradores configuram o Jira." }, 403);
+    if (member.role !== "admin") {
+      await auditDenied(db, member, "Ver as contas do Jira");
+      return json({ error: "Somente administradores configuram o Jira." }, 403);
+    }
     const [connections, projects, clientRows, teamRows] = await Promise.all([
       db.select().from(jiraConnections).orderBy(asc(jiraConnections.name)),
       db.select().from(jiraProjects).orderBy(asc(jiraProjects.projectKey)),
@@ -141,7 +144,7 @@ export async function POST(request: Request) {
         : await db.insert(jiraConnections).values({ ...values, createdAt: new Date().toISOString() }).returning();
       let projectCount = 0;
       try { projectCount = await loadProjects(db, saved); } catch (error) { console.error("jira projects load failed", error); }
-      await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: current ? "jira_connection_updated" : "jira_connection_created", targetType: "jira_connection", targetId: saved.id, details: `${name} (${baseUrl})` }).catch((error) => console.error("audit log failed", error));
+      await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: current ? "jira_connection_updated" : "jira_connection_created", targetType: "jira_connection", targetId: saved.id, before: current ? { Nome: current.name, "Endereço": current.baseUrl, "E-mail": current.email, Time: current.teamId, Ativa: current.active } : null, after: { Nome: saved.name, "Endereço": saved.baseUrl, "E-mail": saved.email, Time: saved.teamId, Ativa: saved.active }, details: `${name} (${baseUrl})` }).catch((error) => console.error("audit log failed", error));
       return json({ connectionId: saved.id, user: who?.displayName ?? email, projects: projectCount }, current ? 200 : 201);
     }
 

@@ -115,7 +115,9 @@ export type JiraComment = { id: string; author: string; authorId: string | null;
 export type JiraIssueData = {
   key: string; url: string; projectKey: string; title: string; description: string;
   type: TicketType; urgency: TicketUrgency; statusName: string; category: string; status: TicketStatus;
-  reporter: string; reporterId: string | null; created: string; updated: string; resolved: string | null;
+  reporter: string; reporterId: string | null;
+  /** Nome de quem está com o item no Jira e o prazo (AAAA-MM-DD); "" quando o Jira não tem. */
+  assignee: string; dueDate: string; created: string; updated: string; resolved: string | null;
   firstResponse: string | null; comments: JiraComment[];
 };
 
@@ -157,6 +159,8 @@ export function parseIssue(issue: unknown, baseUrl: string): JiraIssueData | nul
     status: statusFrom(category),
     reporter: reporter?.displayName ?? "Cliente",
     reporterId,
+    assignee: String(pick<{ displayName?: string }>(fields.assignee)?.displayName ?? "").trim().slice(0, 80),
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(fields.duedate ?? "")) ? String(fields.duedate) : "",
     created,
     updated: iso(fields.updated) ?? created,
     resolved: category === "done" ? iso(fields.resolutiondate) ?? iso(fields.updated) : null,
@@ -224,7 +228,7 @@ export function needsTransition(currentCategory: string | null, status: TicketSt
   return currentCategory !== statusTargets[status].category;
 }
 
-export const JIRA_FIELDS =["summary", "description", "issuetype", "priority", "status", "reporter", "created", "updated", "resolutiondate", "comment", "project"];
+export const JIRA_FIELDS =["summary", "description", "issuetype", "priority", "status", "reporter", "created", "updated", "resolutiondate", "comment", "project", "assignee", "duedate"];
 
 /** Mensagem curta para erros da API do Jira. */
 export function jiraErrorMessage(status: number, body: string) {

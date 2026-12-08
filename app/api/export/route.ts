@@ -5,7 +5,9 @@ import { getSessionMember } from "../../auth-session";
 import { bearerKey, hashIntegrationKey } from "../../integration-tools";
 import { exportPeriod, hoursBetween, inPeriod, isExportDataset, isExportFormat, localDay, MAX_EXPORT_ROWS, toCsv, toRecords, type ExportDataset, type Table } from "../../export-data";
 import { buildXlsx } from "../../xlsx-writer";
-import { ticketCode, ticketStatusLabels, ticketTypeLabels, ticketUrgencyLabels } from "../../tickets";
+import { loadTypeRules } from "../../ticket-rules-store";
+import { typeLabels } from "../../ticket-types";
+import { ticketCode, ticketStatusLabels, ticketUrgencyLabels } from "../../tickets";
 import { taskCode, taskStatusLabels } from "../../tasks";
 import { projectCode, projectFarolLabels, projectPhaseLabels } from "../../projects";
 import { maintenanceCategory, maintenancePriorityLabels, maintenanceStatusLabels } from "../../maintenance-tools";
@@ -35,7 +37,6 @@ async function authorized(request: Request, db: Db) {
 
 const LABEL_URGENCY = ticketUrgencyLabels as Record<string, string>;
 const LABEL_TICKET_STATUS = ticketStatusLabels as Record<string, string>;
-const LABEL_TICKET_TYPE = ticketTypeLabels as Record<string, string>;
 const LABEL_TASK_STATUS = taskStatusLabels as Record<string, string>;
 const PRIORITY = ["Sem prioridade", "Crítica", "Alta", "Média", "Baixa"];
 
@@ -50,6 +51,7 @@ async function buildTable(db: Db, dataset: ExportDataset, period: { from: string
   const client = (id: number | null) => (id ? clientRows.find((row) => row.id === id)?.name ?? "" : "");
 
   if (dataset === "tickets") {
+    const LABEL_TICKET_TYPE = typeLabels(await loadTypeRules(db));
     const rows = (await db.select().from(tickets)).filter((row) => inPeriod(row.createdAt, period));
     return {
       columns: [{ header: "Código", width: 9 }, { header: "Título", width: 40 }, { header: "Tipo", width: 12 }, { header: "Urgência", width: 10 }, { header: "Status", width: 14 },

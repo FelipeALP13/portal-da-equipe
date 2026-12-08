@@ -3,7 +3,7 @@ import { getDb } from "../../../db";
 import { appSettings, kbArticles, teamMembers, ticketEvents, tickets, ticketSummaries } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { checkRateLimit, rateLimitKey, recordRateLimitFailure } from "../../auth-session";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { hasTrustedOrigin } from "../../request-security";
 import { readJsonBody } from "../../api-input";
 import { sealSecret } from "../../secret-key";
@@ -47,7 +47,10 @@ export async function POST(request: Request) {
 
     // Configuração (só administradores).
     if (action === "saveKey" || action === "removeKey" || action === "saveModel" || action === "setTestUrl") {
-      if (member.role !== "admin") return json({ error: "Só administradores configuram a IA." }, 403);
+      if (member.role !== "admin") {
+        await auditDenied(db, member, "Configurar a IA");
+        return json({ error: "Só administradores configuram a IA." }, 403);
+      }
       if (action === "saveKey") {
         const key = String(body.key ?? "").trim();
         if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) return json({ error: "Isso não parece uma chave da Anthropic (começa com sk-ant-)." }, 400);

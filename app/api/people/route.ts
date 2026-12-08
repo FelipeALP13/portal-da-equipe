@@ -2,7 +2,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { items, members, teamMembers, teams } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
+import type { AuditValues } from "../../audit-change";
 import { hasTrustedOrigin } from "../../request-security";
 import { cleanPhone, cleanText, isTeamColor, normalizeMembership } from "../../teams";
 import { readJsonBody } from "../../api-input";
@@ -46,6 +47,14 @@ export async function GET() {
   }
 }
 
+/** Retrato de um time para o histórico: nome, descrição, cor e quem faz parte (com a liderança). */
+async function teamValues(db: ReturnType<typeof getDb>, teamId: number): Promise<AuditValues | null> {
+  const [team] = await db.select().from(teams).where(eq(teams.id, teamId)).limit(1);
+  if (!team) return null;
+  const people = await db.select({ name: members.name, isLead: teamMembers.isLead }).from(teamMembers).innerJoin(members, eq(members.id, teamMembers.memberId)).where(eq(teamMembers.teamId, teamId));
+  return { Nome: team.name, "Descrição": team.description, Cor: team.color, Integrantes: people.map((row) => row.name).sort().join(", "), "Liderança": people.filter((row) => row.isLead).map((row) => row.name).sort().join(", ") };
+}
+
 export async function POST(request: Request) {
   try {
     if (!hasTrustedOrigin(request)) return json({ error: "Origem da solicitação não autorizada." }, 403);
@@ -56,11 +65,14 @@ export async function POST(request: Request) {
     const body = await readJsonBody(request);
     if (body instanceof Response) return body;
     const action = String(body.action ?? "");
-    const audit = (action: string, targetId: number, details: string) => writeAudit(db, { actorUserId: member.userId, actorName: member.name, action, targetType: "team", targetId, details }).catch((error) => console.error("audit log failed", error));
+    const audit = (action: string, targetId: number, details: string, before: AuditValues | null = null, after: AuditValues | null = null, targetType = "team") => writeAudit(db, { actorUserId: member.userId, actorName: member.name, action, targetType, targetId, details, before, after }).catch((error) => console.error("audit log failed", error));
 
     if (action === "updatePerson") {
       const personId = Number(body.memberId);
-      if (personId !== member.id && !isAdmin) return json({ error: "Você só pode editar o seu próprio perfil." }, 403);
+      if (personId !== member.id && !isAdmin) {
+        await auditDenied(db, member, "Editar o perfil de outra pessoa");
+        return json({ error: "Você só pode editar o seu próprio perfil." }, 403);
+      }
       const [person] = await db.select({ id: members.id }).from(members).where(eq(members.id, personId)).limit(1);
       if (!person) return json({ error: "Pessoa não encontrada." }, 404);
       const changes: Partial<typeof members.$inferInsert> = { jobTitle: cleanText(body.jobTitle, 60), phone: cleanPhone(body.phone) };
@@ -90,7 +102,10 @@ export async function POST(request: Request) {
       return json({ ok: true });
     }
 
-    if (!isAdmin) return json({ error: "Somente administradores podem gerenciar os times." }, 403);
+    if (!isAdmin) {
+      await auditDenied(db, member, "Gerenciar times");
+      return json({ error: "Somente administradores podem gerenciar os times." }, 403);
+    }
 
     if (action === "saveTeam") {
       const teamId = Number(body.teamId) || 0;
@@ -101,13 +116,14 @@ export async function POST(request: Request) {
       const activeIds = new Set((await db.select({ id: members.id }).from(members).where(eq(members.active, true))).map((row) => row.id));
       const membership = normalizeMembership(body.members, activeIds);
       const values = { name, color, description: cleanText(body.description, 200) };
+      const before = teamId ? await teamValues(db, teamId) : null;
       const [team] = teamId
         ? await db.update(teams).set(values).where(eq(teams.id, teamId)).returning()
         : await db.insert(teams).values(values).returning();
       if (!team) return json({ error: "Time não encontrado." }, 404);
       await db.delete(teamMembers).where(eq(teamMembers.teamId, team.id));
       if (membership.length) await db.insert(teamMembers).values(membership.map((row) => ({ teamId: team.id, ...row })));
-      await audit(teamId ? "team_updated" : "team_created", team.id, `${name}: ${membership.length} integrantes`);
+      await audit(teamId ? "team_updated" : "team_created", team.id, `${name}: ${membership.length} integrantes`, before, await teamValues(db, team.id));
       return json({ team }, teamId ? 200 : 201);
     }
 
@@ -116,9 +132,10 @@ export async function POST(request: Request) {
       // O estoque da Copa é por time: com itens, apagar o time deixaria o estoque sem dono.
       const [stockItem] = await db.select({ id: items.id }).from(items).where(eq(items.teamId, teamId)).limit(1);
       if (stockItem) return json({ error: "Este time tem itens no estoque da Copa. Exclua os itens do estoque dele antes de excluir o time." }, 409);
+      const before = await teamValues(db, teamId);
       const [deleted] = await db.delete(teams).where(eq(teams.id, teamId)).returning();
       if (!deleted) return json({ error: "Time não encontrado." }, 404);
-      await audit("team_deleted", deleted.id, deleted.name);
+      await audit("team_deleted", deleted.id, deleted.name, before);
       return json({ ok: true });
     }
 

@@ -26,9 +26,13 @@ const expires = new Date(Date.now() + 3600000).toISOString();
 const now = new Date().toISOString();
 
 function cleanup() {
+  sql(`delete from time_entries where note = '${MARK}';`);
+  sql(`delete from tasks where title = '${MARK}';`);
+  sql(`delete from teams where name = '${MARK}';`);
   sql(`delete from client_systems where name = '${MARK}';`);
   sql(`delete from goals where title = '${MARK}';`);
   sql(`delete from members where user_id like '${MARK}-%';`);
+  sql(`delete from audit_logs where actor_user_id like '${MARK}-%';`);
 }
 
 const results = [];
@@ -71,6 +75,12 @@ try {
   // Só administradores (vale para leitura e membro).
   for (const who of ["viewer", "member"]) {
     await expectStatus("ver histórico e cópias", who, "GET", "/api/admin", null, 403);
+    await expectStatus("ver a visão geral da administração", who, "GET", "/api/admin?view=overview", null, 403);
+    await expectStatus("ver o rascunho da marca", who, "GET", "/api/brand?manage=1", null, 403);
+    await expectStatus("publicar a marca", who, "POST", "/api/brand", { action: "publish" }, 403);
+    await expectStatus("mudar os prazos de SLA", who, "POST", "/api/admin", { action: "saveTicketRules", rules: {} }, 403);
+    await expectStatus("mudar os tipos de chamado", who, "POST", "/api/admin", { action: "saveTicketTypes", types: [] }, 403);
+    await expectStatus("restaurar versão da marca", who, "POST", "/api/brand", { action: "restore", versionId: "x" }, 403);
     await expectStatus("baixar cópia de segurança", who, "POST", "/api/admin", { action: "backup" }, 403);
     await expectStatus("adicionar usuário", who, "POST", "/api/inventory", { action: "addMember", name: "x" }, 403);
     await expectStatus("mudar permissão", who, "POST", "/api/inventory", { action: "updateMemberRole", userId: "x", role: "admin" }, 403);
@@ -190,6 +200,49 @@ try {
     const leaked = detail.systems?.find((entry) => entry.id === system.id);
     results.push({ ok: Boolean(leaked) && leaked.username === null && leaked.canSeeLogin === false, label: "usuário do acesso escondido de quem não é do time", who: "member", got: leaked ? `username=${leaked.username}` : "não listado", expected: "username=null" });
   }
+
+  // Auditoria: a tentativa barrada fica registrada (uma vez só, mesmo repetida) e ninguém apaga o histórico.
+  await expectStatus("abrir a Administração de novo", "member", "GET", "/api/admin?view=audit", null, 403);
+  const [{ results: [denials] }] = sql(`select count(*) as total from audit_logs where action = 'access_denied' and result = 'denied' and actor_user_id = '${MARK}-member' and details = 'Abrir a Administração';`);
+  results.push({ ok: denials.total === 1, label: "tentativa barrada registrada uma vez", who: "member", got: String(denials.total), expected: "1" });
+  for (const method of ["DELETE", "PUT", "PATCH"]) await expectStatus(`alterar o histórico por ${method}`, "member", method, "/api/admin", null, [401, 403, 404, 405]);
+
+  // Horas por período: quem não é líder nem administrador não recebe o nome nem a anotação de outra pessoa.
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  sql(`insert into tasks (title) values ('${MARK}');`);
+  sql(`insert into time_entries (task_id, member_id, member_name, work_date, hours, note) select id, ${people.viewer.id}, 'Teste viewer', '${day}', 1, '${MARK}' from tasks where title = '${MARK}';`);
+  const period = async (who) => {
+    // Mesma folga do expectStatus: o servidor local pode derrubar a conexão logo depois de o teste gravar no banco.
+    const send = () => fetch(`${BASE}/api/time-entries?from=${day}&to=${day}`, { headers: { Cookie: `estoque_session=${people[who].token}` } });
+    const response = await send().catch(async () => { await new Promise((resolve) => setTimeout(resolve, 2000)); return send(); });
+    const entry = ((await response.json()).entries ?? []).find((row) => row.hours === 1 && row.workDate === day && (row.note === MARK || row.note === ""));
+    return entry ? `${entry.memberName || "sem nome"} / ${entry.note || "sem anotação"}` : "nada";
+  };
+  const expect = (label, who, got, wanted) => results.push({ ok: got === wanted, label, who, got, expected: wanted });
+  expect("horas do período sem nome de outra pessoa", "member", await period("member"), "sem nome / sem anotação");
+
+  // Encaminhamentos (Painel › Modo Daily): criar e editar só administrador ou líder; o responsável muda a situação.
+  const [{ results: [record] }] = sql(`select id from tasks where title = '${MARK}';`);
+  const followup = { action: "followup_create", taskId: record.id, text: MARK, responsibleId: people.member.id, dueDate: day };
+  await expectStatus("ler encaminhamentos sem login", null, "GET", "/api/standups?followups=1", null, 401);
+  await expectStatus("ler encaminhamentos", "viewer", "GET", "/api/standups?followups=1", null, 200);
+  await expectStatus("criar encaminhamento sem login", null, "POST", "/api/standups", followup, 401);
+  await expectStatus("criar encaminhamento (somente leitura)", "viewer", "POST", "/api/standups", followup, 403);
+  await expectStatus("criar encaminhamento sem ser líder", "member", "POST", "/api/standups", followup, 403);
+  sql(`insert into teams (name) values ('${MARK}');`);
+  sql(`insert into team_members (team_id, member_id, is_lead) select id, ${people.member.id}, 1 from teams where name = '${MARK}';`);
+  expect("horas do período com nome para líder de time", "member", await period("member"), `Teste viewer / ${MARK}`);
+  await expectStatus("criar encaminhamento de outra origem", "member", "POST", "/api/standups", followup, 403, { Origin: "https://exemplo.invalid" });
+  await expectStatus("criar encaminhamento sem registro", "member", "POST", "/api/standups", { ...followup, taskId: undefined }, 400);
+  await expectStatus("criar encaminhamento sem prazo", "member", "POST", "/api/standups", { ...followup, dueDate: "" }, 400);
+  await expectStatus("criar encaminhamento como líder", "member", "POST", "/api/standups", followup, 200);
+  const [{ results: [created] }] = sql(`select id from panel_followups where text = '${MARK}';`);
+  sql(`delete from team_members where member_id = ${people.member.id};`);
+  await expectStatus("responsável edita o texto sem ser líder", "member", "POST", "/api/standups", { action: "followup_update", id: created.id, text: "outro" }, 403);
+  await expectStatus("responsável conclui", "member", "POST", "/api/standups", { action: "followup_update", id: created.id, status: "done" }, 200);
+  await expectStatus("somente leitura reabre", "viewer", "POST", "/api/standups", { action: "followup_update", id: created.id, status: "open" }, 403);
+  const [{ results: [history] }] = sql(`select count(*) as total from panel_followup_events where followup_id = ${created.id};`);
+  expect("histórico do encaminhamento (criação e conclusão)", "member", String(history.total), "2");
 } finally {
   cleanup();
 }

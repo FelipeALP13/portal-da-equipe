@@ -33,6 +33,7 @@ import LifeBuoy from "lucide-react/icons/life-buoy";
 import BookOpen from "lucide-react/icons/book-open";
 import KnowledgeView, { type ArticleDraft } from "./knowledge-view";
 import AdminView from "./admin-view";
+import type { MemberAccess } from "./member-access";
 import HelpView from "./help-view";
 import PortalReportsView from "./portal-reports-view";
 import NewsDialog from "./news-dialog";
@@ -96,6 +97,12 @@ import { askConfirm } from "./confirm-dialog";
 /** Último estoque escolhido neste navegador (administradores e quem está em mais de um time). */
 const STOCK_TEAM_KEY = "portal.stockTeam";
 
+/** Volta a página e os quadros com rolagem própria da tela para o começo (o menu lateral fica como está). */
+function scrollScreenToTop() {
+  window.scrollTo({ top: 0, behavior: "instant" });
+  for (const element of document.querySelectorAll("main, main *")) if (element.scrollTop) element.scrollTop = 0;
+}
+
 export default function Home() {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
@@ -147,6 +154,8 @@ export default function Home() {
     setTab(next);
     setStockMenu(keepStock);
     setMobileMenu(false);
+    // Visão geral abre sempre do começo, mesmo quando já é a tela aberta.
+    if (next === "hub") requestAnimationFrame(scrollScreenToTop);
   }
   /** Abre a tela de um aviso; 1:1 e clima são abas de Avaliações e metas. */
   // Reportar problema: guarda a tela de onde a pessoa veio (vai junto do relato).
@@ -413,6 +422,8 @@ export default function Home() {
     { id: "new-report", label: "Reportar problema no Portal", hint: "Criar", keywords: "erro bug defeito sugestao melhoria problema sistema portal", icon: Bug, run: () => openReports(true) },
   ] : [];
   // O "+ Criar" não repete o que a tela aberta já cria com botão próprio (na Visão geral: demanda e chamado).
+  // Usuários: a mesma tabela em Pessoas › Acessos e em Administração › Usuários.
+  const memberAccess: MemberAccess = { members, currentUser, saving, onAddMember: () => setModal({ kind: "member" }), onEditMember: (member) => setModal({ kind: "member", member }), onDeleteMember: deleteMember, onUpdateRole: (userId, role) => void submit({ action: "updateMemberRole", userId, role }, "Permissão atualizada."), onUpdateActive: (userId, active) => void submit({ action: "updateMemberActive", userId, active }, active ? "Acesso reativado." : "Acesso desativado.") };
   const createHidden: string[] = tab === "hub" ? ["new-task", "new-ticket"] : tab === "tasks" ? ["new-task"] : tab === "tickets" ? ["new-ticket"] : tab === "agenda" ? ["new-event"] : tab === "requests" ? ["new-copa"] : tab === "portalReports" ? ["new-report"] : tab === "people" && subTab.people === "absences" ? ["new-absence"] : [];
   const createMenu = createActions.filter((action) => !createHidden.includes(action.id));
   const quickActions: QuickAction[] = [
@@ -435,7 +446,7 @@ export default function Home() {
     { id: "tour", label: "Ver o tour do Portal", hint: "Abrir", keywords: "ajuda como usar", icon: Sparkles, run: () => window.dispatchEvent(new Event(OPEN_TOUR_EVENT)) },
     ...(isAdmin ? [
       { id: "go-team", label: "Usuários e permissões", hint: "Ir para", keywords: "admin cadastrar usuario acesso senha", icon: UserCog, run: () => openAccess() },
-      { id: "go-admin", label: "Marca e segurança", hint: "Ir para", keywords: "logo cor backup historico", icon: ShieldCheck, run: () => go("admin") },
+      { id: "go-admin", label: "Administração", hint: "Ir para", keywords: "marca logo cor backup historico auditoria usuarios times permissoes jira", icon: ShieldCheck, run: () => go("admin") },
     ] : []),
   ];
 
@@ -479,7 +490,7 @@ export default function Home() {
   const activeKey = menuKeyFor(tab);
   const crumb = navSections.find((section) => section.items.some((item) => item.key === activeKey || item.children?.some((child) => child.key === activeKey)))?.label;
 
-  const screenTitle = tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Marca, histórico e cópia de segurança" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque";
+  const screenTitle = tab === "stock" ? "Estoque" : tab === "schedule" ? "Escala de atendimento" : tab === "tasks" ? "Demandas" : tab === "projects" ? "Projetos grandes" : tab === "panel" ? "Painel da liderança" :tab === "tickets" ? "Chamados internos" : tab === "knowledge" ? "Base de conhecimento" : tab === "admin" ? "Administração" : tab === "calendar" ? "Calendário" : tab === "agenda" ? "Minha agenda" : tab === "clients" ? "Clientes e sistemas" : tab === "reviews" ? "Avaliações e metas" : tab === "community" ? "Chat da equipe" : tab === "sprints" ? "Sprints e retrospectivas" :tab === "people" ? "Pessoas e times" :tab === "planning" ? "Planejamento do estoque" : tab === "requests" ? "Pedidos da Copa" : tab === "maintenance" ? "Manutenção do escritório" : tab === "reports" ? "Relatórios" : tab === "help" ? "Ajuda" : tab === "portalReports" ? "Problemas do Portal" : "Histórico do estoque";
 
   return (
     <CallProvider>
@@ -581,7 +592,7 @@ export default function Home() {
                 </div>
               )}
             </>
-          ) : tab === "schedule" ? <ScheduleView schedule={schedule} loading={loading} canEdit={permissions.manageSchedule} onNewTeam={() => setModal({ kind: "supportTeam" })} onEditTeam={(team) => setModal({ kind: "supportTeam", team })} onNewWeek={() => setModal({ kind: "supportWeek" })} onEditWeek={(week) => setModal({ kind: "supportWeek", week })} onGenerate={() => setModal({ kind: "generateWeeks" })} onScheduleChanged={() => void load(true)} /> :tab === "planning" ? <PlanningView items={items} loading={loading} shopping={shopping} upcoming={upcomingStock} coverDays={coverDays} onCoverDays={setCoverDays} today={stockToday} onTrip={permissions.registerPurchases ? () => setTrip(true) : undefined} /> : tab === "requests" ? <CopaRequestsView stockTeamId={stockTeamId} items={items} onStockChanged={() => void load(true)} /> : tab === "maintenance" ? <MaintenanceView /> : tab === "reports" ? <ReportsView stockTeamId={stockTeamId} /> : tab === "tasks" ? <TasksView openRequest={taskToOpen} onOpenRequestHandled={clearTaskToOpen} createRequest={newTaskRequest} onCreateRequestHandled={clearNewTaskRequest} /> : tab === "people" ? <PeopleView key={`${personSearch}-${subTab.key}`} initialSearch={personSearch} initialTab={subTab.people} access={isAdmin ? { members, currentUser, saving, onAddMember: () => setModal({ kind: "member" }), onEditMember: (member) => setModal({ kind: "member", member }), onDeleteMember: deleteMember, onUpdateRole: (userId, role) => void submit({ action: "updateMemberRole", userId, role }, "Permissão atualizada."), onUpdateActive: (userId, active) => void submit({ action: "updateMemberActive", userId, active }, active ? "Acesso reativado." : "Acesso desativado.") } : undefined} /> : tab === "projects" ? <ProjectsView onOpenTask={openTask} openRequest={projectToOpen} onOpenRequestHandled={clearProjectToOpen} /> : tab === "panel" ? <LeadershipView onOpenTask={openTask} onOpenProjects={() => setTab("projects")} /> : tab === "tickets" ? <TicketsView openRequest={ticketToOpen} onOpenRequestHandled={clearTicketToOpen} createRequest={newTicketRequest} onCreateRequestHandled={clearNewTicketRequest} onOpenTask={openTask} onOpenArticle={(articleId) => openKnowledge({ articleId })} onSaveSolution={(draft) => openKnowledge({ draft })} /> : tab === "clients" ? <ClientsArea key={subTab.key} initialTab={subTab.clients} onOpenTask={openTask} onOpenTicket={openTicket} /> : tab === "sprints" ? <SprintsView onOpenTask={openTask} /> : tab === "reviews" ? <ReviewsView key={reviewsTab.key} initialTab={reviewsTab.tab} /> : tab === "community" ? <CommunityView key={communityTab.key} openChannel={communityTab.channel} /> : tab === "agenda" ? <AgendaView openRequest={eventToOpen} onOpenRequestHandled={clearEventToOpen} /> : tab === "calendar" ? <CalendarView schedule={schedule} onOpenTask={openTask} onOpenEvent={openAgenda} onOpenProject={(id) => { setTab("projects"); setProjectToOpen(id); }} /> : tab === "admin" && isAdmin ? <AdminView /> : tab === "knowledge" ? <KnowledgeView openRequest={articleToOpen} draft={articleDraft} onRequestHandled={clearArticleRequest} onOpenTicket={openTicket} /> : tab === "help" ? <HelpView /> : tab === "portalReports" ? <PortalReportsView screen={reportScreen} /> : <HistoryView movements={movements} loading={loading} />}
+          ) : tab === "schedule" ? <ScheduleView schedule={schedule} loading={loading} canEdit={permissions.manageSchedule} onNewTeam={() => setModal({ kind: "supportTeam" })} onEditTeam={(team) => setModal({ kind: "supportTeam", team })} onNewWeek={() => setModal({ kind: "supportWeek" })} onEditWeek={(week) => setModal({ kind: "supportWeek", week })} onGenerate={() => setModal({ kind: "generateWeeks" })} onScheduleChanged={() => void load(true)} /> :tab === "planning" ? <PlanningView items={items} loading={loading} shopping={shopping} upcoming={upcomingStock} coverDays={coverDays} onCoverDays={setCoverDays} today={stockToday} onTrip={permissions.registerPurchases ? () => setTrip(true) : undefined} /> : tab === "requests" ? <CopaRequestsView stockTeamId={stockTeamId} items={items} onStockChanged={() => void load(true)} /> : tab === "maintenance" ? <MaintenanceView /> : tab === "reports" ? <ReportsView stockTeamId={stockTeamId} /> : tab === "tasks" ? <TasksView openRequest={taskToOpen} onOpenRequestHandled={clearTaskToOpen} createRequest={newTaskRequest} onCreateRequestHandled={clearNewTaskRequest} /> : tab === "people" ? <PeopleView key={`${personSearch}-${subTab.key}`} initialSearch={personSearch} initialTab={subTab.people} access={isAdmin ? memberAccess : undefined} /> : tab === "projects" ? <ProjectsView onOpenTask={openTask} openRequest={projectToOpen} onOpenRequestHandled={clearProjectToOpen} /> : tab === "panel" ? <LeadershipView onOpenTask={openTask} onOpenTicket={openTicket} onOpenProjects={() => setTab("projects")} /> : tab === "tickets" ? <TicketsView openRequest={ticketToOpen} onOpenRequestHandled={clearTicketToOpen} createRequest={newTicketRequest} onCreateRequestHandled={clearNewTicketRequest} onOpenTask={openTask} onOpenArticle={(articleId) => openKnowledge({ articleId })} onSaveSolution={(draft) => openKnowledge({ draft })} /> : tab === "clients" ? <ClientsArea key={subTab.key} initialTab={subTab.clients} onOpenTask={openTask} onOpenTicket={openTicket} /> : tab === "sprints" ? <SprintsView onOpenTask={openTask} /> : tab === "reviews" ? <ReviewsView key={reviewsTab.key} initialTab={reviewsTab.tab} /> : tab === "community" ? <CommunityView key={communityTab.key} openChannel={communityTab.channel} /> : tab === "agenda" ? <AgendaView openRequest={eventToOpen} onOpenRequestHandled={clearEventToOpen} /> : tab === "calendar" ? <CalendarView schedule={schedule} onOpenTask={openTask} onOpenEvent={openAgenda} onOpenProject={(id) => { setTab("projects"); setProjectToOpen(id); }} /> : tab === "admin" && isAdmin ? <AdminView access={memberAccess} /> : tab === "knowledge" ? <KnowledgeView openRequest={articleToOpen} draft={articleDraft} onRequestHandled={clearArticleRequest} onOpenTicket={openTicket} /> : tab === "help" ? <HelpView /> : tab === "portalReports" ? <PortalReportsView screen={reportScreen} /> : <HistoryView movements={movements} loading={loading} />}
         </section>
       </main>
       <BottomBar activeKey={tab} counts={navCounts} onMenu={() => setMobileMenu(true)} onGo={(key) => { setMobileMenu(false); if (key === "tickets") openTicket(); else if (key === "tasks") go("tasks"); else go(key); }} />

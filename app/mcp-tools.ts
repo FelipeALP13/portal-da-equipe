@@ -10,7 +10,8 @@ import * as inventoryRoute from "./api/inventory/route";
 import * as searchRoute from "./api/search/route";
 import * as reportsRoute from "./api/portal-reports/route";
 import { taskStatusLabels, taskStatuses, taskPriorityLabels, type TaskPriority } from "./tasks";
-import { ticketCode, ticketStatusLabels, ticketStatuses, ticketTypeLabels, ticketTypes, ticketUrgencies, ticketUrgencyLabels } from "./tickets";
+import { ticketCode, ticketStatusLabels, ticketStatuses, ticketUrgencies, ticketUrgencyLabels } from "./tickets";
+import { selectableTypes, typeLabels, type TypeRule } from "./ticket-types";
 import { dayInput, demandId, findTicket, statusWords, typeWords, urgencyWords, word } from "./mcp-input";
 
 type Handler = (request: Request) => Promise<Response> | Response;
@@ -59,13 +60,16 @@ function byName<T extends { id: number; name: string }>(list: readonly T[], name
 
 const priorityByWord: Record<string, TaskPriority> = { critica: 1, alta: 2, media: 3, baixa: 4, sem: 0, nenhuma: 0 };
 
-type TicketRow = { id: number; title: string; description: string; status: keyof typeof ticketStatusLabels; urgency: keyof typeof ticketUrgencyLabels; type: keyof typeof ticketTypeLabels; client: string; teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; createdAt: string; commentCount: number; source: string; externalKey: string | null };
-type TicketsData = { tickets: TicketRow[]; members: { id: number; name: string }[]; teams: { id: number; name: string }[] };
+type TicketRow = { id: number; title: string; description: string; status: keyof typeof ticketStatusLabels; urgency: keyof typeof ticketUrgencyLabels; type: string; client: string; teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; createdAt: string; commentCount: number; source: string; externalKey: string | null };
+type TicketsData = { tickets: TicketRow[]; members: { id: number; name: string }[]; teams: { id: number; name: string }[]; types: TypeRule[] };
+
+/** Palavras aceitas para o tipo: as de sempre mais o nome de cada tipo ativo da empresa. */
+const typeOptions = (data: TicketsData): Record<string, string> => ({ ...typeWords, ...Object.fromEntries(selectableTypes(data.types).map((rule) => [rule.label, rule.key])) });
 
 function ticketSummary(ticket: TicketRow, data: TicketsData) {
   return {
     codigo: ticketCode(ticket.id), id: ticket.id, titulo: ticket.title, status: ticketStatusLabels[ticket.status] ?? ticket.status,
-    urgencia: ticketUrgencyLabels[ticket.urgency] ?? ticket.urgency, tipo: ticketTypeLabels[ticket.type] ?? ticket.type, cliente: ticket.client || null,
+    urgencia: ticketUrgencyLabels[ticket.urgency] ?? ticket.urgency, tipo: typeLabels(data.types)[ticket.type] ?? ticket.type, cliente: ticket.client || null,
     time: data.teams.find((team) => team.id === ticket.teamId)?.name ?? null, aberto_por: ticket.requesterName,
     atendente: data.members.find((person) => person.id === ticket.assigneeId)?.name ?? null, chave_jira: ticket.externalKey,
   };
@@ -227,13 +231,13 @@ export const tools: Tool[] = [
     description: "Abre um chamado interno para um time (ex.: Suporte, Desenvolvimento).",
     inputSchema: { type: "object", properties: {
       titulo: { type: "string" }, time: { type: "string", description: "Nome do time que recebe." }, descricao: { type: "string" },
-      tipo: { type: "string", enum: [...ticketTypes] }, urgencia: { type: "string", enum: [...ticketUrgencies] }, cliente: { type: "string" },
+      tipo: { type: "string", description: "Tipo do chamado, pelo nome (ex.: Bug, Dúvida)." }, urgencia: { type: "string", enum: [...ticketUrgencies] }, cliente: { type: "string" },
     }, required: ["titulo", "time"] },
     run: async (args, ctx) => {
       // Confere tudo antes de gravar: nada é trocado por um padrão sem avisar.
-      const type = word(args.tipo, typeWords, "o tipo") ?? "question";
       const urgency = word(args.urgencia, urgencyWords, "a urgência") ?? "normal";
       const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const type = word(args.tipo, typeOptions(data), "o tipo") ?? "question";
       const team = byName(data.teams, args.time, "time");
       const result = await call<{ ticket: TicketRow }>(ctx, "/api/tickets", "POST", {
         action: "createTicket", title: str(args.titulo, 200), description: str(args.descricao, 5000), teamId: team.id, type, urgency, client: str(args.cliente, 80),
@@ -257,15 +261,15 @@ export const tools: Tool[] = [
     description: "Muda um chamado: status, urgência, tipo, time responsável ou responsável (conforme as regras do Portal).",
     inputSchema: { type: "object", properties: {
       id: { type: "string", description: "CH-123, só o número, ou a chave do Jira." },
-      status: { type: "string", enum: [...ticketStatuses] }, urgencia: { type: "string", enum: [...ticketUrgencies] }, tipo: { type: "string", enum: [...ticketTypes] },
+      status: { type: "string", enum: [...ticketStatuses] }, urgencia: { type: "string", enum: [...ticketUrgencies] }, tipo: { type: "string", description: "Tipo do chamado, pelo nome." },
       time: { type: "string", description: "Nome do time que passa a atender." },
       responsavel: { type: "string", description: "Nome da pessoa, 'eu' ou 'ninguem'." },
     }, required: ["id"] },
     run: async (args, ctx) => {
       const status = word(args.status, statusWords, "o status");
       const urgency = word(args.urgencia, urgencyWords, "a urgência");
-      const type = word(args.tipo, typeWords, "o tipo");
       const data = await call<TicketsData>(ctx, "/api/tickets", "GET");
+      const type = word(args.tipo, typeOptions(data), "o tipo");
       const ticket = findTicket(data.tickets, args.id);
       const wanted: Json = {};
       if (status) wanted.status = status;

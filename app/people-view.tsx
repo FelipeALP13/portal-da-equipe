@@ -49,10 +49,10 @@ async function post(payload: Record<string, unknown>) {
 const fold = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR");
 
 /** `access` só vem para administradores: liga a aba Acessos, "Adicionar membro" e o botão de acesso em cada pessoa. */
-export default function PeopleView({ initialSearch = "", initialTab = "people", access }: { initialSearch?: string; initialTab?: "people" | "assets" | "absences" | "access"; access?: MemberAccess }) {
+export default function PeopleView({ initialSearch = "", initialTab = "people", access, only }: { initialSearch?: string; initialTab?: "people" | "assets" | "absences" | "access"; access?: MemberAccess; only?: "access" | "teams" }) {
   const [data, setData] = useState<PeopleData | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"people" | "teams" | "absences" | "onboarding" | "assets" | "access">(initialTab);
+  const [tab, setTab] = useState<"people" | "teams" | "absences" | "onboarding" | "assets" | "access">(only ?? initialTab);
   const [accessLayout, setAccessLayout] = useStoredLayout("portal.users.layout", "list");
   const { absences } = useAbsences();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -113,14 +113,14 @@ export default function PeopleView({ initialSearch = "", initialTab = "people", 
 
   return <div className="people-page">
     <div className="people-toolbar">
-      <div className="tasks-scope" role="tablist" aria-label="Seções">
+      {!only && <div className="tasks-scope" role="tablist" aria-label="Seções">
         <button role="tab" aria-selected={tab === "people"} className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>Pessoas <b className="count">{data.people.filter((person) => person.active).length}</b></button>
         <button role="tab" aria-selected={tab === "teams"} className={tab === "teams" ? "active" : ""} onClick={() => setTab("teams")}>Times <b className="count">{data.teams.length}</b></button>
         <button role="tab" aria-selected={tab === "absences"} className={tab === "absences" ? "active" : ""} onClick={() => setTab("absences")}>Férias e ausências{absences.some((absence) => absence.startDate <= today && absence.endDate >= today) && <b className="count">{new Set(absences.filter((absence) => absence.startDate <= today && absence.endDate >= today).map((absence) => absence.memberId)).size}</b>}</button>
         <button role="tab" aria-selected={tab === "onboarding"} className={tab === "onboarding" ? "active" : ""} onClick={() => setTab("onboarding")}>Integração</button>
         <button role="tab" aria-selected={tab === "assets"} className={tab === "assets" ? "active" : ""} onClick={() => setTab("assets")}>Equipamentos</button>
         {access && <button role="tab" aria-selected={tab === "access"} className={tab === "access" ? "active" : ""} onClick={() => setTab("access")}>Acessos <b className="count" title="Usuários cadastrados, contando os desativados">{access.members.length}</b></button>}
-      </div>
+      </div>}
       {tab === "absences" || tab === "onboarding" || tab === "assets" ? null : tab === "people" || tab === "access" ? <>
         <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome, cargo ou e-mail" /></label>
         <select aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}>

@@ -4,7 +4,7 @@
 
 ## Entrar no Portal
 
-1. Abra o endereço do Portal no navegador (computador ou celular). A tela de entrada aparece com a luz apagada.
+1. Abra o endereço do Portal no navegador (computador ou celular). A tela de entrada aparece com a luz apagada. O administrador pode mudar os textos e as cores dela, ou tirar o abajur; sem abajur, o formulário já aparece.
 2. **Puxe a corrente** do abajur (arraste para baixo, clique nela ou, pelo teclado, selecione-a e aperte Enter). A luz acende e o formulário aparece.
 3. Digite o **Usuário** e a **Senha** que o administrador cadastrou para você.
 4. Clique em **Entrar**.

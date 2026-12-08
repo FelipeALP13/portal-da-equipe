@@ -19,11 +19,60 @@ export type Brand = {
   iconKey: string | null;
   iconSmallKey: string | null;
   updatedAt: string | null;
+  /** Logo para fundos escuros (tema escuro e tela de entrada); sem ele, vale o principal. */
+  logoDarkKey: string | null;
+  /** Ícone da aba do navegador; sem ele, vale o logo. */
+  faviconKey: string | null;
+  /** Nome comercial ou razão social, mostrado no rodapé. */
+  tradeName: string;
+  /** Descrição do Portal (aba do navegador, link compartilhado e aplicativo instalado). */
+  description: string;
+  supportEmail: string;
+  supportPhone: string;
+  supportUrl: string;
+  siteUrl: string;
+  footerText: string;
+  /** Mostra "Feito com Portal da Equipe" no rodapé. */
+  poweredBy: boolean;
+  // Aparência. Cor vazia = a padrão do Portal.
+  bgLight: string; surfaceLight: string; bgDark: string; surfaceDark: string;
+  successColor: string; warningColor: string; dangerColor: string;
+  fontBody: FontKey; fontTitle: FontKey; radius: RadiusKey;
+  // Tela de entrada. Texto vazio = o padrão.
+  loginColor: string; loginBackground: string; loginImageKey: string | null;
+  loginTitle: string; loginHighlight: string; loginText: string; loginNote: string;
+  /** Mostra o abajur; sem ele, o formulário já aparece. */
+  loginLamp: boolean;
+  /** Título da entrada com letra serifada (padrão) ou a mesma dos títulos. */
+  loginSerif: boolean;
 };
 
-export const DEFAULT_BRAND: Brand = { name: "Portal da Equipe", shortName: "Portal", tagline: "Sistema interno", color: DEFAULT_BRAND_COLOR, logoKey: null, iconKey: null, iconSmallKey: null, updatedAt: null };
+/** Só fontes que já vão junto do Portal (nada é baixado de fora). */
+export const FONTS = {
+  inter: { label: "Inter", css: '"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif' },
+  outfit: { label: "Outfit", css: '"Outfit Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif' },
+  space: { label: "Space Grotesk", css: '"Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif' },
+  system: { label: "Do aparelho", css: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+} as const;
+export type FontKey = keyof typeof FONTS;
+export const RADII = { square: "Retos", default: "Padrão", round: "Bem arredondados" } as const;
+export type RadiusKey = keyof typeof RADII;
+export const BRAND_COLORS = ["bgLight", "surfaceLight", "bgDark", "surfaceDark", "successColor", "warningColor", "dangerColor", "loginColor", "loginBackground"] as const;
+export type BrandColor = (typeof BRAND_COLORS)[number];
+export const LOGIN_TEXTS = ["loginTitle", "loginHighlight", "loginText", "loginNote"] as const;
+export type LoginText = (typeof LOGIN_TEXTS)[number];
+export const LOGIN_DEFAULTS = { loginTitle: "Bem-vindo de volta.", loginHighlight: "A luz está acesa.", loginText: "", loginNote: "As senhas são protegidas e nunca aparecem para outros usuários." };
 
-export const BRAND_LIMITS = { name: 40, shortName: 16, tagline: 40 };
+export const DEFAULT_BRAND: Brand = { name: "Portal da Equipe", shortName: "Portal", tagline: "Sistema interno", color: DEFAULT_BRAND_COLOR, logoKey: null, iconKey: null, iconSmallKey: null, updatedAt: null, logoDarkKey: null, faviconKey: null, tradeName: "", description: "", supportEmail: "", supportPhone: "", supportUrl: "", siteUrl: "", footerText: "", poweredBy: false, bgLight: "", surfaceLight: "", bgDark: "", surfaceDark: "", successColor: "", warningColor: "", dangerColor: "", fontBody: "inter", fontTitle: "outfit", radius: "default", loginColor: "", loginBackground: "", loginImageKey: null, loginTitle: "", loginHighlight: "", loginText: "", loginNote: "", loginLamp: true, loginSerif: true };
+
+export const BRAND_LIMITS = { name: 40, shortName: 16, tagline: 40, tradeName: 60, description: 200, supportEmail: 80, supportPhone: 30, supportUrl: 200, siteUrl: 200, footerText: 120, loginTitle: 40, loginHighlight: 40, loginText: 160, loginNote: 160 };
+/** Textos opcionais, na ordem em que a tela mostra. */
+export const BRAND_TEXTS = ["tradeName", "description", "supportEmail", "supportPhone", "supportUrl", "siteUrl", "footerText"] as const;
+export type BrandText = (typeof BRAND_TEXTS)[number];
+
+/** Só endereços http e https viram link. */
+export const isWebUrl = (value: string) => { try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; } };
+const isEmail = (value: string) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
 export const BRAND_PRESETS = ["#2f6fed", "#0f766e", "#15803d", "#7c3aed", "#c2410c", "#be123c", "#0369a1", "#334155"];
 
 export const isHexColor = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
@@ -45,16 +94,60 @@ export function parseBrand(raw: string | null | undefined): Brand {
     iconKey: isBrandLogoKey(data.iconKey) ? data.iconKey : null,
     iconSmallKey: isBrandLogoKey(data.iconSmallKey) ? data.iconSmallKey : null,
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null,
+    logoDarkKey: isBrandLogoKey(data.logoDarkKey) ? data.logoDarkKey : null,
+    faviconKey: isBrandLogoKey(data.faviconKey) ? data.faviconKey : null,
+    ...(Object.fromEntries(BRAND_TEXTS.map((key) => [key, clean(data[key], BRAND_LIMITS[key])])) as Record<BrandText, string>),
+    poweredBy: data.poweredBy === true,
+    ...(Object.fromEntries(BRAND_COLORS.map((key) => [key, isHexColor(data[key]) ? (data[key] as string).toLowerCase() : ""])) as Record<BrandColor, string>),
+    fontBody: typeof data.fontBody === "string" && Object.hasOwn(FONTS, data.fontBody) ? data.fontBody as FontKey : DEFAULT_BRAND.fontBody,
+    fontTitle: typeof data.fontTitle === "string" && Object.hasOwn(FONTS, data.fontTitle) ? data.fontTitle as FontKey : DEFAULT_BRAND.fontTitle,
+    radius: typeof data.radius === "string" && Object.hasOwn(RADII, data.radius) ? data.radius as RadiusKey : DEFAULT_BRAND.radius,
+    loginImageKey: isBrandLogoKey(data.loginImageKey) ? data.loginImageKey : null,
+    ...(Object.fromEntries(LOGIN_TEXTS.map((key) => [key, clean(data[key], BRAND_LIMITS[key])])) as Record<LoginText, string>),
+    loginLamp: data.loginLamp !== false,
+    loginSerif: data.loginSerif !== false,
   };
 }
 
+// Cores de texto fixas do Portal, usadas para conferir se um fundo escolhido continua legível.
+const READABLE = {
+  light: { text: "#10151c", muted: "#5a6472" },
+  dark: { text: "#dae0ea", muted: "#b5bbc5" },
+};
+const SURFACES: [BrandColor, "light" | "dark", string][] = [["bgLight", "light", "O fundo do tema claro"], ["surfaceLight", "light", "Os cartões do tema claro"], ["bgDark", "dark", "O fundo do tema escuro"], ["surfaceDark", "dark", "Os cartões do tema escuro"]];
+const STATUS: [BrandColor, string][] = [["successColor", "A cor de sucesso"], ["warningColor", "A cor de alerta"], ["dangerColor", "A cor de erro"]];
+
+/** Escolhas que deixariam o texto difícil de ler. Vazio = pode publicar. */
+export function contrastProblems(input: Partial<Record<BrandColor, unknown>>) {
+  const problems: string[] = [];
+  for (const [key, theme, label] of SURFACES) {
+    const value = input[key];
+    if (isHexColor(value) && (contrast(READABLE[theme].text, value) < 7 || contrast(READABLE[theme].muted, value) < 4.5)) problems.push(`${label} deixaria o texto difícil de ler. Escolha um tom ${theme === "light" ? "mais claro" : "mais escuro"}.`);
+  }
+  for (const [key, label] of STATUS) {
+    const value = input[key];
+    if (isHexColor(value) && contrast("#ffffff", value) < 4.5) problems.push(`${label} é clara demais para texto. Escolha um tom mais escuro.`);
+  }
+  if (isHexColor(input.loginColor) && contrast("#ffffff", input.loginColor) < 3) problems.push("A cor da tela de entrada é clara demais para o texto do botão. Escolha um tom mais escuro.");
+  const login = input.loginBackground;
+  if (isHexColor(login) && contrast("#f2f6ff", login) < 7) problems.push("O fundo da tela de entrada precisa ser escuro, porque os textos de lá são claros.");
+  return problems;
+}
+
 /** Confere o que veio da tela antes de salvar. Devolve a mensagem do problema ou null. */
-export function brandInputError(input: { name?: unknown; shortName?: unknown; tagline?: unknown; color?: unknown }) {
+export function brandInputError(input: Partial<Record<"name" | "shortName" | "tagline" | "color" | BrandText | BrandColor | LoginText, unknown>>) {
   if (clean(input.name, 200).length < 2) return "Informe o nome do sistema (pelo menos 2 letras).";
   if (clean(input.name, 200).length > BRAND_LIMITS.name) return `O nome pode ter até ${BRAND_LIMITS.name} caracteres.`;
   if (clean(input.shortName, 200).length > BRAND_LIMITS.shortName) return `O nome curto pode ter até ${BRAND_LIMITS.shortName} caracteres.`;
   if (clean(input.tagline, 200).length > BRAND_LIMITS.tagline) return `A frase pode ter até ${BRAND_LIMITS.tagline} caracteres.`;
   if (!isHexColor(input.color)) return "Escolha uma cor válida.";
+  for (const key of BRAND_TEXTS) if (clean(input[key], 1000).length > BRAND_LIMITS[key]) return `Um dos textos passou do limite de ${BRAND_LIMITS[key]} caracteres.`;
+  for (const key of LOGIN_TEXTS) if (clean(input[key], 1000).length > BRAND_LIMITS[key]) return `Um texto da tela de entrada passou de ${BRAND_LIMITS[key]} caracteres.`;
+  const unreadable = contrastProblems(input);
+  if (unreadable.length) return unreadable[0];
+  const email = clean(input.supportEmail, 200), support = clean(input.supportUrl, 400), site = clean(input.siteUrl, 400);
+  if (email && !isEmail(email)) return "O e-mail de suporte não parece válido.";
+  if ((support && !isWebUrl(support)) || (site && !isWebUrl(site))) return "Os endereços precisam começar com http:// ou https://.";
   return null;
 }
 
@@ -144,6 +237,35 @@ export function brandCss(color: string) {
   return `html:root{${block(light)}}html[data-theme="dark"]:root{${block(dark)}}`;
 }
 
+/** Cor da marca mais as escolhas de aparência. Tudo no padrão = nenhum CSS. */
+export function themeCss(brand: Pick<Brand, "color" | "bgLight" | "surfaceLight" | "bgDark" | "surfaceDark" | "successColor" | "warningColor" | "dangerColor" | "fontBody" | "fontTitle" | "radius">) {
+  const base = "html:root[data-skin][data-compose]";
+  const light: string[] = [], dark: string[] = [], both: string[] = [];
+  if (brand.bgLight) light.push(`--canvas:${brand.bgLight}`);
+  if (brand.surfaceLight) light.push(`--surface:${brand.surfaceLight}`, `--surface-alt:${mix(brand.surfaceLight, "#000000", 0.03)}`, `--surface-sunken:${mix(brand.surfaceLight, "#000000", 0.06)}`);
+  if (brand.bgDark) dark.push(`--canvas:${brand.bgDark}`);
+  if (brand.surfaceDark) dark.push(`--surface:${brand.surfaceDark}`, `--surface-alt:${mix(brand.surfaceDark, "#ffffff", 0.03)}`, `--surface-sunken:${mix(brand.surfaceDark, "#ffffff", 0.05)}`);
+  for (const [name, value] of [["success", brand.successColor], ["warning", brand.warningColor], ["danger", brand.dangerColor]] as const) {
+    if (!value) continue;
+    light.push(`--${name}-text:${value}`, `--${name}-solid:${value}`, `--${name}-soft:${mix(value, "#ffffff", 0.92)}`);
+    dark.push(`--${name}-text:${readableOn(value, DARK_SURFACE, 4.5, "#ffffff")}`, `--${name}-solid:${value}`, `--${name}-soft:${mix(value, "#0b1220", 0.8)}`);
+  }
+  if (brand.radius === "square") both.push("--radius-sm:2px", "--radius:3px", "--radius-md:4px", "--radius-lg:4px", "--radius-xl:6px", "--studio-radius:8px");
+  if (brand.radius === "round") both.push("--radius-sm:12px", "--radius:14px", "--radius-md:18px", "--radius-lg:20px", "--radius-xl:26px", "--studio-radius:32px");
+  if (brand.fontTitle !== DEFAULT_BRAND.fontTitle) both.push(`--font-display:${FONTS[brand.fontTitle].css}`);
+  const cards = ".content :is(.report-card,.client-section,.client-head,.schedule-team-card,.schedule-week,.hub-card,.hub-tasks,.stat-card,.insight-card,.person-card,.team-card,.kb-card,.admin-backup,.help-article,.help-index,.clients-list,.task-row,.ticket-row,.project-entry,.team-row,.task-column,.board-column,.empty-state,.panel-indicator,.studio-focus,.studio-card,.studio-chart,.studio-mini,.studio-day,.standup-card,.notice-board,.team-wall,.ticket-stats>*,.leadership-tiles>*,.stats-grid>*)";
+  const corner = brand.radius === "square" ? { card: "6px", control: "4px" } : brand.radius === "round" ? { card: "32px", control: "999px" } : null;
+  const shapes = corner ? `${base} ${cards},${base} .modal,${base} .task-drawer{border-radius:${corner.card}}${base} .content :is(.primary-button,.secondary-button,.tasks-search,.search,input:not([type=checkbox]):not([type=radio]),select,.tasks-scope,.tasks-scope>button,.panel-tabs,.panel-tabs>button,.section-tabs,.section-tabs>button),${base} .topbar :is(.topbar-search,.create-menu-button,.data-tools-button){border-radius:${corner.control}}` : "";
+  const blocks = [
+    shapes,
+    both.length ? `${base}{${both.join(";")}}` : "",
+    light.length ? `${base}:not([data-theme="dark"]){${light.join(";")}}` : "",
+    dark.length ? `${base}[data-theme="dark"]{${dark.join(";")}}` : "",
+    brand.fontBody !== DEFAULT_BRAND.fontBody ? `${base} body,${base} body :is(button,input,select,textarea){font-family:${FONTS[brand.fontBody].css}}` : "",
+  ];
+  return brandCss(brand.color) + blocks.join("");
+}
+
 /** Endereço público do logo (o login precisa dele antes de alguém entrar). */
 export const brandLogoUrl = (brand: Pick<Brand, "logoKey" | "updatedAt">) => (brand.logoKey ? `/api/brand?logo=1&v=${encodeURIComponent(brand.logoKey.slice(12, 20))}` : null);
 
@@ -152,3 +274,55 @@ export const brandIconUrl = (brand: Pick<Brand, "iconKey" | "iconSmallKey">, siz
   const key = size === 512 ? brand.iconKey : brand.iconSmallKey;
   return key ? `/api/brand?icon=${size}&v=${encodeURIComponent(key.slice(12, 20))}` : null;
 };
+
+/* ---- O que vai para as telas ---- */
+
+const fileUrl = (query: string, key: string | null) => (key ? `/api/brand?${query}&v=${encodeURIComponent(key.slice(12, 20))}` : null);
+
+/** A marca publicada, sem as chaves do armazenamento: é o que o login recebe antes de alguém entrar. */
+export function toPublicBrand(brand: Brand) {
+  const { name, shortName, tagline, color, updatedAt, tradeName, description, supportEmail, supportPhone, supportUrl, siteUrl, footerText, poweredBy } = brand;
+  const { bgLight, surfaceLight, bgDark, surfaceDark, successColor, warningColor, dangerColor, fontBody, fontTitle, radius, loginColor, loginBackground, loginTitle, loginHighlight, loginText, loginNote, loginLamp, loginSerif } = brand;
+  return {
+    name, shortName, tagline, color, updatedAt, tradeName, description, supportEmail, supportPhone, supportUrl, siteUrl, footerText, poweredBy,
+    bgLight, surfaceLight, bgDark, surfaceDark, successColor, warningColor, dangerColor, fontBody, fontTitle, radius, loginColor, loginBackground, loginTitle, loginHighlight, loginText, loginNote, loginLamp, loginSerif,
+    loginImageUrl: fileUrl("login=1", brand.loginImageKey),
+    logoUrl: brandLogoUrl(brand), logoDarkUrl: fileUrl("logo=dark", brand.logoDarkKey), faviconUrl: fileUrl("favicon=1", brand.faviconKey),
+  };
+}
+
+/* ---- Rascunho e versões ---- */
+
+export type BrandVersion = { id: string; at: string; by: string; brand: Brand };
+export const MAX_VERSIONS = 10;
+
+export function parseVersions(raw: string | null | undefined): BrandVersion[] {
+  try {
+    const list = JSON.parse(raw || "[]") as Partial<BrandVersion>[];
+    return list.filter((entry) => entry && typeof entry.id === "string").slice(0, MAX_VERSIONS)
+      .map((entry) => ({ id: entry.id!, at: String(entry.at ?? ""), by: String(entry.by ?? ""), brand: parseBrand(JSON.stringify(entry.brand ?? {})) }));
+  } catch {
+    return [];
+  }
+}
+
+/** Arquivos que ainda são usados pela marca publicada, pelo rascunho ou por alguma versão guardada. */
+export function brandFiles(brands: readonly (Brand | null)[]) {
+  return new Set(brands.flatMap((brand) => (brand ? [brand.logoKey, brand.logoDarkKey, brand.faviconKey, brand.loginImageKey, brand.iconKey, brand.iconSmallKey] : [])).filter((key): key is string => key !== null));
+}
+
+/** Campos com nomes de tela, para o histórico e para comparar rascunho com o publicado. */
+export function brandValues(brand: Brand) {
+  return {
+    Nome: brand.name, "Nome curto": brand.shortName, Frase: brand.tagline, Cor: brand.color, "Nome comercial": brand.tradeName, "Descrição": brand.description,
+    "E-mail de suporte": brand.supportEmail, "Telefone de suporte": brand.supportPhone, "Página de suporte": brand.supportUrl, Site: brand.siteUrl, "Rodapé": brand.footerText,
+    "Feito com Portal da Equipe": brand.poweredBy, Logo: brand.logoKey ? brand.logoKey.slice(12, 20) : "", "Logo para fundo escuro": brand.logoDarkKey ? brand.logoDarkKey.slice(12, 20) : "",
+    "Ícone da aba": brand.faviconKey ? brand.faviconKey.slice(12, 20) : "",
+    "Fundo (claro)": brand.bgLight, "Cartões (claro)": brand.surfaceLight, "Fundo (escuro)": brand.bgDark, "Cartões (escuro)": brand.surfaceDark,
+    "Cor de sucesso": brand.successColor, "Cor de alerta": brand.warningColor, "Cor de erro": brand.dangerColor,
+    "Fonte do texto": FONTS[brand.fontBody].label, "Fonte dos títulos": FONTS[brand.fontTitle].label, Cantos: RADII[brand.radius],
+    "Entrada: cor": brand.loginColor, "Entrada: fundo": brand.loginBackground, "Entrada: imagem": brand.loginImageKey ? brand.loginImageKey.slice(12, 20) : "",
+    "Entrada: título": brand.loginTitle, "Entrada: destaque": brand.loginHighlight, "Entrada: texto": brand.loginText, "Entrada: aviso": brand.loginNote,
+    "Entrada: abajur": brand.loginLamp, "Entrada: título serifado": brand.loginSerif,
+  };
+}

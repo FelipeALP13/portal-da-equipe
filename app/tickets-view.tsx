@@ -39,7 +39,8 @@ import Pencil from "lucide-react/icons/pencil";
 import { SegmentedControl } from "./task-shared";
 import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { fillReply, onTicketBoard, REPLY_FIELDS, repliesFor, TICKET_BOARD_STATUSES, type TicketBoardStatus } from "./team-tools";
-import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionHours, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketTypeLabels, ticketTypes, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
+import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionHoursOf, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
+import { DEFAULT_TYPE_RULES, selectableTypes, typeLabels, type TypeRule } from "./ticket-types";
 import { askConfirm } from "./confirm-dialog";
 import { useBoard } from "./use-board";
 import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
@@ -47,6 +48,7 @@ import { originTabs, planBulkMove, ticketOrigin, type BulkMove, type JiraOrigin 
 
 type Ticket = {
   id: number; title: string; description: string; type: TicketType; urgency: TicketUrgency; status: TicketStatus; client: string;
+  responseHours: number | null; resolutionHours: number | null;
   teamId: number | null; requesterId: number | null; requesterName: string; assigneeId: number | null; taskId: number | null;
   firstResponseAt: string | null; resolvedAt: string | null; createdAt: string; updatedAt: string; commentCount: number;
   source: "portal" | "jira" | "atendechat"; jiraConnectionId: number | null; externalKey: string | null; externalUrl: string | null; externalStatus: string | null;
@@ -57,7 +59,7 @@ type Team = { id: number; name: string; color: string };
 type Viewer = { id: number; isAdmin: boolean; canEdit: boolean; teamIds: number[] };
 type TicketEvent = { id: number; kind: TicketEventKind; body: string; actorId: number | null; actorName: string; createdAt: string; canDelete: boolean; externalId?: string | null };
 type Reply = { id: number; title: string; body: string; teamId: number | null; createdByName: string; canEdit: boolean };
-type Data = { tickets: Ticket[]; members: Person[]; teams: Team[]; me: Viewer; replies?: Reply[]; jiraOrigins?: JiraOrigin[] };
+type Data = { tickets: Ticket[]; members: Person[]; teams: Team[]; me: Viewer; replies?: Reply[]; jiraOrigins?: JiraOrigin[]; types?: TypeRule[] };
 type Layout = "list" | "board";
 const LAYOUT_KEY = "portal.tickets.layout";
 function savedLayout(): Layout {
@@ -216,6 +218,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
   }, [data, effectiveScope, teamFilter]);
 
   // Origem (sistema ou empresa): cada chamado do Jira pertence a uma aba só.
+  const typeName = useMemo(() => typeLabels(data?.types ?? DEFAULT_TYPE_RULES), [data]);
   const originOf = useCallback((ticket: Ticket) => ticketOrigin(ticket, data?.jiraOrigins ?? []), [data]);
   const matchesSearch = useCallback((ticket: Ticket) => {
     const query = fold(search.trim());
@@ -282,7 +285,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
           { header: "Resolvido em", width: 17 }, { header: "Horas até resolver", type: "number", width: 17 }, { header: "Prazo de solução", width: 24 }, { header: "Demanda ligada", width: 14 }, { header: "Comentários", type: "number", width: 12 }, { header: "Descrição", width: 50 },
         ],
         rows: visible.map((ticket) => [
-          ticketCode(ticket.id), ticket.externalKey ?? "", ticket.title, ticketTypeLabels[ticket.type], ticketUrgencyLabels[ticket.urgency], ticketStatusLabels[ticket.status],
+          ticketCode(ticket.id), ticket.externalKey ?? "", ticket.title, typeName[ticket.type], ticketUrgencyLabels[ticket.urgency], ticketStatusLabels[ticket.status],
           ticket.client, ticket.teamId ? teamsById.get(ticket.teamId)?.name ?? "" : "", ticket.requesterName, ticket.assigneeId ? peopleById.get(ticket.assigneeId)?.name ?? "" : "",
           stamp(ticket.createdAt), stamp(ticket.firstResponseAt), hoursBetween(ticket.createdAt, ticket.firstResponseAt), slaLabel[slaStatus(ticket).state],
           stamp(ticket.resolvedAt), hoursBetween(ticket.createdAt, ticket.resolvedAt), solveLabel(ticket),ticket.taskId ? taskCode(ticket.taskId) : "", ticket.commentCount, ticket.description,
@@ -361,7 +364,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
               {loud ? <UrgencyBadge urgency={ticket.urgency} /> : <span className="urgency-badge is-quiet" title={`Urgência ${ticketUrgencyLabels[ticket.urgency].toLowerCase()}`} aria-hidden="true" />}
               <span className="ticket-main">
                 <span className="ticket-title"><span className="task-code">{ticketCode(ticket.id)}</span><strong>{ticket.title}</strong></span>
-                <span className="ticket-sub">{ticket.externalKey && <span className="ticket-jira" title={`Veio do Jira${ticket.externalStatus ? ` (${ticket.externalStatus})` : ""}`}>{ticket.externalKey}</span>}{ticketTypeLabels[ticket.type]}{ticket.client && ` · ${ticket.client}`} · por {ticket.requesterName}{ticket.commentCount > 0 && <span className="task-comments"><MessageSquare size={11} />{ticket.commentCount}</span>}</span>
+                <span className="ticket-sub">{ticket.externalKey && <span className="ticket-jira" title={`Veio do Jira${ticket.externalStatus ? ` (${ticket.externalStatus})` : ""}`}>{ticket.externalKey}</span>}{typeName[ticket.type]}{ticket.client && ` · ${ticket.client}`} · por {ticket.requesterName}{ticket.commentCount > 0 && <span className="task-comments"><MessageSquare size={11} />{ticket.commentCount}</span>}</span>
               </span>
               <span className="ticket-meta">
                 {team && mixedTeams && <TeamChip team={team} />}
@@ -396,7 +399,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
       onMove={async (ticketId, changes) => (await post({ action: "updateTicket", ticketId, ...changes })).jiraWarning ?? null}
       onDone={(movedIds) => { selection.drop(movedIds); void load(); }} />}
     {jiraOpen && <JiraSettings onClose={() => setJiraOpen(false)} onSynced={load} />}
-    {creating && data && <NewTicketModal teams={data.teams} tickets={data.tickets} onOpenArticle={(articleId) => { setCreating(false); onOpenArticle(articleId); }} onOpenTicket={(id) => { setCreating(false); setOpenId(id); }} defaultTeamId={teamFilter ? Number(teamFilter) : null} onClose={() => setCreating(false)} onCreated={async (id) => { setCreating(false); setStatusFilter("active"); await load(); setOpenId(id); }} />}
+    {creating && data && <NewTicketModal types={data.types ?? DEFAULT_TYPE_RULES} teams={data.teams} tickets={data.tickets} onOpenArticle={(articleId) => { setCreating(false); onOpenArticle(articleId); }} onOpenTicket={(id) => { setCreating(false); setOpenId(id); }} defaultTeamId={teamFilter ? Number(teamFilter) : null} onClose={() => setCreating(false)} onCreated={async (id) => { setCreating(false); setStatusFilter("active"); await load(); setOpenId(id); }} />}
     {managingReplies && data && <RepliesModal replies={data.replies ?? []} teams={data.teams} me={data.me} onClose={() => setManagingReplies(false)} onChanged={load} />}
     {openTicket && data && <TicketDrawer key={openTicket.id} ticket={openTicket} data={data} onOpenTicket={setOpenId} onManageReplies={() => setManagingReplies(true)} onClose={() => setOpenId(null)} onUpdate={(changes) => update(openTicket.id, changes)} onReload={load} onOpenTask={onOpenTask} onOpenArticle={onOpenArticle} onSaveSolution={onSaveSolution} />}
   </div>;
@@ -412,7 +415,7 @@ function SimilarSuggestions({ articles, tickets, title, onOpenArticle, onOpenTic
   </div>;
 }
 
-function NewTicketModal({ teams, tickets, defaultTeamId, onClose, onCreated, onOpenArticle, onOpenTicket }: { teams: Team[]; tickets: Ticket[]; defaultTeamId: number | null; onClose: () => void; onCreated: (id: number) => void; onOpenArticle: (id: number) => void; onOpenTicket: (id: number) => void }) {
+function NewTicketModal({ types, teams, tickets, defaultTeamId, onClose, onCreated, onOpenArticle, onOpenTicket }: { types: TypeRule[]; teams: Team[]; tickets: Ticket[]; defaultTeamId: number | null; onClose: () => void; onCreated: (id: number) => void; onOpenArticle: (id: number) => void; onOpenTicket: (id: number) => void }) {
   const [title, setTitle] = useState("");
   const [articles, setArticles] = useState<SearchableArticle[]>([]);
   useEffect(() => { let cancelled = false; void loadArticles().then((list) => { if (!cancelled) setArticles(list); }); return () => { cancelled = true; }; }, []);
@@ -445,7 +448,7 @@ function NewTicketModal({ teams, tickets, defaultTeamId, onClose, onCreated, onO
       <label className="full"><span>O que você precisa?</span><input autoFocus required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Cliente não consegue emitir nota fiscal" /></label>
       {(suggestions.articles.length > 0 || suggestions.tickets.length > 0) && <div className="full"><SimilarSuggestions title="Antes de abrir, veja se isso já resolve" articles={suggestions.articles} tickets={suggestions.tickets} onOpenArticle={onOpenArticle} onOpenTicket={onOpenTicket} /></div>}
       {teams.length > 0 && <label><span>Para qual time?</span><select required value={teamId} onChange={(event) => setTeamId(event.target.value)}><option value="" disabled>Escolha o time</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>}
-      <label><span>Tipo</span><select value={type} onChange={(event) => setType(event.target.value as TicketType)}>{ticketTypes.map((value) => <option key={value} value={value}>{ticketTypeLabels[value]}</option>)}</select></label>
+      <label><span>Tipo</span><select value={type} onChange={(event) => setType(event.target.value as TicketType)}>{selectableTypes(types).map((rule) => <option key={rule.key} value={rule.key}>{rule.label}</option>)}</select></label>
       <div className="modal-field"><span>Urgência</span><SegmentedControl label="Urgência" value={urgency} options={ticketUrgencies.map((value) => ({ value, label: ticketUrgencyLabels[value] }))} onChange={setUrgency} /><small>{{ critical: "Primeira resposta em até 2 h.", high: "Primeira resposta em até 8 h.", normal: "Primeira resposta em até 24 h.", low: "Primeira resposta em até 72 h." }[urgency]}</small></div>
       <label><span>Cliente afetado <em>opcional</em></span><input maxLength={80} value={client} onChange={(event) => setClient(event.target.value)} placeholder="Ex.: Clínica São Lucas" /></label>
       <label className="full"><span>Detalhes</span><textarea rows={5} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Passo a passo, mensagem de erro, prints ou links que ajudem o time a resolver." /></label>
@@ -467,6 +470,7 @@ function loadArticles() {
 }
 
 function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, onUpdate, onReload, onOpenTask, onOpenArticle, onSaveSolution }: { ticket: Ticket; data: Data; onOpenTicket: (id: number) => void; onManageReplies: () => void; onClose: () => void; onUpdate: (changes: Record<string, unknown>) => Promise<void>; onReload: () => Promise<void>; onOpenTask: (taskId: number) => void; onOpenArticle: (articleId: number) => void; onSaveSolution: (draft: ArticleDraft) => void }) {
+  const typeName = typeLabels(data.types ?? DEFAULT_TYPE_RULES);
   const [related, setRelated] = useState<SearchableArticle[]>([]);
   useEffect(() => {
     let cancelled = false;
@@ -561,7 +565,7 @@ function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, on
       </header>
       <div className="task-drawer-body">
         <div className="task-drawer-main">
-          <div className="ticket-drawer-badges"><UrgencyBadge urgency={ticket.urgency} /><StatusPill status={ticket.status} />{team && <TeamChip team={team} />}<span className="ticket-type">{ticketTypeLabels[ticket.type]}</span>{ticket.client && <span className="ticket-type">Cliente: {ticket.client}</span>}</div>
+          <div className="ticket-drawer-badges"><UrgencyBadge urgency={ticket.urgency} /><StatusPill status={ticket.status} />{team && <TeamChip team={team} />}<span className="ticket-type">{typeName[ticket.type]}</span>{ticket.client && <span className="ticket-type">Cliente: {ticket.client}</span>}</div>
           <h2 className="ticket-drawer-title">{ticket.title}</h2>
           {ticket.source === "atendechat" && <p className="jira-origin"><span className="jira-badge">{ticket.externalKey}</span> Aberto pelo agente de atendimento (N1), a partir de uma conversa com o cliente. O resumo está na descrição; a conversa continua no AtendeChat.{ticket.externalUrl && <> <a href={ticket.externalUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Abrir a conversa</a></>}</p>}
           {ticket.source === "jira" && ticket.externalUrl && <p className="jira-origin"><span className="jira-badge">{ticket.externalKey}</span> Veio do Jira{ticket.externalStatus ? <> · lá está <b>{ticket.externalStatus}</b></> : null}. Responda ao cliente pelo Jira; os comentários daqui ficam só para a equipe. <a href={ticket.externalUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Abrir no Jira</a></p>}
@@ -620,12 +624,12 @@ function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, on
           <label className="task-prop"><span>Status</span><span className="task-prop-control"><select disabled={!handler} value={ticket.status} onChange={(event) => void onUpdate({ status: event.target.value })}>{ticketStatuses.map((value) => <option key={value} value={value}>{ticketStatusLabels[value]}</option>)}</select></span></label>
           <label className="task-prop"><span>Responsável</span><span className="task-prop-control"><Avatar member={ticket.assigneeId ? data.members.find((person) => person.id === ticket.assigneeId) : null} size={18} /><select disabled={!handler} value={ticket.assigneeId ?? ""} onChange={(event) => void onUpdate({ assigneeId: event.target.value ? Number(event.target.value) : null })}><option value="">Ninguém ainda</option>{data.members.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></span></label>
           <label className="task-prop"><span>Urgência</span><span className="task-prop-control"><select disabled={!handler} value={ticket.urgency} onChange={(event) => void onUpdate({ urgency: event.target.value })}>{ticketUrgencies.map((value) => <option key={value} value={value}>{ticketUrgencyLabels[value]}</option>)}</select></span></label>
-          <label className="task-prop"><span>Tipo</span><span className="task-prop-control"><select disabled={!handler} value={ticket.type} onChange={(event) => void onUpdate({ type: event.target.value })}>{ticketTypes.map((value) => <option key={value} value={value}>{ticketTypeLabels[value]}</option>)}</select></span></label>
+          <label className="task-prop"><span>Tipo</span><span className="task-prop-control"><select disabled={!handler} value={ticket.type} onChange={(event) => void onUpdate({ type: event.target.value })}>{selectableTypes(data.types ?? DEFAULT_TYPE_RULES, ticket.type).map((rule) => <option key={rule.key} value={rule.key}>{rule.label}</option>)}</select></span></label>
           {data.teams.length > 0 && <label className="task-prop"><span>Time responsável</span><span className="task-prop-control"><select disabled={!handler} value={ticket.teamId ?? ""} onChange={(event) => void onUpdate({ teamId: event.target.value ? Number(event.target.value) : null })}><option value="">Sem time</option>{data.teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></span></label>}
           <div className="ticket-sla">
             <span>Primeira resposta</span>
             <strong className={sla.state}>{sla.state === "met" ? "Respondido no prazo" : sla.state === "late" ? "Respondido fora do prazo" : !isActiveTicket(ticket.status) ? "Sem resposta registrada" : sla.state === "breached" ? `Atrasada em ${formatMinutes(-sla.minutesLeft)}` : `Faltam ${formatMinutes(sla.minutesLeft)}`}</strong>
-            <span>Solução (até {formatMinutes(resolutionHours[ticket.urgency] * 60)})</span>
+            <span>Solução (até {formatMinutes(resolutionHoursOf(ticket) * 60)})</span>
             <strong className={solve?.state ?? "met"}>{!solve ? "Cancelado" : solve.state === "met" ? "Resolvido no prazo" : solve.state === "late" ? "Resolvido fora do prazo" : solve.state === "breached" ? `Atrasada em ${formatMinutes(-solve.minutesLeft)}` : `Faltam ${formatMinutes(solve.minutesLeft)}`}</strong>
             {!handler && <small>Só o time {team?.name ?? "responsável"} altera estes campos.</small>}
           </div>

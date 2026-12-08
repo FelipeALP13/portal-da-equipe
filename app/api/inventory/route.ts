@@ -3,7 +3,7 @@ import { fileStoreOrNull } from "../../file-store";
 import { createSession, getSessionMember, hashPassword, normalizeUsername, passwordPolicyError, verifyPassword } from "../../auth-session";
 import { getDb } from "../../../db";
 import { inventoryLocks, items, members, movements, openBatches, projectPeople, sessions, supportTeams, supportWeeks, taskPeople, tickets } from "../../../db/schema";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { movementOccursBeforeOpening, parseMovementDate } from "../../movement-policy";
 import { hasTrustedOrigin } from "../../request-security";
 import { hasPermission, resolvePermissions, type MemberPermissions, type MemberRole } from "../../member-permissions";
@@ -103,6 +103,14 @@ async function removeMedia(db: Db, key: string | null | undefined) {
     console.error("media cleanup failed", error);
   }
 }
+
+const roleName = { admin: "Administrador", member: "Membro", viewer: "Somente leitura" } as const;
+/** O que fica no histórico de um usuário (nunca a senha). */
+const accountValues = (row: { name: string; username: string | null; email: string; role: MemberRole; active: boolean; permissions: string }) => ({
+  Nome: row.name, "Usuário": row.username ?? "", "E-mail": row.email, Perfil: roleName[row.role], Ativo: row.active,
+  "Permissões": Object.entries(resolvePermissions(row.role, row.permissions)).filter(([, on]) => on).map(([key]) => permissionNames[key] ?? key).join(", ") || "Nenhuma",
+});
+const permissionNames: Record<string, string> = { manageItems: "Gerenciar itens", registerPurchases: "Registrar compras", openItems: "Abrir produtos", consumeItems: "Lançar consumo", adjustStock: "Ajustar saldo", viewPlanning: "Ver planejamento", viewHistory: "Ver histórico", manageSchedule: "Editar escala", manageOffice: "Cuidar da manutenção" };
 
 async function safeAudit(db: ReturnType<typeof getDb>, entry: Parameters<typeof writeAudit>[1]) {
   try { await writeAudit(db, entry); } catch (error) { console.error("audit log failed", error); }
@@ -268,15 +276,17 @@ export async function POST(request: Request) {
       return Response.json({ member: safeMember(updated) });
     }
 
+    if (["updateMemberRole", "addMember", "updateMember", "updateMemberActive", "deleteMember"].includes(action) && !canManage(currentMember.role)) await auditDenied(db, currentMember, "Gerenciar usuários");
     if (action === "updateMemberRole") {
       if (!canManage(currentMember.role)) return Response.json({ error: "Somente administradores podem alterar permissões." }, { status: 403 });
       const targetUserId = String(body.userId ?? "");
       const role = String(body.role ?? "") as MemberRole;
       if (!targetUserId || !["admin", "member", "viewer"].includes(role)) return Response.json({ error: "Permissão inválida." }, { status: 400 });
       if (targetUserId === currentMember.userId) return Response.json({ error: "Para evitar bloqueio acidental, você não pode alterar sua própria permissão." }, { status: 400 });
+      const [previous] = await db.select().from(members).where(eq(members.userId, targetUserId)).limit(1);
       const [updated] = await db.update(members).set({ role, permissions: permissionJson(role, {}) }).where(eq(members.userId, targetUserId)).returning();
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
-      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_role_updated", targetType: "member", targetId: updated.id, details: `Perfil alterado para ${role}` });
+      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_role_updated", targetType: "member", targetId: updated.id, before: previous ? accountValues(previous) : null, after: accountValues(updated), details: `Perfil alterado para ${roleName[role]}` });
       return Response.json({ member: safeMember(updated) });
     }
 
@@ -302,7 +312,7 @@ export async function POST(request: Request) {
       const permissions = permissionJson(role, body.permissions);
       const credentials = await hashPassword(password);
       const [member] = await db.insert(members).values({ userId: `member:${crypto.randomUUID()}`, name, email, username, passwordHash: credentials.hash, passwordSalt: credentials.salt, role, permissions, active: true, avatarIcon, avatarKey }).returning();
-      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_created", targetType: "member", targetId: member.id, details: `Usuário ${username} criado como ${role}` });
+      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_created", targetType: "member", targetId: member.id, after: accountValues(member), details: `Usuário ${username} criado como ${roleName[role]}` });
       return Response.json({ member: safeMember(member) }, { status: 201 });
     }
 
@@ -333,7 +343,7 @@ export async function POST(request: Request) {
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
       if (credentials || !updated.active) await db.delete(sessions).where(eq(sessions.memberId, updated.id));
       if (target.avatarKey && target.avatarKey !== avatarKey) await removeMedia(db, target.avatarKey);
-      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: credentials ? "member_updated_and_password_reset" : "member_updated", targetType: "member", targetId: updated.id, details: `Usuário ${username} atualizado` });
+      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: credentials ? "member_updated_and_password_reset" : "member_updated", targetType: "member", targetId: updated.id, before: accountValues(target), after: accountValues(updated), details: `Usuário ${username} atualizado` });
       return Response.json({ member: safeMember(updated) });
     }
 
@@ -345,7 +355,7 @@ export async function POST(request: Request) {
       const [updated] = await db.update(members).set({ active: body.active === true }).where(eq(members.userId, targetUserId)).returning();
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
       if (!updated.active) await db.delete(sessions).where(eq(sessions.memberId, updated.id));
-      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: updated.active ? "member_activated" : "member_deactivated", targetType: "member", targetId: updated.id, details: updated.name });
+      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: updated.active ? "member_activated" : "member_deactivated", targetType: "member", targetId: updated.id, before: { Ativo: !updated.active }, after: { Ativo: updated.active }, details: updated.name });
       return Response.json({ member: safeMember(updated) });
     }
 
@@ -367,7 +377,7 @@ export async function POST(request: Request) {
       }
       await db.delete(members).where(eq(members.id, target.id));
       await removeMedia(db, target.avatarKey);
-      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_deleted", targetType: "member", targetId: target.id, details: `${target.name} (${target.username || target.email})` });
+      await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_deleted", targetType: "member", targetId: target.id, before: accountValues(target), details: `${target.name} (${target.username || target.email})` });
       return Response.json({ ok: true });
     }
 

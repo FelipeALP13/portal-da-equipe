@@ -323,6 +323,34 @@
       "when": 1795785140269,
       "tag": "0045_api_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 1796670088509,
+      "tag": "0046_jira_assignee_due",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1796731200000,
+      "tag": "0047_panel_followups",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1796752800000,
+      "tag": "0048_audit_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "6",
+      "when": 1796763600000,
+      "tag": "0049_ticket_sla_hours",
+      "breakpoints": true
     }
   ]
 }

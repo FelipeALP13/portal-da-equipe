@@ -6,7 +6,7 @@ O Portal troca dados com o Excel de três jeitos:
 
 1. o botão **Importar / Exportar**, no topo das telas de registro;
 2. a **importação das planilhas antigas de demandas**, em Demandas;
-3. a **exportação completa** e a ligação com o Power BI, em Marca e segurança (veja [Administração](17-administracao.md#exportar-dados-e-power-bi)).
+3. a **exportação completa** e a ligação com o Power BI, em Administração → Dados e cópias (veja [Administração](17-administracao.md#exportar-dados-e-power-bi)).
 
 ## Botão "Importar / Exportar"
 
@@ -25,7 +25,7 @@ O Portal troca dados com o Excel de três jeitos:
 | Manutenção | Pedidos de manutenção | Não |
 | Estoque (Itens e saldos) | Itens do estoque | Itens |
 | Estoque (Histórico) | Histórico do estoque | Não |
-| Marca e segurança | Todos os conjuntos acima | Todos os que aceitam importação |
+| Administração | Todos os conjuntos acima | Todos os que aceitam importação |
 
 ### Exportar
 

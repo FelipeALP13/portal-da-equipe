@@ -13,8 +13,23 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-08
+
+- **Tipos de chamado editáveis**: renomear, criar e desativar em **Administração → Chamados** ([Administração](17-administracao.md#tipos-de-chamado)).
+- **Prazos de SLA editáveis** em **Administração → Chamados**; cada chamado mantém o prazo com que nasceu ([Administração](17-administracao.md#prazos-dos-chamados)).
+- **Aparência e tela de entrada personalizáveis**: cores dos temas, fontes, cantos, textos, fundo e abajur do login, com prévia ([Administração](17-administracao.md#marca-do-portal)).
+- **Marca com rascunho e publicação**: prévia, logo para fundo escuro, ícone da aba, suporte e rodapé, e versões que dá para restaurar ([Administração](17-administracao.md#marca-do-portal)).
+- **Auditoria mais completa**: antes e depois das mudanças, resultado, origem, tentativas sem permissão, filtro por resultado e páginas ([Administração](17-administracao.md#histórico-de-ações)).
+- **Administração reorganizada**, com menu próprio: visão geral, usuários, times, perfis e permissões, marca, módulos, integrações, auditoria e dados ([Administração](17-administracao.md)).
+- **Visão geral** abre sempre do começo da página ([Visão geral](02-visao-geral.md)).
+- Tabelas ajustadas em telas menores (**Acessos**, **Projetos**, histórico da **Administração** e relatórios) e o contorno duplo no campo da tela de entrada corrigido ([Primeiros passos](01-primeiros-passos.md)).
+- **Painel: Modo Daily**: roteiro da reunião diária com resumo, pontos de atenção e **encaminhamentos** com responsável, prazo e histórico ([Painel](13-painel-da-lideranca.md#modo-daily)).
+
 ## 2026-12-07
 
+- **Painel: Gráficos**: entradas e saídas, em aberto, atrasados e tempo de solução no período, e o que está em aberto por status, prioridade, cliente e responsável. Cada barra abre os registros ([Painel](13-painel-da-lideranca.md#gráficos)).
+- **Painel: Equipe e Prazos e gargalos**: carga por pessoa e por time (administradores e líderes), SLA, tempos de atendimento e entrega, tempo em cada status e registros parados (3, 5 ou 10 dias). A carga por dia saiu da Visão geral para a aba **Equipe** ([Painel](13-painel-da-lideranca.md#equipe)).
+- **Painel com demandas e chamados**: filtros, 12 números clicáveis, aba **Registros**, atualização a cada 5 minutos e responsável e prazo do Jira. A carga por pessoa passa a aparecer só para administradores e líderes de time ([Painel](13-painel-da-lideranca.md)).
 - **Usuários dentro de Pessoas**: administradores criam e editam acessos na própria tela **Pessoas** ([Administração](17-administracao.md#usuários-e-permissões)).
 - Telas alinhadas: filtros de **Incidentes**, **Avaliações e metas** e **Equipamentos**, lista de **Pessoas**, cabeçalho de **Projetos**, números do **Painel** e o topo, que não deixa mais o conteúdo passar por trás ([Primeiros passos](01-primeiros-passos.md#conhecendo-a-tela)).
 - **Quadro** de Demandas e Chamados cabe na altura da tela, com barra de rolagem à vista; arrastar um cartão até a borda rola o quadro ([Demandas](04-demandas.md#as-telas-de-demandas)).

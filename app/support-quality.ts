@@ -3,6 +3,8 @@
 
 export type QualityTicket = {
   id: number; status: string; urgency: string; client: string; assigneeId: number | null; teamId: number | null;
+  /** Prazos guardados no chamado; sem eles, valem os padrão por urgência. */
+  responseHours?: number | null; resolutionHours?: number | null;
   createdAt: string; firstResponseAt: string | null; resolvedAt: string | null;
 };
 export type Deadlines = { response: Record<string, number>; resolution: Record<string, number> };
@@ -67,15 +69,15 @@ export function qualityReport(tickets: readonly QualityTicket[], options: { from
     const active = ticket.status !== "resolved";
     if (active) {
       backlog += 1;
-      const responseLate = !ticket.firstResponseAt && deadlineOutcome(ticket.createdAt, null, deadlines.response[ticket.urgency] ?? 24, now) === "late";
-      const resolutionLate = deadlineOutcome(ticket.createdAt, null, deadlines.resolution[ticket.urgency] ?? 120, now) === "late";
+      const responseLate = !ticket.firstResponseAt && deadlineOutcome(ticket.createdAt, null, ticket.responseHours ?? deadlines.response[ticket.urgency] ?? 24, now) === "late";
+      const resolutionLate = deadlineOutcome(ticket.createdAt, null, ticket.resolutionHours ?? deadlines.resolution[ticket.urgency] ?? 120, now) === "late";
       if (responseLate || resolutionLate) lateNow += 1;
     }
     const groups = [total, getGroup(byClient, ticket.client.trim() || "Sem cliente"), getGroup(byPerson, ticket.assigneeId), getGroup(byUrgency, ticket.urgency)];
     const openedDay = localDay(ticket.createdAt);
     if (openedDay >= from && openedDay <= to) {
-      const response = deadlineOutcome(ticket.createdAt, ticket.firstResponseAt, deadlines.response[ticket.urgency] ?? 24, now);
-      const resolution = deadlineOutcome(ticket.createdAt, ticket.status === "resolved" ? ticket.resolvedAt : null, deadlines.resolution[ticket.urgency] ?? 120, now);
+      const response = deadlineOutcome(ticket.createdAt, ticket.firstResponseAt, ticket.responseHours ?? deadlines.response[ticket.urgency] ?? 24, now);
+      const resolution = deadlineOutcome(ticket.createdAt, ticket.status === "resolved" ? ticket.resolvedAt : null, ticket.resolutionHours ?? deadlines.resolution[ticket.urgency] ?? 120, now);
       for (const group of groups) {
         group.opened += 1;
         if (response) { group.responseTotal += 1; if (response === "met") group.responseMet += 1; }

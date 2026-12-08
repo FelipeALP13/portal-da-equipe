@@ -134,7 +134,7 @@ As cores, raios, sombras e tamanhos ficam num lugar só: o bloco `:root` no iní
 
 - **Marca:** `--brand`, `--brand-hover`, `--brand-text`, `--brand-soft`, `--brand-softer`, `--brand-muted`, `--brand-border`, `--on-brand`, e para o menu lateral e o login (escuros nos dois temas) `--brand-ink`, `--brand-on-dark`, `--brand-deep`.
 
-### White label (Marca e segurança → Marca do Portal)
+### White label (Administração → Marca)
 
 O administrador muda o nome, o nome curto, a frase, o logo e a cor sem publicar de novo. Fica em `app_settings` (`brand`); o logo, no armazenamento de arquivos (`media/brand/...`).
 

@@ -25,12 +25,12 @@ O cartão **Chamados** no topo mostra o que espera por você: atribuídos a voc�
 
 ### Tipos e urgência
 
-- Tipos: **Bug**, **Dúvida**, **Melhoria**, **Acesso** e **Outro**.
+- Tipos: **Bug**, **Dúvida**, **Melhoria**, **Acesso** e **Outro**. O administrador pode renomear, criar e desativar tipos em **Administração → Chamados**.
 - Urgência: **Crítica**, **Alta**, **Normal** e **Baixa**.
 
 ### Prazos (SLA)
 
-Os prazos contam em horas corridas, a partir da abertura:
+Os prazos contam em horas corridas, a partir da abertura. Estes são os prazos padrão; o administrador pode mudá-los em **Administração → Chamados**:
 
 | Urgência | Primeira resposta | Solução |
 | --- | --- | --- |
@@ -38,6 +38,8 @@ Os prazos contam em horas corridas, a partir da abertura:
 | Alta | 8 horas | 2 dias |
 | Normal | 24 horas | 5 dias |
 | Baixa | 72 horas | 10 dias |
+
+Cada chamado guarda o prazo com que nasceu: se a regra mudar, os chamados que já existem continuam com o prazo antigo. Mudar a **urgência** de um chamado troca o prazo pelo da regra atual.
 
 Cada chamado mostra quanto tempo falta ("Resolver em...") ou há quanto tempo atrasou. O Portal avisa quando um chamado sai do prazo.
 
@@ -97,7 +99,7 @@ Quando há chamados do Jira, aparecem abas acima da lista: **Todas**, uma para c
 
 ## Chamados do Jira
 
-Administradores podem ligar contas do Jira (menu **⋯ → Contas do Jira**). Os chamados abertos nos projetos marcados aparecem sozinhos na fila do Suporte, com o cliente certo. O Portal busca novos chamados a cada 2 minutos enquanto alguém da equipe está com ele aberto. Chamados que vieram do Jira mostram o botão **Abrir no Jira**. Veja [Administração](17-administracao.md#jira).
+Administradores podem ligar contas do Jira (menu **⋯ → Contas do Jira**). Os chamados abertos nos projetos marcados aparecem sozinhos na fila do Suporte, com o cliente certo. O Portal busca novos chamados a cada 2 minutos enquanto alguém da equipe está com ele aberto. Ele também traz o responsável e o prazo do Jira, só para mostrar no [Painel](13-painel-da-lideranca.md#registros). Chamados que vieram do Jira mostram o botão **Abrir no Jira**. Veja [Administração](17-administracao.md#jira).
 
 ## Exportar
 

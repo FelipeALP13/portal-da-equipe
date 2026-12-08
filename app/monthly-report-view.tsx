@@ -18,7 +18,7 @@ const fullDate = (day: string | null) => (day ? day.split("-").reverse().join("/
 const deadlines = { response: firstResponseHours, resolution: resolutionHours };
 
 /** Relatório do mês: um resumo pronto para o fechamento ou a reunião, com Excel completo. */
-export default function MonthlyReportView({ tasks, clients, people, teamId, teamLabel, today }: { tasks: MonthTask[]; clients: { id: number; name: string }[]; people: { id: number; name: string }[]; teamId: number | null; teamLabel: string; today: string }) {
+export default function MonthlyReportView({ tasks, clients, people, teamId, teamLabel, today, showPeople }: { showPeople: boolean; tasks: MonthTask[]; clients: { id: number; name: string }[]; people: { id: number; name: string }[]; teamId: number | null; teamLabel: string; today: string }) {
   const [month, setMonth] = useState<string | null>(today.slice(0, 7));
   const [tickets, setTickets] = useState<TicketRow[] | null>(null);
   const [projects, setProjects] = useState<MonthProject[]>([]);
@@ -71,8 +71,8 @@ export default function MonthlyReportView({ tasks, clients, people, teamId, team
         rows: numbers.delivered.map((task) => [taskCode(task.id), task.title, clientName(task.clientId), owners(task.owners), task.dueDate, task.completedOn]) },
       { name: "Atrasadas", columns: [{ header: "Código", width: 10 }, { header: "Demanda", width: 44 }, { header: "Cliente", width: 20 }, { header: "Responsáveis", width: 28 }, { header: "Prazo", type: "date", width: 12 }],
         rows: numbers.overdue.map((task) => [taskCode(task.id), task.title, clientName(task.clientId), owners(task.owners), task.dueDate]) },
-      { name: "Satisfação", columns: [{ header: "Responsável", width: 24 }, { header: "Avaliações", type: "number", width: 12 }, { header: "Nota média", type: "number", width: 12 }],
-        rows: satisfaction.byPerson.map((row) => [personName(row.assigneeId), row.count, Math.round(row.average * 10) / 10]) },
+      ...(showPeople ? [{ name: "Satisfação", columns: [{ header: "Responsável", width: 24 }, { header: "Avaliações", type: "number" as const, width: 12 }, { header: "Nota média", type: "number" as const, width: 12 }],
+        rows: satisfaction.byPerson.map((row) => [personName(row.assigneeId), row.count, Math.round(row.average * 10) / 10]) }] : []),
       { name: "Comentários", columns: [{ header: "Chamado", width: 10 }, { header: "Título", width: 40 }, { header: "Nota", type: "number", width: 8 }, { header: "Comentário", width: 60 }],
         rows: satisfaction.comments.map((entry) => [ticketCode(entry.id), entry.title, entry.rating, entry.comment]) },
     ]);

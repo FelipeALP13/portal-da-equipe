@@ -6,6 +6,8 @@ import { basicAuth, buildJql, JIRA_FIELDS, jiraErrorMessage, MAX_PAGES_PER_SYNC,
 import { ticketStatusLabels, type TicketStatus } from "./tickets";
 import { isSealed } from "./secret-box";
 import { openSecret, sealSecret } from "./secret-key";
+import { hoursFor } from "./ticket-rules";
+import { loadSlaRules } from "./ticket-rules-store";
 
 type Db = ReturnType<typeof getDb>;
 type Connection = typeof jiraConnections.$inferSelect;
@@ -73,10 +75,12 @@ async function upsertIssue(db: Db, connection: Connection, issue: JiraIssueData,
   if (!current) {
     const [ticket] = await db.insert(tickets).values({
       title: issue.title, description: issue.description, type: issue.type, urgency: issue.urgency, status: issue.status,
+      ...hoursFor(await loadSlaRules(db), issue.urgency),
       client: clientName.slice(0, 80), teamId, requesterId: null, requesterName: actorName,
       firstResponseAt: issue.firstResponse, resolvedAt: issue.resolved, createdAt: issue.created, updatedAt: issue.updated,
       source: "jira", jiraConnectionId: connection.id, externalKey: issue.key, externalUrl: issue.url,
       externalStatus: issue.statusName, externalCategory: issue.category, externalUpdatedAt: issue.updated,
+      externalAssignee: issue.assignee, externalDueDate: issue.dueDate,
     }).returning({ id: tickets.id });
     ticketId = ticket.id;
     created = 1;
@@ -95,6 +99,7 @@ async function upsertIssue(db: Db, connection: Connection, issue: JiraIssueData,
         firstResponseAt: current.firstResponseAt ?? issue.firstResponse,
         resolvedAt: status === "resolved" ? current.resolvedAt ?? issue.resolved : null,
         externalStatus: issue.statusName, externalCategory: issue.category, externalUpdatedAt: issue.updated, externalUrl: issue.url,
+        externalAssignee: issue.assignee, externalDueDate: issue.dueDate,
         updatedAt: new Date().toISOString(),
       }).where(eq(tickets.id, ticketId));
       if (status !== current.status) {
@@ -102,6 +107,9 @@ async function upsertIssue(db: Db, connection: Connection, issue: JiraIssueData,
         if (current.assigneeId) await notify(db, ticketId, "ticket_status", [current.assigneeId], `${issue.key}: ${issue.statusName}`, "Jira");
       }
       updated = 1;
+    } else if (current.externalAssignee !== issue.assignee || current.externalDueDate !== issue.dueDate) {
+      // Item sem outra mudança (ex.: primeira busca depois de incluir os campos): grava só responsável e prazo.
+      await db.update(tickets).set({ externalAssignee: issue.assignee, externalDueDate: issue.dueDate }).where(eq(tickets.id, ticketId));
     }
   }
 

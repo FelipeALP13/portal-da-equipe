@@ -4,6 +4,8 @@ import { integrationKeys, kbArticles, members, notifications, teamMembers, ticke
 import { readJsonBody } from "../../../api-input";
 import { ticketCode } from "../../../tickets";
 import { allowedArticles, bearerKey, clip, externalTicketDescription, hashIntegrationKey, MAX_ARTICLE_CHARS, parseExternalTicket, searchForAgent } from "../../../integration-tools";
+import { hoursFor } from "../../../ticket-rules";
+import { loadSlaRules } from "../../../ticket-rules-store";
 
 /**
  * API do Portal para o agente N1 do AtendeChat (servidor para servidor, com chave de integração).
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
 
     const now = new Date().toISOString();
     const [created] = await db.insert(tickets).values({
-      title: input.title, description: externalTicketDescription(input), type: "question", urgency: input.urgency, status: "open",
+      title: input.title, description: externalTicketDescription(input), type: "question", urgency: input.urgency, status: "open", ...hoursFor(await loadSlaRules(db), input.urgency),
       client: input.company, teamId: key.teamId, requesterId: null, requesterName: ACTOR,
       source: "atendechat", externalKey, externalUrl: input.conversationUrl, createdAt: now, updatedAt: now,
     }).returning({ id: tickets.id });

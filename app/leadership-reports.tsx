@@ -57,7 +57,7 @@ const entryColumns = [
   { header: "Cliente / projeto", width: 22 }, { header: "Horas", type: "number" as const, width: 9 }, { header: "O que foi feito", width: 44 },
 ];
 
-export function ClientsReport({ tasks, clients, today, teamLabel }: { tasks: ReportTask[]; clients: Named[]; today: string; teamLabel: string }) {
+export function ClientsReport({ tasks, clients, today, teamLabel, showPeople }: { showPeople: boolean; tasks: ReportTask[]; clients: Named[]; today: string; teamLabel: string }) {
   const [month, setMonth] = useState<string | null>(today.slice(0, 7));
   const { entries, error, loading } = useMonthEntries(month);
   const taskIds = useMemo(() => new Set(tasks.map((task) => task.id)), [tasks]);
@@ -85,7 +85,8 @@ export function ClientsReport({ tasks, clients, today, teamLabel }: { tasks: Rep
       columns: [{ header: "Filtro", width: 20 }, { header: "Valor", width: 40 }],
       rows: [["Período", period], ["Time", teamLabel], ["Exportado em", new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })], ["Observação", month ? "Horas = lançamentos feitos no mês. Horas importadas das planilhas não têm data e só entram em 'Tudo'." : "Horas = total da demanda (anteriores + lançamentos)."]],
     }];
-    if (month) sheets.splice(1, 0, { name: "Lançamentos", columns: entryColumns, rows: entryRows(scopedEntries, tasksById, clientName) });
+    // A aba de lançamentos tem o nome de cada pessoa: só para quem acompanha pessoas (o servidor também não manda).
+    if (month && showPeople) sheets.splice(1, 0, { name: "Lançamentos", columns: entryColumns, rows: entryRows(scopedEntries, tasksById, clientName) });
     downloadXlsx(`clientes-${month ?? "tudo"}.xlsx`, sheets);
   }
 

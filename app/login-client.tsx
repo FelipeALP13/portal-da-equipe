@@ -9,6 +9,8 @@ import UsersRound from "lucide-react/icons/users-round";
 import CircleAlert from "lucide-react/icons/circle-alert";
 import { useRouter } from "next/navigation";
 import { BrandLogo, useBrand } from "./brand-context";
+import { BrandFooter } from "./brand-footer";
+import { LOGIN_DEFAULTS } from "./brand-theme";
 import { markTabSignedIn } from "./tab-session";
 import { Lamp, LampAir, LampControls, useLampSound } from "./lamp-scene";
 
@@ -29,7 +31,9 @@ export default function LoginScreen() {
   // Hospedagem própria: código secreto de instalação, exigido só para criar o primeiro administrador.
   const [setupToken, setSetupToken] = useState("");
   // A cena: a luz começa apagada; puxar a corrente acende e revela o formulário.
-  const [lit, setLit] = useState(false);
+  const [pulled, setLit] = useState(false);
+  // Sem o abajur (Administração → Marca), o formulário já aparece.
+  const lit = pulled || !brand.loginLamp;
   const [showHelp, setShowHelp] = useState(false);
   const lamp = useLampSound();
   const form = useRef<HTMLFormElement>(null);
@@ -88,28 +92,35 @@ export default function LoginScreen() {
     }
   }
 
-  const title = setupRequired ? ["Primeiro acesso.", "Vamos acender a casa."] : challenge ? ["Só mais um passo.", "Confirme que é você."] : ["Bem-vindo de volta.", "A luz está acesa."];
+  const title = setupRequired ? ["Primeiro acesso.", "Vamos acender a casa."] : challenge ? ["Só mais um passo.", "Confirme que é você."]
+    : [brand.loginTitle || LOGIN_DEFAULTS.loginTitle, brand.loginHighlight || (brand.loginLamp ? LOGIN_DEFAULTS.loginHighlight : "")];
+  const look = {
+    ...(brand.loginColor ? { "--lamp-base": brand.loginColor } : {}),
+    ...(brand.loginBackground ? { "--login-background": brand.loginBackground } : {}),
+    ...(brand.loginImageUrl ? { "--login-image": `url("${brand.loginImageUrl}")` } : {}),
+  } as React.CSSProperties;
 
   return (
-    <main className="lamp-login" data-lit={lit ? "on" : "off"}>
+    <main className={["lamp-login", brand.loginLamp ? "" : "no-lamp", brand.loginImageUrl ? "has-image" : brand.loginBackground ? "has-background" : "", brand.loginSerif ? "" : "plain-title", brand.loginColor ? "custom-color" : ""].filter(Boolean).join(" ")} data-lit={lit ? "on" : "off"} style={look}>
       <div className="lamp-room" aria-hidden="true" />
       <LampAir />
       <header className="lamp-top">
         <span className="lamp-wordmark">{brand.name}</span>
-        <LampControls {...lamp} />
+        {brand.loginLamp && <LampControls {...lamp} />}
       </header>
 
       <div className="lamp-grid">
-        <Lamp lit={lit} muted={lamp.muted} onToggle={() => setLit((value) => !value)} />
+        {brand.loginLamp && <Lamp lit={lit} muted={lamp.muted} onToggle={() => setLit((value) => !value)} />}
 
         <div className="lamp-side">
           <form ref={form} className="lamp-card" onSubmit={submit} inert={!lit} aria-hidden={!lit}>
             <div className="lamp-card-head">
               <span className="lamp-mark"><BrandLogo fallback={<UsersRound />} /></span>
               <span className="lamp-card-brand">{brand.name}</span>
-              <span className="lamp-badge">Aceso</span>
+              {brand.loginLamp && <span className="lamp-badge">Aceso</span>}
             </div>
             <h1>{title[0]}<em>{title[1]}</em></h1>
+            {!setupRequired && !challenge && brand.loginText && <p className="lamp-text">{brand.loginText}</p>}
             {setupRequired && <p className="lamp-text">Cadastre o administrador. Depois você cria os usuários da equipe e define cada permissão.</p>}
             {setupRequired && <>
               <label className="lamp-field"><span>Nome completo</span><span className="lamp-input"><input required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Ana Souza" /></span></label>
@@ -130,7 +141,8 @@ export default function LoginScreen() {
             {showHelp && <p className="lamp-text" role="status">Peça para um administrador redefinir a sua senha (ou desligar a verificação em duas etapas) em Pessoas, aba Acessos.</p>}
             {error && <p className="lamp-error" role="alert"><CircleAlert aria-hidden="true" />{error}</p>}
             <button className="lamp-submit" disabled={loading || setupRequired === null}>{loading ? "Aguarde..." : setupRequired === null ? "Verificando..." : setupRequired ? "Criar acesso e entrar" : challenge ? "Confirmar código" : "Entrar"}<span aria-hidden="true">→</span></button>
-            <small className="lamp-foot">As senhas são protegidas e nunca aparecem para outros usuários.</small>
+            <small className="lamp-foot">{brand.loginNote || LOGIN_DEFAULTS.loginNote}</small>
+            <BrandFooter className="brand-footer lamp-brand-footer" />
           </form>
           {/* Um erro ao abrir (sem conexão) precisa aparecer mesmo com a luz apagada. */}
           {!lit && error && <p className="lamp-error floating" role="alert"><CircleAlert aria-hidden="true" />{error}</p>}

@@ -1,8 +1,10 @@
 import type { BulkItem } from "./bulk";
 
 export const ticketTypes = ["bug", "question", "improvement", "access", "other"] as const;
-export type TicketType = (typeof ticketTypes)[number];
-export const ticketTypeLabels: Record<TicketType, string> = { bug: "Bug", question: "Dúvida", improvement: "Melhoria", access: "Acesso", other: "Outro" };
+/** Os cinco do Portal; o administrador pode criar outros (ver ticket-types.ts). */
+export type BuiltInTicketType = (typeof ticketTypes)[number];
+export type TicketType = BuiltInTicketType | (string & {});
+export const ticketTypeLabels: Record<BuiltInTicketType, string> = { bug: "Bug", question: "Dúvida", improvement: "Melhoria", access: "Acesso", other: "Outro" };
 
 export const ticketUrgencies = ["critical", "high", "normal", "low"] as const;
 export type TicketUrgency = (typeof ticketUrgencies)[number];
@@ -12,10 +14,14 @@ export const ticketStatuses = ["open", "in_progress", "waiting", "resolved", "ca
 export type TicketStatus = (typeof ticketStatuses)[number];
 export const ticketStatusLabels: Record<TicketStatus, string> = { open: "Aberto", in_progress: "Em atendimento", waiting: "Aguardando", resolved: "Resolvido", canceled: "Cancelado" };
 
-/** Prazo de primeira resposta, em horas, por urgência. */
+/** Prazos padrão de primeira resposta, em horas, por urgência (a regra editável está em ticket-rules.ts). */
 export const firstResponseHours: Record<TicketUrgency, number> = { critical: 2, high: 8, normal: 24, low: 72 };
 
-export const isTicketType = (value: unknown): value is TicketType => typeof value === "string" && (ticketTypes as readonly string[]).includes(value);
+/** Prazos guardados no chamado. Sem eles (null), valem os padrão. */
+export type SlaHours = { urgency: TicketUrgency; responseHours: number | null; resolutionHours: number | null };
+export const responseHoursOf = (ticket: SlaHours) => ticket.responseHours ?? firstResponseHours[ticket.urgency];
+export const resolutionHoursOf = (ticket: SlaHours) => ticket.resolutionHours ?? resolutionHours[ticket.urgency];
+
 export const isTicketUrgency = (value: unknown): value is TicketUrgency => typeof value === "string" && (ticketUrgencies as readonly string[]).includes(value);
 export const isTicketStatus = (value: unknown): value is TicketStatus => typeof value === "string" && (ticketStatuses as readonly string[]).includes(value);
 
@@ -38,9 +44,9 @@ export type SlaState = "ok" | "warning" | "breached" | "met" | "late";
  * Situação do prazo de primeira resposta.
  * Sem resposta: ok, warning (último quarto do prazo) ou breached. Com resposta: met (no prazo) ou late.
  */
-export function slaStatus(ticket: { createdAt: string; firstResponseAt: string | null; urgency: TicketUrgency }, now = new Date()) {
+export function slaStatus(ticket: SlaHours & { createdAt: string; firstResponseAt: string | null }, now = new Date()) {
   const created = parseStoredDate(ticket.createdAt).getTime();
-  const limitMinutes = firstResponseHours[ticket.urgency] * 60;
+  const limitMinutes = responseHoursOf(ticket) * 60;
   const due = created + limitMinutes * 60000;
   if (ticket.firstResponseAt) {
     const answered = parseStoredDate(ticket.firstResponseAt).getTime();
@@ -58,10 +64,10 @@ export const resolutionHours: Record<TicketUrgency, number> = { critical: 8, hig
  * Situação do prazo de solução. Ativo: ok, warning (último quarto) ou breached.
  * Resolvido: met (no prazo) ou late. Cancelado não tem prazo (null).
  */
-export function resolutionStatus(ticket: { createdAt: string; resolvedAt: string | null; status: TicketStatus; urgency: TicketUrgency }, now = new Date()) {
+export function resolutionStatus(ticket: SlaHours & { createdAt: string; resolvedAt: string | null; status: TicketStatus }, now = new Date()) {
   if (ticket.status === "canceled") return null;
   const created = parseStoredDate(ticket.createdAt).getTime();
-  const limitMinutes = resolutionHours[ticket.urgency] * 60;
+  const limitMinutes = resolutionHoursOf(ticket) * 60;
   const due = created + limitMinutes * 60000;
   if (ticket.status === "resolved") {
     const resolved = ticket.resolvedAt ? parseStoredDate(ticket.resolvedAt).getTime() : due;
@@ -73,7 +79,7 @@ export function resolutionStatus(ticket: { createdAt: string; resolvedAt: string
 }
 
 /** Chamado ativo fora do prazo: sem primeira resposta no prazo ou sem solução no prazo. */
-export function isTicketLate(ticket: { createdAt: string; firstResponseAt: string | null; resolvedAt: string | null; status: TicketStatus; urgency: TicketUrgency }, now = new Date()) {
+export function isTicketLate(ticket: SlaHours & { createdAt: string; firstResponseAt: string | null; resolvedAt: string | null; status: TicketStatus }, now = new Date()) {
   if (!isActiveTicket(ticket.status)) return false;
   return slaStatus(ticket, now).state === "breached" || resolutionStatus(ticket, now)?.state === "breached";
 }
@@ -84,7 +90,7 @@ export type JourneyStep = { key: "open" | "response" | "end"; label: string; at:
  * Etapas do chamado para a linha do tempo: aberto, primeira resposta e solução (ou cancelamento),
  * com quanto tempo levou desde a abertura e se ficou dentro do prazo.
  */
-export function ticketJourney(ticket: { createdAt: string; firstResponseAt: string | null; resolvedAt: string | null; status: TicketStatus; urgency: TicketUrgency }, now = new Date()): JourneyStep[] {
+export function ticketJourney(ticket: SlaHours & { createdAt: string; firstResponseAt: string | null; resolvedAt: string | null; status: TicketStatus }, now = new Date()): JourneyStep[] {
   const created = parseStoredDate(ticket.createdAt).getTime();
   const since = (value: string | null) => (value ? Math.max(0, Math.round((parseStoredDate(value).getTime() - created) / 60000)) : null);
   const response = slaStatus(ticket, now);
@@ -92,10 +98,10 @@ export function ticketJourney(ticket: { createdAt: string; firstResponseAt: stri
   const resolution = resolutionStatus(ticket, now);
   return [
     { key: "open", label: "Aberto", at: ticket.createdAt, done: true, minutes: 0, limitMinutes: null, state: null },
-    { key: "response", label: "Primeira resposta", at: ticket.firstResponseAt, done: Boolean(ticket.firstResponseAt), minutes: since(ticket.firstResponseAt), limitMinutes: firstResponseHours[ticket.urgency] * 60, state: canceled && !ticket.firstResponseAt ? null : response.state },
+    { key: "response", label: "Primeira resposta", at: ticket.firstResponseAt, done: Boolean(ticket.firstResponseAt), minutes: since(ticket.firstResponseAt), limitMinutes: responseHoursOf(ticket) * 60, state: canceled && !ticket.firstResponseAt ? null : response.state },
     canceled
       ? { key: "end", label: "Cancelado", at: ticket.resolvedAt, done: true, minutes: since(ticket.resolvedAt), limitMinutes: null, state: null }
-      : { key: "end", label: "Resolvido", at: ticket.status === "resolved" ? ticket.resolvedAt : null, done: ticket.status === "resolved", minutes: ticket.status === "resolved" ? since(ticket.resolvedAt) : null, limitMinutes: resolutionHours[ticket.urgency] * 60, state: resolution?.state ?? null },
+      : { key: "end", label: "Resolvido", at: ticket.status === "resolved" ? ticket.resolvedAt : null, done: ticket.status === "resolved", minutes: ticket.status === "resolved" ? since(ticket.resolvedAt) : null, limitMinutes: resolutionHoursOf(ticket) * 60, state: resolution?.state ?? null },
   ];
 }
 

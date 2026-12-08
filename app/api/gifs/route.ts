@@ -4,7 +4,7 @@ import { appSettings } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { hasTrustedOrigin } from "../../request-security";
 import { readJsonBody } from "../../api-input";
-import { writeAudit } from "../../audit";
+import { auditDenied, writeAudit } from "../../audit";
 import { openSecret, sealSecret } from "../../secret-key";
 import { mapGiphy } from "../../social-tools";
 
@@ -48,7 +48,10 @@ export async function POST(request: Request) {
     const db = getDb();
     const member = await getSessionMember(db);
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
-    if (member.role !== "admin") return json({ error: "Somente administradores configuram a busca de GIFs." }, 403);
+    if (member.role !== "admin") {
+      await auditDenied(db, member, "Configurar a busca de GIFs");
+      return json({ error: "Somente administradores configuram a busca de GIFs." }, 403);
+    }
     const body = await readJsonBody(request);
     if (body instanceof Response) return body;
     if (body.action !== "saveKey") return json({ error: "Ação desconhecida." }, 400);

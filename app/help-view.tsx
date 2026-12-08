@@ -7,6 +7,7 @@ import Search from "lucide-react/icons/search";
 import BookOpen from "lucide-react/icons/book-open";
 import ExternalLink from "lucide-react/icons/external-link";
 import { chapterOrder, loadChapter, parseInline, resolveManualLink, searchManual, type ManualBlock, type ManualChapter, type ManualInline } from "./manual-markdown";
+import { BrandFooter } from "./brand-footer";
 
 const sources = import.meta.glob<string>("../docs/manual/*.md", { query: "?raw", import: "default" });
 const fileOf = (path: string) => path.split("/").pop() ?? path;
@@ -108,6 +109,7 @@ export default function HelpView() {
           <button type="button" onClick={() => go(hit.file, hit.anchor)}><strong>{hit.heading}</strong><small>{hit.chapter}</small>{hit.snippet && <span>{hit.snippet}</span>}</button>
         </li>)}</ul> : <div className="empty-state"><span><BookOpen /></span><h3>Nada encontrado</h3><p>Tente outras palavras, como o nome do botão ou da tela.</p></div>}
       </section> : chapter.blocks.map((block, index) => <Block key={`${chapter.file}-${index}`} block={block} go={go} />)}
+      <BrandFooter />
     </article>
   </div>;
 }

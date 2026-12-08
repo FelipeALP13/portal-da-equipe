@@ -182,9 +182,6 @@ html[data-skin="premium"][data-compose="nova"] .content .schedule-toolbar { back
   /* Equipamentos: abas e botões em cima, busca na linha de baixo. */
   html[data-skin="premium"][data-compose="nova"] .content .assets-toolbar > .assets-search { order: 5; flex-basis: 100%; }
   html[data-skin="premium"][data-compose="nova"] .content .assets-toolbar > .assets-search + * { margin-left: auto; }
-  /* Painel: time e período numa linha; as ações na de baixo. */
-  html[data-skin="premium"][data-compose="nova"] .content .leadership-filters > .secondary-button { order: 2; }
-  html[data-skin="premium"][data-compose="nova"] .content .leadership-filters::after { order: 1; flex-basis: 100%; content: ""; }
 }
 /* Nome de projeto longo quebra em duas linhas em vez de cortar. */
 .content .project-name strong { overflow: visible; white-space: normal; }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_BRAND, brandCss, brandIconUrl, brandInputError, brandPalette, contrast, isBrandLogoKey, parseBrand } from "../app/brand-theme.ts";
+import { themeCss, DEFAULT_BRAND, brandCss, brandIconUrl, brandInputError, brandPalette, contrast, isBrandLogoKey, parseBrand, toPublicBrand, parseVersions, brandFiles } from "../app/brand-theme.ts";
 
 test("marca padrão não injeta CSS (visual idêntico ao original)", () => {
   assert.equal(brandCss(DEFAULT_BRAND.color), "");
@@ -53,4 +53,47 @@ test("ícones de instalar: só chaves da marca, endereço muda quando o ícone m
   assert.equal(brandIconUrl(brand, 512), "/api/brand?icon=512&v=0f1e2d3c");
   assert.equal(brandIconUrl(brand, 192), null);
   assert.equal(brandIconUrl(DEFAULT_BRAND, 512), null);
+});
+
+test("marca: campos novos têm padrão vazio e só aceitam o que é válido", () => {
+  const brand = parseBrand(JSON.stringify({ name: "Clínica Modelo", supportEmail: "ajuda@exemplo.test", poweredBy: "sim", logoDarkKey: "../x" }));
+  assert.deepEqual([brand.supportEmail, brand.footerText, brand.poweredBy, brand.logoDarkKey], ["ajuda@exemplo.test", "", false, null]);
+  const base = { name: "Clínica Modelo", color: "#2f6fed" };
+  assert.equal(brandInputError(base), null);
+  assert.match(brandInputError({ ...base, supportEmail: "ana" })!, /e-mail/);
+  assert.match(brandInputError({ ...base, siteUrl: "javascript:alert(1)" })!, /http/);
+});
+
+test("marca: a versão pública não leva as chaves dos arquivos, e as versões guardam os arquivos em uso", () => {
+  const key = (name: string) => `media/brand/${name}-0000-0000-0000-000000000000.png`;
+  const brand = parseBrand(JSON.stringify({ logoKey: key("0f1e2d3c"), logoDarkKey: key("aaaaaaaa") }));
+  const shown = toPublicBrand(brand);
+  assert.equal(JSON.stringify(shown).includes("media/brand"), false);
+  assert.equal(shown.logoDarkUrl, "/api/brand?logo=dark&v=aaaaaaaa");
+  const versions = parseVersions(JSON.stringify([{ id: "1", at: "x", by: "Ana", brand: { faviconKey: key("bbbbbbbb") } }, null, { sem: "id" }]));
+  assert.equal(versions.length, 1);
+  assert.deepEqual([...brandFiles([brand, null, versions[0].brand])].length, 3);
+});
+
+test("aparência: tudo no padrão não gera CSS; escolhas viram tokens nos dois temas", () => {
+  assert.equal(themeCss(DEFAULT_BRAND), "");
+  const css = themeCss(parseBrand(JSON.stringify({ bgLight: "#fdf6ec", surfaceDark: "#14100c", successColor: "#0a6b3d", radius: "square", fontBody: "space", fontTitle: "inter" })));
+  assert.match(css, /:not\(\[data-theme="dark"\]\)\{--canvas:#fdf6ec;--success-text:#0a6b3d/);
+  assert.match(css, /\[data-theme="dark"\]\{--surface:#14100c/);
+  assert.match(css, /--radius:3px/);
+  assert.match(css, /.modal[^{]*{border-radius:6px}/);
+  assert.match(css, /--font-display:"Inter Variable"/);
+  assert.match(css, /body[^{]*\{font-family:"Space Grotesk Variable"/);
+  assert.equal(parseBrand(JSON.stringify({ fontBody: "comic", radius: "x", bgLight: "red;}" })).fontBody, "inter");
+  assert.equal(themeCss(parseBrand(JSON.stringify({ bgLight: "red;}body{" }))), "");
+});
+
+test("aparência: contraste ruim impede salvar", () => {
+  const base = { name: "Clínica Modelo", color: "#2f6fed" };
+  assert.equal(brandInputError({ ...base, bgLight: "#f4f1ea", surfaceDark: "#10141c", dangerColor: "#9b1c1c", loginBackground: "#101830" }), null);
+  assert.match(brandInputError({ ...base, bgLight: "#555555" })!, /fundo do tema claro/);
+  assert.match(brandInputError({ ...base, surfaceDark: "#d0d0d0" })!, /cartões do tema escuro/i);
+  assert.match(brandInputError({ ...base, warningColor: "#ffd000" })!, /alerta/);
+  assert.match(brandInputError({ ...base, loginBackground: "#eeeeee" })!, /entrada/);
+  assert.match(brandInputError({ ...base, loginColor: "#ffe066" })!, /botão/);
 });

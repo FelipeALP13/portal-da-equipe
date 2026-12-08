@@ -172,3 +172,15 @@ html .lamp-login .lamp-input input[autocomplete="one-time-code"] { font-size: 20
   .lamp-hint, .lamp-login[data-lit="off"] .lamp-hint { top: 100%; left: 50%; transform: translateX(-50%); }
   .lamp-stage { margin-bottom: 18px; }
 }
+
+/* Personalização da entrada (Administração → Marca). */
+.lamp-login.has-background .lamp-room { background: radial-gradient(120% 80% at 50% 20%, color-mix(in srgb, var(--lamp-base) 22%, var(--login-background)), var(--login-background) 70%); }
+/* Véu escuro sobre a imagem: os textos claros continuam legíveis. */
+.lamp-login.has-image .lamp-room { background: linear-gradient(rgb(4 7 15 / .66), rgb(4 7 15 / .78)), var(--login-image) center / cover no-repeat; }
+.lamp-login.has-image .lamp-room::after { display: none; }
+html .lamp-login.plain-title .lamp-card h1 { font-family: var(--font-display); font-size: 32px; }
+.lamp-login.no-lamp .lamp-grid { grid-template-columns: minmax(0, 460px); justify-content: center; }
+/* Cor própria da entrada: vale também no botão (o texto dele fica branco). */
+.lamp-login.custom-color button.lamp-submit { color: #fff; background: var(--lamp-base); }
+.lamp-login.custom-color button.lamp-submit:hover:not(:disabled), .lamp-login.custom-color button.lamp-submit:active:not(:disabled) { background: color-mix(in srgb, var(--lamp-base) 85%, #000); }
+.lamp-login.custom-color button.lamp-submit:disabled { background: color-mix(in srgb, var(--lamp-base) 46%, #0a1430); }

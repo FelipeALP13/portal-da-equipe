@@ -2,11 +2,30 @@
 
 [← Índice](README.md)
 
-Este capítulo é para **administradores**. Os usuários ficam em **Pessoas**, na aba **Acessos**. A marca, os módulos e a cópia de segurança ficam em **Administração**, no menu. Os dois só aparecem para administradores.
+Este capítulo é para **administradores**. Tudo fica em **Administração**, no menu, que só aparece para administradores.
+
+A **Administração** tem um menu próprio:
+
+| Grupo | Seção | Para quê |
+| --- | --- | --- |
+| Geral | **Visão geral** | Números do Portal, o que precisa de atenção e a atividade recente |
+| Pessoas | **Usuários** | Criar, editar, ativar e desconectar (a mesma tela de **Pessoas → Acessos**) |
+| Pessoas | **Times** | Criar e editar times, integrantes e líderes |
+| Pessoas | **Perfis e permissões** | O que cada perfil pode fazer e quem tem ajuste próprio |
+| Sistema | **Marca** | Nome, logo e cor |
+| Sistema | **Módulos** | Ligar e desligar Copa e Manutenção |
+| Sistema | **Chamados** | Prazos de SLA e tipos de chamado |
+| Sistema | **Integrações** | Jira, agente de atendimento (N1) e assistente de IA |
+| Segurança e dados | **Auditoria** | Histórico de ações |
+| Segurança e dados | **Dados e cópias** | Cópia de segurança, exportação e Power BI |
+
+## Visão geral da Administração
+
+Mostra usuários, times, quem entrou nos últimos 7 e 30 dias, sessões abertas e demandas e chamados. Em **Precisa de atenção** aparecem, quando houver: conta do Jira com erro, cópia de segurança atrasada, administrador sem verificação em duas etapas, só um administrador, time sem líder, pessoa sem time e tentativas de login com falha. **Ver** leva à seção certa.
 
 ## Usuários e permissões
 
-Cada pessoa entra com a própria conta, e tudo o que ela faz fica registrado no nome dela. Abra **Pessoas** no menu:
+Cada pessoa entra com a própria conta, e tudo o que ela faz fica registrado no nome dela. Abra **Administração → Usuários**, ou **Pessoas** no menu:
 
 - na aba **Acessos**, você vê todos os usuários, inclusive os desativados, com perfil, status e ações. A busca e o filtro de time valem ali também;
 - na aba **Pessoas**, cada cartão tem o botão de chave, que abre o login, a senha e as permissões daquela pessoa;
@@ -52,22 +71,25 @@ Administradores sempre têm acesso completo. As permissões são conferidas de n
 - **Desligar a verificação em duas etapas**: para quem perdeu o celular e os códigos de recuperação. A pessoa entra só com a senha e pode ligar de novo.
 - **Excluir membro**: apaga o usuário. Prefira **Desativado** se a pessoa só saiu da empresa.
 
-## Marca e segurança
+## Marca e módulos
 
 ### Marca do Portal
 
-Muda nome, logo e cor para toda a equipe, sem precisar publicar uma versão nova:
+Em **Administração → Marca**, você muda a identidade do Portal. Nada muda para a equipe antes de **Publicar**.
 
-1. **Nome do sistema**, **Nome curto** (ícone na tela inicial do celular) e **Frase embaixo do nome** (opcional).
-2. **Cor principal**: escolha uma das **Cores sugeridas** ou **Outra cor** (pelo código da cor). Com cor clara, o texto dos botões fica escuro para continuar legível.
-3. **Logo**: PNG, JPG ou WebP, até 1 MB, de preferência quadrado. Use **Ajustar o logo** para recortar.
-4. Confira a **Pré-visualização** e salve. A mudança aparece na hora para quem está com o Portal aberto: login, menu, aba do navegador, botões e avisos no celular.
+1. **Identidade**: **Nome do sistema**, **Nome curto** (ícone na tela inicial do celular), **Frase embaixo do nome** e **Cor principal**. Com cor clara, o texto dos botões fica escuro para continuar legível.
+2. **Logos e ícones**: **Logo principal**, **Logo para fundo escuro** (tema escuro e tela de entrada) e **Ícone da aba do navegador**. PNG, JPG ou WebP, até 1 MB.
+3. **Textos e suporte** (opcionais): nome comercial, descrição, e-mail, telefone e página de suporte, site, texto de rodapé e "Feito com Portal da Equipe". Suporte, links e rodapé aparecem na tela de entrada e na **Ajuda**.
+4. **Cores e temas** (opcionais): fundo e cartões do tema claro e do escuro, e as cores de sucesso, alerta e erro. Cor que deixaria o texto difícil de ler é recusada, com a explicação.
+5. **Letras e cantos**: fonte do texto, fonte dos títulos e cantos **Retos**, **Padrão** ou **Bem arredondados**.
+6. **Tela de entrada**: título, destaque, mensagem, aviso, cor da luz e do botão, cor ou imagem de fundo, **Mostrar o abajur** e **Título com letra serifada**. A prévia ao lado muda enquanto você escreve.
+7. Confira as prévias e clique em **Publicar**. **Guardar rascunho** deixa para depois; **Descartar** joga fora o que não foi publicado.
 
-**Desfazer** volta ao que estava; **Restaurar padrão** volta à marca original.
+**Versões publicadas** guarda as 10 últimas, com quem publicou e quando. **Restaurar** coloca a versão no rascunho, para conferir antes de publicar. **Voltar ao padrão do Portal** também passa pelo rascunho.
 
 ### Módulos
 
-Em **Marca e segurança → Módulos**, o administrador liga ou desliga as partes opcionais do Portal: **Copa: estoque e compras** e **Manutenção do escritório**.
+Em **Administração → Módulos**, o administrador liga ou desliga as partes opcionais do Portal: **Copa: estoque e compras** e **Manutenção do escritório**.
 
 - Desligado, o módulo some do menu, da Visão geral, do **+ Criar** e da busca, para toda a equipe.
 - Nada é apagado: ao ligar de novo, os dados voltam como estavam.
@@ -76,14 +98,19 @@ Em **Marca e segurança → Módulos**, o administrador liga ou desliga as parte
 
 ### Cópia de segurança
 
-O botão da **Cópia de segurança** gera um arquivo Excel com todos os dados do Portal, uma aba por tabela. Ficam de fora: senhas, chaves e sessões de login, as senhas dos sistemas dos clientes, as conversas do chat, a nota privada do 1:1 e o registro de quem já avaliou quem. Recomendado uma vez por semana.
+Em **Administração → Dados e cópias**, o botão da **Cópia de segurança** gera um arquivo Excel com todos os dados do Portal, uma aba por tabela. Ficam de fora: senhas, chaves e sessões de login, as senhas dos sistemas dos clientes, as conversas do chat, a nota privada do 1:1 e o registro de quem já avaliou quem. Recomendado uma vez por semana.
 
 ### Histórico de ações
 
-Mostra quem fez o quê no Portal: **Quando**, **Quem**, **O que fez** e **Detalhes**. Ações sensíveis (permissões, exclusões, senhas, Jira) ficam destacadas.
+Em **Administração → Auditoria**, mostra quem fez o quê no Portal: **Quando**, **Quem**, **O que fez** e **Detalhes**. Ações sensíveis (permissões, exclusões, senhas, Jira) ficam destacadas. Pelo Portal, ninguém edita nem apaga o histórico.
 
-- Filtre pelo período (**Até**), pela **Área** e por texto (nome, item, endereço IP...).
-- **Exportar Excel** baixa o período filtrado.
+- **Clique numa linha** para ver o resultado, o registro afetado, a origem (aparelho e endereço IP), o identificador da ação e, quando houve mudança, o valor **Antes** e **Depois**.
+- Antes e depois ficam guardados para usuários, times, marca, módulos e contas do Jira. Senhas e chaves nunca entram.
+- Filtre por período (**De** e **Até**), **Área**, **Resultado** (**Negados ou com falha** mostra logins errados e tentativas sem permissão) e pela busca (quem, detalhe, valor, IP ou identificador).
+- A lista mostra 50 ações por página; use **Anterior** e **Próxima**.
+- **Exportar Excel** baixa o que está filtrado, até 2.000 linhas.
+
+> Ações de antes desta versão não têm antes e depois, origem nem identificador. A mesma tentativa sem permissão, repetida em menos de 5 minutos, aparece uma vez só.
 
 ### Exportar dados e Power BI
 
@@ -105,9 +132,23 @@ Mostra quem fez o quê no Portal: **Quando**, **Quem**, **O que fez** e **Detalh
 
 Liga o resumo de chamados longos e a sugestão de resposta (veja [Chamados](05-chamados.md#assistente-de-chamados-ia)). Cole a chave da conta da Anthropic, escolha o **Modelo** e clique em **Salvar chave**. A chave fica criptografada e nunca volta para a tela. Cada uso consome créditos da conta. **Remover** desliga o assistente.
 
+## Prazos dos chamados
+
+Em **Administração → Chamados**, informe as horas de **Primeira resposta** e de **Solução** de cada urgência (de 1 a 2.160 horas; a solução não pode ser menor que a resposta) e clique em **Salvar prazos**. **Voltar ao padrão** preenche os valores originais.
+
+A mudança vale para os chamados criados dali em diante e para os que mudarem de urgência. Os que já existem não mudam, e os relatórios passados continuam iguais. Quem mudou, antes e depois ficam na **Auditoria**.
+
+## Tipos de chamado
+
+Também em **Administração → Chamados**: mude o nome de um tipo, clique em **Novo tipo** para criar outro ou desmarque **Ativo** para tirar de uso, e clique em **Salvar tipos**.
+
+- Tipo desativado some dos chamados novos e continua nos antigos. Nenhum tipo é excluído.
+- **Bug**, **Dúvida**, **Melhoria**, **Acesso** e **Outro** podem ser renomeados; **Dúvida** (ou o nome que você der) não pode ser desativado, porque é usado quando ninguém informa o tipo.
+- Chamados do Jira continuam classificados só nesses cinco.
+
 ## Jira
 
-Fica em **Chamados → menu ⋯ → Contas do Jira**.
+Fica em **Administração → Integrações → Gerenciar contas**, ou em **Chamados → menu ⋯ → Contas do Jira**. A tela de **Integrações** mostra a situação de cada conta: última busca e último erro.
 
 1. Entre no Jira com o usuário que vai ler os chamados (pode ser só de leitura).
 2. Em **id.atlassian.com → Segurança → Tokens de API**, crie uma chave.

@@ -1,6 +1,6 @@
 "use client";
 
-// Marca e segurança → Módulos: liga ou desliga as partes opcionais do Portal.
+// Administração → Módulos: liga ou desliga as partes opcionais do Portal.
 import { useState } from "react";
 import { useModules } from "./modules-context";
 import type { Modules } from "./modules";

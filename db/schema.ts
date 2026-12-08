@@ -395,7 +395,7 @@ export const tickets = sqliteTable("tickets", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
-  type: text("type", { enum: ["bug", "question", "improvement", "access", "other"] }).notNull().default("question"),
+  type: text("type").notNull().default("question"),
   urgency: text("urgency", { enum: ["low", "normal", "high", "critical"] }).notNull().default("normal"),
   status: text("status", { enum: ["open", "in_progress", "waiting", "resolved", "canceled"] }).notNull().default("open"),
   client: text("client").notNull().default(""),
@@ -404,6 +404,9 @@ export const tickets = sqliteTable("tickets", {
   requesterName: text("requester_name").notNull().default("Equipe"),
   assigneeId: integer("assignee_id").references(() => members.id, { onDelete: "set null" }),
   taskId: integer("task_id").references(() => tasks.id, { onDelete: "set null" }),
+  // Prazos de SLA com que o chamado nasceu (ou recalculados quando a urgência muda).
+  responseHours: integer("response_hours"),
+  resolutionHours: integer("resolution_hours"),
   firstResponseAt: text("first_response_at"),
   resolvedAt: text("resolved_at"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -416,6 +419,9 @@ export const tickets = sqliteTable("tickets", {
   externalStatus: text("external_status"),
   externalCategory: text("external_category"),
   externalUpdatedAt: text("external_updated_at"),
+  // Responsável e prazo no Jira (só para exibir). NULL: ainda não buscado; "": o Jira não tem.
+  externalAssignee: text("external_assignee"),
+  externalDueDate: text("external_due_date"),
   // Quando o líder já foi avisado de que o chamado passou do prazo (para não avisar de novo).
   lateAlertedAt: text("late_alerted_at"),
   // Avaliação de quem abriu (1 a 5), feita depois de resolvido.
@@ -521,6 +527,30 @@ export const ticketEvents = sqliteTable("ticket_events", {
   externalId: text("external_id"),
 }, (table) => [uniqueIndex("ticket_events_external_unique").on(table.ticketId, table.externalId)]);
 
+/** Encaminhamentos da reunião diária: sempre ligados a uma demanda ou a um chamado. */
+export const panelFollowups = sqliteTable("panel_followups", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  taskId: integer("task_id").references(() => tasks.id, { onDelete: "cascade" }),
+  ticketId: integer("ticket_id").references(() => tickets.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  responsibleId: integer("responsible_id").references(() => members.id, { onDelete: "set null" }),
+  dueDate: text("due_date").notNull(),
+  status: text("status", { enum: ["open", "done", "canceled"] }).notNull().default("open"),
+  createdById: integer("created_by_id").references(() => members.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name").notNull().default("Equipe"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("panel_followups_status_idx").on(table.status, table.updatedAt)]);
+
+export const panelFollowupEvents = sqliteTable("panel_followup_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  followupId: integer("followup_id").notNull().references(() => panelFollowups.id, { onDelete: "cascade" }),
+  actorId: integer("actor_id").references(() => members.id, { onDelete: "set null" }),
+  actorName: text("actor_name").notNull().default("Equipe"),
+  body: text("body").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("panel_followup_events_followup_idx").on(table.followupId)]);
+
 export const notifications = sqliteTable("notifications", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   memberId: integer("member_id")
@@ -546,8 +576,14 @@ export const auditLogs = sqliteTable("audit_logs", {
   targetType: text("target_type").notNull(),
   targetId: text("target_id"),
   details: text("details").notNull().default(""),
+  // Só os campos que mudaram, em JSON (ver app/audit-change.ts).
+  beforeValue: text("before_value").notNull().default(""),
+  afterValue: text("after_value").notNull().default(""),
+  result: text("result", { enum: ["ok", "denied"] }).notNull().default("ok"),
+  origin: text("origin").notNull().default(""),
+  requestId: text("request_id").notNull().default(""),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
-});
+}, (table) => [index("audit_logs_created_idx").on(table.createdAt)]);
 
 /** Arquivos anexados a demandas e chamados (o arquivo fica no R2; aqui só os dados). */
 export const attachments = sqliteTable("attachments", {
