@@ -96,8 +96,9 @@ html .nav-list.nav-menu { gap: 2px; }
 html .nav-list.nav-menu .nav-item { white-space: nowrap; }
 html .more-menu-pop.nav-menu { width: max-content; max-width: min(340px, 92vw); }
 /* Troca de tema dentro do menu da conta: as três opções dividem a largura. */
-html .user-menu-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: 4px 0; border-radius: 20px; }
-html .user-menu-themes > button { min-width: 0; padding: 0 6px; }
+/* As colunas seguem o tamanho do texto ("Do aparelho" é a mais larga) e a linha nunca passa da largura do menu. */
+html .user-menu-themes { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; margin: 4px 0; border-radius: 20px; }
+html .user-menu-themes > button { min-width: 0; gap: 4px; padding: 0 8px; font-size: var(--fs-xs); }
 
 /* Em tela estreita, a lista vira uma faixa que rola na horizontal (sem a explicação). */
 @media (max-width: 960px) {
