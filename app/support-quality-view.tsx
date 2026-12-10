@@ -8,6 +8,7 @@ import { firstResponseHours, resolutionHours, ticketCode, ticketUrgencyLabels, t
 import { satisfactionSummary, stars, type RatedTicket, type RaterFilter } from "./ticket-rating";
 import { monthLabel, monthRange } from "./time-entries";
 import { downloadXlsx } from "./xlsx-writer";
+import { NavTabs } from "./nav-tabs";
 
 const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
 const pct = (value: number | null) => (value === null ? "—" : percent.format(value));
@@ -109,7 +110,7 @@ export default function SupportQualityView({ teamId, teamLabel, today, showPeopl
 
     <section className="report-card satisfaction-card">
       <div className="report-card-head"><div><h3>Avaliação do atendimento</h3><p>Notas dos chamados resolvidos no período: do cliente (pelo link de avaliação) e de quem abriu na equipe.</p></div>
-        <div className="tasks-scope" role="group" aria-label="Quem avaliou">{([["all", "Todos"], ["client", "Clientes"], ["team", "Equipe"]] as const).map(([key, label]) => <button key={key} type="button" className={rater === key ? "active" : ""} aria-pressed={rater === key} onClick={() => setRater(key)}>{label}</button>)}</div></div>
+        <NavTabs mode="choice" className="tasks-scope" label="Quem avaliou" value={rater} onChange={setRater} items={[{ key: "all", label: "Todos" }, { key: "client", label: "Clientes" }, { key: "team", label: "Equipe" }]} /></div>
       {satisfaction.total === 0 ? <p className="muted">Nenhuma avaliação no período. No chamado resolvido, use “Copiar link de avaliação” e mande ao cliente.</p> : <>
         <div className="satisfaction-grid">
           <div className="satisfaction-bars">{[5, 4, 3, 2, 1].map((value) => <div key={value}><span>{value} ★</span><i><b style={{ width: `${(satisfaction.distribution[value - 1] / satisfaction.total) * 100}%` }} /></i><em>{satisfaction.distribution[value - 1]}</em></div>)}</div>

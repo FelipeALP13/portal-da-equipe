@@ -40,6 +40,15 @@ Se a demanda mostra "Horas importadas fora do normal: revise", corrija o valor e
 
 ## Cadastros
 
+**Por que o link que adicionei ficou "Não processado"?**
+O Portal só lê páginas públicas. Se a página pede login, bloqueia a leitura automática, não existe mais ou só monta o conteúdo no navegador, o artigo mostra o motivo. Copie o texto da página e cadastre como artigo. Veja [Adicionar um link](08-base-de-conhecimento.md#adicionar-um-link).
+
+**Enviei um PDF e ele ficou "Não processado". Por quê?**
+O PDF provavelmente é digitalizado (só imagem): o Portal guarda o arquivo, mas não lê imagens ainda. Para a busca e a IA enxergarem, digite o conteúdo como artigo ou use um PDF com texto selecionável. Veja [Enviar um PDF](08-base-de-conhecimento.md#enviar-um-pdf).
+
+**Um artigo sumiu da base para mim. Foi apagado?**
+Pode ter sido restrito a certos times. Quem escreveu o artigo ou um administrador vê e muda **Quem pode ler**.
+
 **Como cadastro um cliente novo?**
 Em **Clientes**, botão **Novo cliente** (só administradores). Depois, use **Editar ficha** para o contato e o pacote de horas.
 
@@ -109,3 +118,12 @@ Em [Novidades](novidades.md).
 
 **Qual a diferença entre a Daily de segunda e o Modo Daily do Painel?**
 Na [Daily de segunda](02-visao-geral.md#daily-de-segunda), cada pessoa escreve a própria semana. O [Modo Daily](13-painel-da-lideranca.md#modo-daily) é o roteiro da reunião diária, montado com as demandas e chamados, onde se registram os encaminhamentos.
+
+**O Portal preenche o login dos outros sistemas?**
+Não. Em [Sistemas](18-sistemas.md) você abre o endereço e, se tiver acesso, copia usuário e senha. O navegador não deixa um site preencher outro.
+
+**Por que não vejo o botão Perguntar à base?**
+Porque o administrador ainda não ligou. Ele precisa cadastrar a chave da IA e clicar em **Ligar** em [Administração](17-administracao.md#perguntar-à-base-ia).
+
+**A IA da base lê artigos que eu não posso ver?**
+Não. Ela só usa os artigos que a pessoa que perguntou pode ler ([Perguntar à base](08-base-de-conhecimento.md#perguntar-à-base-ia)).

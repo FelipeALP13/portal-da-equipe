@@ -50,7 +50,10 @@ export default defineConfig(async ({ command }) => {
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }
-        : {}),
+        : {
+            // O backend do AtendeChat (Docker) chama o Portal local por este nome (troca do código do login único).
+            allowedHosts: ["host.docker.internal"],
+          }),
       ...(isCodexSeatbeltSandbox
         ? { watch: { useFsEvents: false, usePolling: true } }
         : {}),

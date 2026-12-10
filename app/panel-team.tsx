@@ -7,6 +7,7 @@ import Download from "lucide-react/icons/download";
 import { absenceOn, describeAbsence, type Absence } from "./absences";
 import { loadRows, type IndicatorKey, type LoadRow, type PanelItem, type Range, type StaleRule } from "./panel";
 import { downloadXlsx } from "./xlsx-writer";
+import { NavTabs } from "./nav-tabs";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
@@ -51,7 +52,7 @@ export function PanelTeam({ items, people, teams, absences, range, periodText, s
     <div className="report-card-head">
       <div><h3>{by === "person" ? "Carga por pessoa" : "Carga por time"}</h3><p>Em aberto agora; concluídos em {periodText.toLowerCase()}. Registro com dois responsáveis conta para os dois.</p></div>
       <div className="panel-records-actions">
-        <div className="tasks-scope" role="group" aria-label="Agrupar por"><button type="button" className={by === "person" ? "active" : ""} aria-pressed={by === "person"} onClick={() => setBy("person")}>Pessoas</button><button type="button" className={by === "team" ? "active" : ""} aria-pressed={by === "team"} onClick={() => setBy("team")}>Times</button></div>
+        <NavTabs mode="choice" className="tasks-scope" label="Agrupar por" value={by} onChange={setBy} items={[{ key: "person", label: "Pessoas" }, { key: "team", label: "Times" }]} />
         <button type="button" className="secondary-button" onClick={exportExcel} disabled={!rows.length}><Download size={15} /> Exportar Excel</button>
       </div>
     </div>

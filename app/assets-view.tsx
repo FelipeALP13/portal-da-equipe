@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLiveRefresh } from "./live";
+import { NavTabs } from "./nav-tabs";
 import KeyRound from "lucide-react/icons/key-round";
 import Laptop from "lucide-react/icons/laptop";
 import Pencil from "lucide-react/icons/pencil";
@@ -76,7 +77,7 @@ export default function AssetsView() {
   return <div className="clients-page">
     <div className="client-stats">{stats.map((stat) => <article key={stat.label} className={"warn" in stat && stat.warn ? "warn" : ""}><small>{stat.label}</small><strong>{stat.value}</strong><span>{stat.detail}</span></article>)}</div>
     <div className="client-report assets-toolbar">
-      <div className="tasks-scope" role="tablist" aria-label="Mostrar">{([["all", "Todos"], ["equipment", "Equipamentos"], ["license", "Licenças"], ["mine", "Comigo"]] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={kind === value} className={kind === value ? "active" : ""} onClick={() => setKind(value)}>{label}</button>)}</div>
+      <NavTabs className="tasks-scope" label="Mostrar" value={kind} onChange={setKind} items={[{ key: "all", label: "Todos" }, { key: "equipment", label: "Equipamentos" }, { key: "license", label: "Licenças" }, { key: "mine", label: "Comigo" }]} />
       <label className="assets-search"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nome, patrimônio ou pessoa" aria-label="Buscar" /></label>
       {data.me.isAdmin && <span className="sprint-actions"><button className="secondary-button" onClick={() => setEditing("license")}><KeyRound size={14} /> Nova licença</button><button className="primary-button" onClick={() => setEditing("equipment")}><Plus size={14} /> Novo equipamento</button></span>}
     </div>

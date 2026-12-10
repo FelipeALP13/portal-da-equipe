@@ -4,6 +4,7 @@
 // Cada célula mostra as entregas do dia (mais escuro = mais entregas); listrado = pessoa fora (férias, folga).
 import { useMemo, useState } from "react";
 import { cellLevel, workloadCalendar, type WorkloadAbsence, type WorkloadTask } from "./workload-calendar";
+import { NavTabs } from "./nav-tabs";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const dayHead = (day: string) => ({ weekday: WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()], date: `${day.slice(8, 10)}/${day.slice(5, 7)}` });
@@ -16,10 +17,7 @@ export function WorkloadGrid({ tasks, people, absences, today, onOpenTask }: { t
   return <section className="report-card workload-grid-card">
     <div className="report-card-head">
       <div><h3>Carga do time por dia</h3><p>Entregas (prazos) de cada pessoa nos próximos dias úteis. Listrado: fora (férias, folga). Clique numa célula para abrir a demanda.</p></div>
-      <div className="tasks-scope" role="tablist" aria-label="Período">
-        <button role="tab" aria-selected={range === 5} className={range === 5 ? "active" : ""} onClick={() => setRange(5)}>1 semana</button>
-        <button role="tab" aria-selected={range === 10} className={range === 10 ? "active" : ""} onClick={() => setRange(10)}>2 semanas</button>
-      </div>
+      <NavTabs className="tasks-scope" label="Período" value={String(range)} onChange={(value) => setRange(Number(value) as 5 | 10)} items={[{ key: "5", label: "1 semana" }, { key: "10", label: "2 semanas" }]} />
     </div>
     {rows.length ? <div className="workload-scroll">
       <table className="workload-grid">

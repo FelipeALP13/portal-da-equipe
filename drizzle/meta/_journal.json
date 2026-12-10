@@ -351,6 +351,34 @@
       "when": 1796763600000,
       "tag": "0049_ticket_sla_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1796770800000,
+      "tag": "0050_company_systems",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "6",
+      "when": 1796817600000,
+      "tag": "0051_kb_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1796828400000,
+      "tag": "0052_kb_pdf",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "6",
+      "when": 1796839200000,
+      "tag": "0053_atendechat_sso",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 "use client";
 import { PersonKudos } from "./team-wall";
+import { NavTabs } from "./nav-tabs";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLiveRefresh } from "./live";
@@ -47,13 +48,7 @@ export type ReviewsTab = "review" | "results" | "goals" | "oneonone" | "pulse";
 export default function ReviewsView({ initialTab = "review" }: { initialTab?: ReviewsTab }) {
   const [tab, setTab] = useState<ReviewsTab>(initialTab);
   return <div className="sprints-page">
-    <div className="tasks-scope" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected={tab === "review"} className={tab === "review" ? "active" : ""} onClick={() => setTab("review")}><ClipboardCheck size={14} /> Avaliar</button>
-      <button role="tab" aria-selected={tab === "results"} className={tab === "results" ? "active" : ""} onClick={() => setTab("results")}><Star size={14} /> Resultados</button>
-      <button role="tab" aria-selected={tab === "goals"} className={tab === "goals" ? "active" : ""} onClick={() => setTab("goals")}><Target size={14} /> Metas</button>
-      <button role="tab" aria-selected={tab === "oneonone"} className={tab === "oneonone" ? "active" : ""} onClick={() => setTab("oneonone")}><Handshake size={14} /> 1:1 e desenvolvimento</button>
-      <button role="tab" aria-selected={tab === "pulse"} className={tab === "pulse" ? "active" : ""} onClick={() => setTab("pulse")}><Smile size={14} /> Clima</button>
-    </div>
+    <NavTabs className="tasks-scope" label="Seções" value={tab} onChange={setTab} items={[{ key: "review", label: "Avaliar", icon: <ClipboardCheck size={14} /> }, { key: "results", label: "Resultados", icon: <Star size={14} /> }, { key: "goals", label: "Metas", icon: <Target size={14} /> }, { key: "oneonone", label: "1:1 e desenvolvimento", icon: <Handshake size={14} /> }, { key: "pulse", label: "Clima", icon: <Smile size={14} /> }]} />
     {tab === "review" ? <ReviewTab /> : tab === "results" ? <ResultsTab /> : tab === "goals" ? <GoalsTab /> : tab === "oneonone" ? <OneOnOnesView /> : <PulseView />}
   </div>;
 }

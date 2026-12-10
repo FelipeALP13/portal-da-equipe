@@ -23,7 +23,8 @@ Este manual explica como usar o Portal da Equipe no dia a dia. Ele foi escrito p
 15. [Copa: estoque e compras](15-copa.md): itens e saldos, lista de compras, modo "Fazer compras", pedidos da equipe, planejamento, relatórios e histórico
 16. [Importar e exportar planilhas](16-importar-exportar.md): trazer e baixar dados em Excel
 17. [Administração](17-administracao.md): usuários e permissões, marca, histórico de ações, cópia de segurança e integrações
-18. [Perguntas frequentes](perguntas-frequentes.md)
+18. [Sistemas](18-sistemas.md): os endereços que a equipe usa e atende, com o acesso por time
+19. [Perguntas frequentes](perguntas-frequentes.md)
 
 Veja também: [Novidades](novidades.md), a lista do que mudou no Portal.
 

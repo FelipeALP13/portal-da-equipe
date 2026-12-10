@@ -1,5 +1,6 @@
 import { and, eq, gt, isNull, notInArray, sql } from "drizzle-orm";
 import { getDb } from "../../../../db";
+import { publicArticles } from "../../../kb-access";
 import { integrationKeys, kbArticles, members, notifications, teamMembers, ticketEvents, tickets } from "../../../../db/schema";
 import { readJsonBody } from "../../../api-input";
 import { ticketCode } from "../../../tickets";
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
     if (!key) return unauthorized();
     const query = new URL(request.url).searchParams.get("q") ?? "";
     if (query.trim().length < 2) return json({ error: "Informe o que buscar (q)." }, 400);
-    const rows = await db.select({ id: kbArticles.id, title: kbArticles.title, body: kbArticles.body, tags: kbArticles.tags, updatedAt: kbArticles.updatedAt }).from(kbArticles);
+    const rows = await db.select({ id: kbArticles.id, title: kbArticles.title, body: kbArticles.body, tags: kbArticles.tags, updatedAt: kbArticles.updatedAt }).from(kbArticles).where(publicArticles);
     const visible = allowedArticles(rows.map((row) => ({ ...row, client: "" })), key.kbTag);
     const found = searchForAgent(visible, query);
     return json({

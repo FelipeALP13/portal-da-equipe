@@ -11,6 +11,7 @@ import X from "lucide-react/icons/x";
 import { relativeTime } from "./tasks-view";
 import { isActiveMaintenance, MAINTENANCE_CATEGORIES, MAINTENANCE_PRIORITIES, maintenanceCategory, maintenancePriorityLabels, maintenanceStatusLabels, MAX_MAINTENANCE_LOCATION, MAX_MAINTENANCE_TEXT, MAX_MAINTENANCE_TITLE, openFor, type MaintenancePriority, type MaintenanceStatus } from "./maintenance-tools";
 import { askConfirm, askText } from "./confirm-dialog";
+import { NavTabs } from "./nav-tabs";
 
 type Update = { id: number; body: string; byName: string; at: string };
 type Request = { id: number; title: string; description: string; location: string; category: string; priority: MaintenancePriority; status: MaintenanceStatus; createdByName: string; assigneeId: number | null; assigneeName: string | null; createdAt: string; updatedAt: string; resolvedAt: string | null; updates: Update[]; mine: boolean };
@@ -57,11 +58,7 @@ export default function MaintenanceView() {
 
   return <div className="maintenance-page">
     <div className="tasks-toolbar">
-      <div className="tasks-scope" role="group" aria-label="Quais pedidos">
-        <button className={filter === "active" ? "active" : ""} aria-pressed={filter === "active"} onClick={() => setFilter("active")}>Em aberto{active.length > 0 && <b>{active.length}</b>}</button>
-        <button className={filter === "mine" ? "active" : ""} aria-pressed={filter === "mine"} onClick={() => setFilter("mine")}>Que eu abri</button>
-        <button className={filter === "done" ? "active" : ""} aria-pressed={filter === "done"} onClick={() => setFilter("done")}>Resolvidos</button>
-      </div>
+      <NavTabs mode="choice" className="tasks-scope" label="Quais pedidos" value={filter} onChange={setFilter} items={[{ key: "active", label: "Em aberto", count: active.length || null }, { key: "mine", label: "Que eu abri" }, { key: "done", label: "Resolvidos" }]} />
       {data.me.canCreate && <button className="primary-button" onClick={() => setCreating(true)}><Plus size={16} /> Novo pedido</button>}
     </div>
     {!data.me.handler && <p className="muted maintenance-hint">Viu algo quebrado no escritório? Abra um pedido: quem cuida da manutenção é avisado e você acompanha por aqui.{data.handlers.length ? ` Quem cuida: ${data.handlers.map((person) => person.name.split(/\s+/)[0]).join(", ")}.` : ""}</p>}

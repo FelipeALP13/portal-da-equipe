@@ -19,6 +19,7 @@ import {
   STALE_CHOICES, type IndicatorKey, type PanelFilters, type PanelItem, type PanelStatus, type PeriodKey,
 } from "./panel";
 import { usePanelData } from "./panel-data";
+import { NavTabs } from "./nav-tabs";
 import { ownerText, PanelRecords } from "./panel-records";
 import { PanelDeadlines } from "./panel-deadlines";
 import { PanelTeam } from "./panel-team";
@@ -201,9 +202,7 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
         {tab === "overview" && <button type="button" className="secondary-button" onClick={exportExcel} title="Baixa o painel em Excel com os filtros escolhidos"><Download size={15} /> Exportar Excel</button>}
       </div>
     </div>
-    <div className="panel-tabs" role="tablist" aria-label="Relatórios do painel">
-      {([["overview", "Visão geral"], ["daily", "Modo Daily"], ["charts", "Gráficos"], ...(canSeePeople ? [["team", "Equipe"] as const] : []), ["deadlines", "Prazos e gargalos"], ["records", "Registros"], ["month", "Relatório do mês"], ["clients", "Por cliente"], ["quality", "Qualidade do Suporte"]] as const).map(([value, label]) => <button key={value} type="button" role="tab" ref={tab === value ? showTab : undefined} aria-selected={tab === value} className={tab === value ? "active" : ""} onClick={() => choose({ tab: value, indicator: null, slice: null })}>{label}</button>)}
-    </div>
+    <NavTabs className="panel-tabs" label="Relatórios do painel" value={tab} activeRef={showTab} onChange={(value) => choose({ tab: value, indicator: null, slice: null })} items={[{ key: "overview", label: "Visão geral" }, { key: "daily", label: "Modo Daily" }, { key: "charts", label: "Gráficos" }, ...(canSeePeople ? [{ key: "team" as const, label: "Equipe" }] : []), { key: "deadlines", label: "Prazos e gargalos" }, { key: "records", label: "Registros" }, { key: "month", label: "Relatório do mês" }, { key: "clients", label: "Por cliente" }, { key: "quality", label: "Qualidade do Suporte" }]} />
 
     {error && <div className="alert error" role="alert"><TriangleAlert size={16} /><span>{error} Mostrando os dados das {updatedLabel}.</span></div>}
     {!error && stale && <div className="alert info" role="status"><TriangleAlert size={16} /><span>Dados das {updatedLabel}: podem estar desatualizados. Clique em <strong>Atualizar</strong>.</span></div>}

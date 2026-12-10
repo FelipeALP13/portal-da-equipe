@@ -1,6 +1,6 @@
 // Importar e exportar registros por planilha, com as permissões de cada conjunto.
 // A importação sempre passa por uma prévia, nunca apaga nada e célula vazia não sobrescreve o que já existe.
-import { eq, inArray, min, sql } from "drizzle-orm";
+import { and, eq, inArray, min, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { absences, assets, clients, incidents, items, kbArticles, maintenanceRequests, members, movements, projects, supportTeams, supportWeeks, taskEvents, taskPeople, tasks, teams, ticketEvents, tickets, timeEntries } from "../../../db/schema";
 import { getSessionMember, type SessionMember } from "../../auth-session";
@@ -19,6 +19,8 @@ import { maintenancePriorityLabels, maintenanceStatusLabels } from "../../mainte
 import { taskCode } from "../../tasks";
 import { ticketCode, ticketStatusLabels } from "../../tickets";
 import { hoursFor } from "../../ticket-rules";
+import { readableArticles } from "../../kb-access";
+import type { SQL } from "drizzle-orm";
 import { loadSlaRules, loadTypeRules } from "../../ticket-rules-store";
 import { selectableTypes, typeLabels } from "../../ticket-types";
 
@@ -80,7 +82,7 @@ async function fieldsOf(db: Db, key: DataSetKey) {
   return fields.map((field) => (field.key === "type" ? { ...field, options } : field));
 }
 
-async function exportRows(db: Db, key: DataSetKey, look: Lookups, stockTeamIds: number[]): Promise<Record<string, CellValue>[]> {
+async function exportRows(db: Db, key: DataSetKey, look: Lookups, stockTeamIds: number[], readable?: SQL): Promise<Record<string, CellValue>[]> {
   // Estoque da Copa: só os times da pessoa (administradores, todos).
   const myStock = stockTeamIds.length ? inArray(items.teamId, stockTeamIds) : sql`0`;
   const label = (options: Record<string, string>, value: string) => options[value] ?? value;
@@ -93,7 +95,7 @@ async function exportRows(db: Db, key: DataSetKey, look: Lookups, stockTeamIds: 
   if (key === "projects") return (await db.select().from(projects)).map((row) => ({ name: row.name, client: look.client(row.clientId), farol: label(DATA_SETS.projects.fields[2].options as Record<string, string>, row.farol), phase: label(DATA_SETS.projects.fields[3].options as Record<string, string>, row.phase), deadlineLabel: row.deadlineLabel, startDate: row.startDate, endForecast: row.endForecast, description: row.description, notes: row.notes }));
   if (key === "clients") return (await db.select().from(clients)).map((row) => ({ name: row.name, contactName: row.contactName, contactEmail: row.contactEmail, contactPhone: row.contactPhone, monthlyHours: row.monthlyHours, active: row.active ? "Sim" : "Não", notes: row.notes }));
   if (key === "incidents") return (await db.select().from(incidents)).map((row) => ({ title: row.title, client: look.client(row.clientId), severity: severityLabels[row.severity], status: incidentStatusLabels[row.status], startedOn: localDay(row.startedAt), resolvedOn: localDay(row.resolvedAt), impact: row.impact, cause: row.cause, resolution: row.resolution, prevention: row.prevention }));
-  if (key === "knowledge") return (await db.select().from(kbArticles)).map((row) => ({ title: row.title, client: look.client(row.clientId), team: look.team(row.teamId), tags: row.tags, body: row.body }));
+  if (key === "knowledge") return (await db.select().from(kbArticles).where(and(readable, eq(kbArticles.sourceType, "text")))).map((row) => ({ title: row.title, client: look.client(row.clientId), team: look.team(row.teamId), tags: row.tags, body: row.body }));
   if (key === "schedule") {
     const crews = await db.select().from(supportTeams);
     const names = (value: string) => { try { return (JSON.parse(value) as string[]).join(", "); } catch { return ""; } };
@@ -142,7 +144,7 @@ export async function GET(request: Request) {
     if (format !== "xlsx" && format !== "csv") return json({ error: "Formato inválido." }, 400);
     if (!canExport(member, key)) return json({ error: "Seu perfil não pode exportar estes dados." }, 403);
     const look = await lookups(db);
-    const table = tableOf(key, await exportRows(db, key, look, (await loadStockTeams(db, member)).map((team) => team.id)));
+    const table = tableOf(key, await exportRows(db, key, look, (await loadStockTeams(db, member)).map((team) => team.id), await readableArticles(db, member)));
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
     await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "data_exported", targetType: key, details: `${set.label}: ${table.rows.length} linhas (${format})` }).catch((error) => console.error("audit log failed", error));
     if (format === "csv") return new Response(toCsv(table), { headers: { "Cache-Control": "no-store", "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${set.file}-${today}.csv"` } });
@@ -187,7 +189,7 @@ async function planRows(db: Db, key: DataSetKey, rows: SheetRow[], allowUpdate: 
   if (key === "clients") for (const row of look.clientRows) add([row.name], row.id);
   if (key === "projects") for (const row of look.projectRows) add([row.name], row.id);
   if (key === "people") for (const row of look.people) add([row.email], row.id);
-  if (key === "knowledge") for (const row of await db.select({ id: kbArticles.id, title: kbArticles.title }).from(kbArticles)) add([row.title], row.id);
+  if (key === "knowledge") for (const row of await db.select({ id: kbArticles.id, title: kbArticles.title }).from(kbArticles).where(and(await readableArticles(db, me), eq(kbArticles.sourceType, "text")))) add([row.title], row.id);
   if (key === "items") for (const row of await db.select({ id: items.id, name: items.name, scanCode: items.scanCode, teamId: items.teamId }).from(items)) { add([row.teamId, row.name], row.id); if (row.scanCode) scanOwners.set(`${row.teamId}|${row.scanCode}`, row.id); }
   if (key === "assets") for (const row of await db.select({ id: assets.id, kind: assets.kind, name: assets.name, identifier: assets.identifier }).from(assets)) add([row.kind, row.identifier || row.name], row.id);
   if (key === "absences") for (const row of await db.select({ id: absences.id, memberId: absences.memberId, kind: absences.kind, startDate: absences.startDate }).from(absences)) add([row.memberId, row.kind, row.startDate], row.id);

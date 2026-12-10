@@ -18,6 +18,7 @@ import ProjectGantt, { ProjectPlanPanel, type GanttProject, type Milestone } fro
 import GanttChart from "lucide-react/icons/gantt-chart";
 import LayoutList from "lucide-react/icons/layout-list";
 import { askConfirm } from "./confirm-dialog";
+import { NavTabs } from "./nav-tabs";
 
 type Person = { id: number; name: string; avatarIcon: string; avatarKey: string | null };
 type Client = { id: number; name: string; active: boolean };
@@ -162,15 +163,10 @@ export default function ProjectsView({ onOpenTask, openRequest = null, onOpenReq
     <div className="farol-summary">{projectFarois.map((value) => <button key={value} className={farol === value ? "active" : ""} onClick={() => setFarol(farol === value ? "" : value)}><FarolDot farol={value} /><strong>{counts[value]}</strong><span>{projectFarolLabels[value]}</span></button>)}<small>Projetos em andamento por farol. Clique para filtrar.</small></div>
 
     <div className="tasks-toolbar">
-      <div className="tasks-scope" role="group" aria-label="Quais projetos">
-        {([["active", "Em andamento"], ["closed", "Encerrados"], ["all", "Todos"]] as const).map(([value, label]) => <button key={value} className={scope === value ? "active" : ""} aria-pressed={scope === value} onClick={() => setScope(value)}>{label}</button>)}
-      </div>
+      <NavTabs mode="choice" className="tasks-scope" label="Quais projetos" value={scope} onChange={setScope} items={[{ key: "active", label: "Em andamento" }, { key: "closed", label: "Encerrados" }, { key: "all", label: "Todos" }]} />
       <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar projeto, cliente ou escopo" /></label>
       <select aria-label="Filtrar por fase" value={phase} onChange={(event) => setPhase(event.target.value)}><option value="">Todas as fases</option>{projectPhases.map((value) => <option key={value} value={value}>{projectPhaseLabels[value]}</option>)}</select>
-      <div className="tasks-view-toggle" role="group" aria-label="Como mostrar">
-        <button className={view === "list" ? "active" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}><LayoutList size={15} /><span>Lista</span></button>
-        <button className={view === "timeline" ? "active" : ""} aria-pressed={view === "timeline"} onClick={() => setView("timeline")}><GanttChart size={15} /><span>Linha do tempo</span></button>
-      </div>
+      <NavTabs mode="choice" className="tasks-view-toggle" label="Como mostrar" value={view} onChange={setView} iconOnlyOnMobile items={[{ key: "list", label: "Lista", icon: <LayoutList size={15} /> }, { key: "timeline", label: "Linha do tempo", icon: <GanttChart size={15} /> }]} />
       <button className="secondary-button" onClick={exportExcel} disabled={!visible.length} title="Baixa em Excel os projetos que estão na tela, com as demandas de cada um"><Download size={15} /> Exportar Excel</button>
       {data.me.canEdit && <button className="primary-button tasks-new" onClick={() => setOpenId("new")}><Plus size={16} /> Novo projeto</button>}
     </div>

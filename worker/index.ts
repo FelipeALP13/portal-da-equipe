@@ -3,6 +3,7 @@ import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 import { bumpLiveVersion, isLiveRequest, liveResponse } from "./live";
 import { CALL_SOCKET_PATH, callSocket } from "./call-socket";
+import { frameOrigin, permissionsPolicy, withFrameSrc } from "../app/atendechat-headers";
 
 export { CallRoom } from "./call-room";
 
@@ -30,15 +31,17 @@ const worker = {
     const url = new URL(request.url);
     const https = url.protocol === "https:";
     // Fora do computador local, tudo vai para https (o http mandaria senha e sessão sem criptografia).
-    if (!https && !LOCAL_HOSTS.has(url.hostname)) {
+    // Só no ambiente de desenvolvimento: o AtendeChat local (Docker) chama o Portal por host.docker.internal. Na versão publicada `import.meta.env.DEV` é falso.
+    const devDockerHost = import.meta.env.DEV && url.hostname === "host.docker.internal";
+    if (!https && !LOCAL_HOSTS.has(url.hostname) && !devDockerHost) {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 308);
     }
-    if (isLiveRequest(url) && request.method === "GET") return liveResponse(env).then((response) => withSecurityHeaders(response, https));
+    if (isLiveRequest(url) && request.method === "GET") return liveResponse(env).then((response) => withSecurityHeaders(response, https, env));
     if (url.pathname === CALL_SOCKET_PATH) return callSocket(request, env, url);
     return Promise.resolve(runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx))).then((response) => {
       bumpLiveVersion(request, response, env, ctx);
-      return withSecurityHeaders(apiNotFound(url, response), https);
+      return withSecurityHeaders(apiNotFound(url, response), https, env);
     });
   },
 };
@@ -52,16 +55,20 @@ function apiNotFound(url: URL, response: Response) {
 }
 
 /** Cabeçalhos de segurança em todas as respostas (sem mexer em respostas de troca de protocolo). */
-function withSecurityHeaders(response: Response, https: boolean) {
+function withSecurityHeaders(response: Response, https: boolean, env: Cloudflare.Env) {
+  // Origem do AtendeChat liberada para abrir dentro do Portal (vazia = ninguém além do próprio Portal).
+  const atendechatOrigin = frameOrigin((env as unknown as { ATENDECHAT_FRAME_ORIGIN?: string }).ATENDECHAT_FRAME_ORIGIN);
   if (response.status === 101 || response.webSocket) return response;
   const secured = new Response(response.body, response);
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   // Câmera, microfone e tela só para o próprio Portal (leitor de código do estoque e chamadas do chat).
-  secured.headers.set("Permissions-Policy", "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=()");
+  // Com o AtendeChat embutido (3.2), câmera, microfone e área de transferência também valem para a origem dele.
+  secured.headers.set("Permissions-Policy", permissionsPolicy(atendechatOrigin));
   // Ninguém abre o Portal dentro de outro site (evita clique enganado por cima de uma página falsa).
   secured.headers.set("X-Frame-Options", "DENY");
-  if (!secured.headers.has("Content-Security-Policy")) secured.headers.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  // O Portal continua sem poder ser embutido (frame-ancestors 'none'); só ganha frame-src para o AtendeChat.
+  secured.headers.set("Content-Security-Policy", withFrameSrc(secured.headers.get("Content-Security-Policy"), atendechatOrigin));
   // Sistema interno: fora dos buscadores.
   secured.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (https) secured.headers.set("Strict-Transport-Security", "max-age=31536000");

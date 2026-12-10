@@ -68,10 +68,10 @@ export function AdminTicketRules() {
         <th scope="row">{ticketUrgencyLabels[urgency]}</th>
         {SIDES.map(([side, label]) => {
           const value = Number(form[side][urgency]);
-          return <td key={side}>
+          return <td key={side}><div>
             <input type="number" min={1} max={MAX_SLA_HOURS} step={1} inputMode="numeric" aria-label={`${label}, urgência ${ticketUrgencyLabels[urgency]}, em horas`} value={form[side][urgency]} onChange={(event) => { setNotice(""); setForm({ ...form, [side]: { ...form[side], [urgency]: event.target.value } }); }} />
             <small>{Number.isInteger(value) && value > 0 ? formatMinutes(value * 60) : "—"}</small>
-          </td>;
+          </div></td>;
         })}
       </tr>)}</tbody>
     </table></div>

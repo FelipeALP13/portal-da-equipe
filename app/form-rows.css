@@ -1,0 +1,92 @@
+/*
+ * Formulários de configuração (Administração): um padrão de linha só. Carregado depois de app/nav.css.
+ * - Campo com botão ao lado: `.ai-settings-form` (rótulo em cima, campo e botões na mesma linha, mesma altura).
+ * - Texto + botão (ligar/desligar): `.ai-settings-form.is-row`.
+ * - Tabela com campos (prazos): campos alinhados à esquerda, embaixo do título da coluna.
+ * - Lista de itens editáveis (tipos de chamado): colunas fixas, igual em todas as linhas.
+ * Só tokens de app/globals.css.
+ */
+
+/* ---------------------------------------------------------------- Campo + botões */
+html .ai-settings-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: 10px 12px; margin-top: 16px; }
+html .ai-settings-form > label { display: grid; gap: 6px; min-width: 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
+html .ai-settings-form > label:only-child { grid-column: 1 / -1; max-width: 440px; }
+html .ai-settings-form > label em { font-style: normal; font-weight: 600; }
+html .ai-settings-form input:not([type="checkbox"]), html .ai-settings-form select {
+  box-sizing: border-box; width: 100%; height: var(--control-h); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-base); font-weight: 500;
+}
+html .ai-settings-form > :is(.primary-button, .secondary-button, .link-button) { box-sizing: border-box; height: var(--control-h); min-height: var(--control-h); align-self: end; white-space: nowrap; }
+html .ai-settings-form > .link-button { display: inline-flex; align-items: center; padding: 0 4px; }
+html .ai-settings-form > :is(p, .sessions-notice) { grid-column: 1 / -1; margin: 0; }
+html .ai-settings-form + .ai-settings-form { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+
+/* Texto à esquerda, botão à direita, centralizados na mesma linha. */
+html .ai-settings-form.is-row { align-items: center; grid-template-columns: minmax(0, 1fr) auto; }
+html .ai-settings-form.is-row > :is(.primary-button, .secondary-button) { align-self: center; }
+html .ai-settings-switch { display: grid; gap: 4px; min-width: 0; }
+html .ai-settings-switch strong { color: var(--text); font-size: var(--fs-sm); font-weight: 700; }
+html .ai-settings-switch span { max-width: 70ch; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 500; line-height: 1.45; }
+
+@media (max-width: 560px) {
+  html .ai-settings-form { grid-template-columns: minmax(0, 1fr); }
+  html .ai-settings-form > :is(.primary-button, .secondary-button, .link-button) { justify-self: start; }
+  html .ai-settings-form.is-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------------- Prazos de SLA (tabela com campos) */
+html .report-table.sla-table :is(th, td) { text-align: left; vertical-align: middle; }
+html .report-table.sla-table td > div { display: flex; align-items: center; gap: 10px; }
+html .report-table.sla-table input {
+  box-sizing: border-box; width: 96px; height: var(--control-h-sm); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: right;
+}
+html .report-table.sla-table td small { min-width: 56px; color: var(--text-muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Tipos de chamado (lista editável) */
+html .type-list { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+html .type-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 240px) 52px; align-items: center; gap: 8px 14px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+}
+html .type-list li > input {
+  box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h-sm); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-sm); font-weight: 500;
+}
+html .type-list label { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+html .type-list input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+html .type-list small { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.3; }
+html .type-list li > .link-button { justify-self: end; }
+@media (max-width: 760px) {
+  html .type-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  html .type-list li > input { grid-column: 1 / -1; }
+  html .type-list li > small { grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------- AtendeChat: times e ponte */
+html .ai-settings-form > .check-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; border: 0; }
+html .ai-settings-form > .check-list legend { margin-bottom: 6px; padding: 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
+html .ai-settings-form > .check-list label { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+html .ai-settings-form > .check-list input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+html .atendechat-bridge { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+html .atendechat-bridge h4 { margin: 0 0 10px; font-size: var(--fs-sm); }
+html .atendechat-bridge dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0; }
+html .atendechat-bridge dl > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+html .atendechat-bridge dt { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; }
+html .atendechat-bridge dd { margin: 0; color: var(--text); font-size: var(--fs-sm); font-weight: 700; }
+html .atendechat-bridge .ai-note { margin-top: 10px; }
+
+/* Vínculos com o AtendeChat (Administração → Integrações): ações lado a lado dentro da tabela. */
+.inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stack-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.inline-actions select { min-width: 200px; max-width: 280px; }
+
+/* Vínculos com o AtendeChat: um cartão por pessoa (ou por pedido), sem tabela larga. As ações quebram de linha. */
+.link-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.link-card { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface); min-width: 0; }
+.link-card-who { overflow-wrap: anywhere; }
+.link-card-user { font-size: var(--fs-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
+.link-card-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.link-card-actions .inline-actions select { max-width: 100%; min-width: 0; }
+.link-card-actions .inline-actions { width: 100%; }
+.link-card-actions .inline-actions select { flex: 1 1 180px; width: auto; max-width: 100%; }

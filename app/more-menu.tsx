@@ -21,8 +21,8 @@ export function MoreMenu({ actions, label = "Mais", icon = <Ellipsis size={15} /
   if (!actions.length) return null;
   return <div className="more-menu" ref={ref}>
     <button type="button" className={className} title={title} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{icon} <span className="more-menu-label">{label}</span></button>
-    {open && <div className="more-menu-pop" role="menu">
-      {actions.map((action) => <button key={action.key} type="button" role="menuitem" disabled={action.disabled} title={action.title} onClick={() => { setOpen(false); action.onClick(); }}>{action.icon}{action.label}</button>)}
+    {open && <div className="more-menu-pop nav-list nav-menu" role="menu">
+      {actions.map((action) => <button key={action.key} type="button" role="menuitem" className="nav-item" disabled={action.disabled} title={action.title} onClick={() => { setOpen(false); action.onClick(); }}>{action.icon}{action.label}</button>)}
     </div>}
   </div>;
 }

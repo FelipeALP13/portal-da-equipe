@@ -45,6 +45,7 @@ import { askConfirm } from "./confirm-dialog";
 import { useBoard } from "./use-board";
 import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
 import { originTabs, planBulkMove, ticketOrigin, type BulkMove, type JiraOrigin } from "./tickets";
+import { NavTabs } from "./nav-tabs";
 
 type Ticket = {
   id: number; title: string; description: string; type: TicketType; urgency: TicketUrgency; status: TicketStatus; client: string;
@@ -318,16 +319,11 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
   const activeFilters = (teamFilter ? 1 : 0) + (statusFilter !== "active" ? 1 : 0);
   return <div className="tickets-page">
     <div id="chamados-filtros" className={`tasks-toolbar ${filtersOpen ? "filters-open" : ""}`}>
-      <div className="tasks-scope" role="group" aria-label="Quais chamados">
-        {scopes.filter((entry) => entry.show).map((entry) => <button key={entry.key} className={effectiveScope === entry.key ? "active" : ""} aria-pressed={effectiveScope === entry.key} onClick={() => setScope(entry.key)}>{entry.label}</button>)}
-      </div>
+      <NavTabs mode="choice" className="tasks-scope" label="Quais chamados" value={effectiveScope} onChange={setScope} items={scopes.filter((entry) => entry.show).map((entry) => ({ key: entry.key, label: entry.label }))} />
       <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por título, código ou cliente" /></label>
       {(data?.teams.length ?? 0) > 0 && <select className="filter-select" aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}><option value="">Todos os times</option>{data?.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select>}
       {layout === "list" && <select className="filter-select" aria-label="Situação" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}><option value="active">Em aberto</option><option value="closed">Encerrados</option><option value="all">Todos</option></select>}
-      <div className="tasks-view-toggle" role="group" aria-label="Como mostrar">
-        <button className={layout === "list" ? "active" : ""} aria-pressed={layout === "list"} onClick={() => setLayout("list")} title="Lista"><List size={15} /> Lista</button>
-        <button className={layout === "board" ? "active" : ""} aria-pressed={layout === "board"} onClick={() => setLayout("board")} title="Quadro"><Columns3 size={15} /> Quadro</button>
-      </div>
+      <NavTabs mode="choice" className="tasks-view-toggle" label="Como mostrar" value={layout} onChange={setLayout} iconOnlyOnMobile items={[{ key: "list", label: "Lista", title: "Lista", icon: <List size={15} /> }, { key: "board", label: "Quadro", title: "Quadro", icon: <Columns3 size={15} /> }]} />
       <button type="button" className={`filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="chamados-filtros" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filtros{activeFilters > 0 && <b>{activeFilters}</b>}</button>
       {data?.me.canEdit && layout === "list" && <BulkToggle active={selection.selecting} noun={TICKETS} onStart={selection.start} onStop={selection.stop} />}
       <MoreMenu actions={[
@@ -341,10 +337,7 @@ export default function TicketsView({ openRequest = null, onOpenRequestHandled, 
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
 
     {!data ? <div className="loading-list">{[1, 2, 3].map((line) => <span key={line} />)}</div> : <>
-      {tabs.length > 0 && <div className="tasks-scope ticket-origins" role="group" aria-label="Origem dos chamados">
-        <button type="button" className={origin ? "" : "active"} aria-pressed={!origin} onClick={() => setOrigin("")}>Todas <b>{matching.length}</b></button>
-        {tabs.map((tab) => <button type="button" key={tab.key} className={origin === tab.key ? "active" : ""} aria-pressed={origin === tab.key} onClick={() => setOrigin(tab.key)}>{tab.label} <b>{tab.count}</b></button>)}
-      </div>}
+      {tabs.length > 0 && <NavTabs mode="choice" className="tasks-scope ticket-origins" label="Origem dos chamados" value={origin || "__all"} onChange={(key) => setOrigin(key === "__all" ? "" : key)} items={[{ key: "__all", label: "Todas", count: matching.length }, ...tabs.map((entry) => ({ key: entry.key, label: entry.label, count: entry.count }))]} />}
       <div className="ticket-stats">
         <article><small>Abertos</small><strong>{stats.open}</strong><p>Aguardando alguém assumir</p></article>
         <article><small>Em atendimento</small><strong>{stats.progress}</strong><p>Com alguém trabalhando</p></article>

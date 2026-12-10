@@ -7,7 +7,7 @@ import Sparkles from "lucide-react/icons/sparkles";
 import { SUMMARY_MIN_EVENTS } from "./ai-assist";
 import { askConfirm } from "./confirm-dialog";
 
-type Status = { configured: boolean; model: string; models: { id: string; label: string }[]; keyTail?: string | null; testUrl?: string | null; dev?: boolean };
+type Status = { configured: boolean; kbAskSetting?: boolean; model: string; models: { id: string; label: string }[]; keyTail?: string | null; testUrl?: string | null; dev?: boolean };
 
 async function call<T>(payload: Record<string, unknown>) {
   const response = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -93,6 +93,15 @@ export function AiSettingsPanel() {
     </div>
     <div className="ai-settings-form">
       <label><span>Modelo</span><select value={status.model} disabled={busy} onChange={(event) => void run({ action: "saveModel", model: event.target.value }, "Modelo salvo.")}>{status.models.map((model) => <option key={model.id} value={model.id}>{model.label}</option>)}</select></label>
+    </div>
+    <div className="ai-settings-form is-row">
+      <div className="ai-settings-switch"><strong>Perguntar à base de conhecimento</strong><span>Mostra o botão “Perguntar à base” na Base de conhecimento. A pessoa escreve a dúvida, o Portal escolhe os trechos mais parecidos dos artigos que ela pode ler e os envia à Anthropic, que responde citando as fontes. Cada pergunta consome créditos.</span></div>
+      <button className={status.kbAskSetting ? "secondary-button" : "primary-button"} disabled={busy || !status.configured}
+        onClick={async () => {
+          if (status.kbAskSetting) { void run({ action: "setKbAsk", enabled: false }, "Pergunta à base desligada."); return; }
+          if (await askConfirm("Ligar o “Perguntar à base”? Trechos dos artigos da base serão enviados à Anthropic (a empresa da IA) a cada pergunta, e cada pergunta gasta créditos da sua conta.")) void run({ action: "setKbAsk", enabled: true }, "Pergunta à base ligada.");
+        }}>{status.kbAskSetting ? "Desligar" : "Ligar"}</button>
+      {!status.configured && <p className="sessions-notice">Cadastre a chave da Anthropic antes de ligar.</p>}
     </div>
     {status.dev && <div className="ai-settings-form"><label><span>Servidor de teste (só no computador de desenvolvimento)</span><input value={testUrl} onChange={(event) => setTestUrl(event.target.value)} placeholder="http://127.0.0.1:7071/v1/messages" /></label><button className="secondary-button" disabled={busy} onClick={() => void run({ action: "setTestUrl", url: testUrl.trim() }, testUrl.trim() ? "Usando o servidor de teste." : "Usando a API de verdade.")}>Aplicar</button></div>}
     {notice && <p className="sessions-notice">{notice}</p>}

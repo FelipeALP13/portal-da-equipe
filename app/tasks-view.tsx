@@ -27,6 +27,7 @@ import { NewTaskModal, TaskDrawer, TemplatesModal, ClientsModal } from "./task-d
 import { TaskWeek } from "./task-week";
 import { useBoard } from "./use-board";
 import { BulkBar, BulkMoveDialog, BulkToggle, useBulkSelection } from "./bulk-move";
+import { NavTabs } from "./nav-tabs";
 
 type Filters = { scope: "all" | "mine" | "team"; person: string; priority: string; team: string; client: string; category: string; search: string };
 
@@ -254,16 +255,8 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
 
   return <div className="tasks-page">
     <div className="tasks-toolbar">
-      <div className="tasks-scope" role="group" aria-label="Quais demandas">
-        <button className={filters.scope === "all" ? "active" : ""} aria-pressed={filters.scope === "all"} onClick={() => setFilters({ ...filters, scope: "all" })}>Todas</button>
-        <button className={filters.scope === "mine" ? "active" : ""} aria-pressed={filters.scope === "mine"} onClick={() => setFilters({ ...filters, scope: "mine" })}>Minhas{myOpen > 0 && <b>{myOpen}</b>}</button>
-        {(data?.me.teamIds.length ?? 0) > 0 && <button className={filters.scope === "team" ? "active" : ""} aria-pressed={filters.scope === "team"} onClick={() => setFilters({ ...filters, scope: "team" })}>Do meu time</button>}
-      </div>
-      <div className="tasks-view-toggle" role="group" aria-label="Visualização">
-        <button className={view === "list" ? "active" : ""} aria-pressed={view === "list"} onClick={() => changeView("list")} title="Lista"><LayoutList size={15} /><span>Lista</span></button>
-        <button className={view === "board" ? "active" : ""} aria-pressed={view === "board"} onClick={() => changeView("board")} title="Quadro"><Columns3 size={15} /><span>Quadro</span></button>
-        <button className={view === "week" ? "active" : ""} aria-pressed={view === "week"} aria-label="Semana" onClick={() => changeView("week")} title="Semana"><CalendarDays size={15} /><span>Semana</span></button>
-      </div>
+      <NavTabs mode="choice" className="tasks-scope" label="Quais demandas" value={filters.scope} onChange={(scope) => setFilters({ ...filters, scope })} items={[{ key: "all", label: "Todas" }, { key: "mine", label: "Minhas", count: myOpen || null }, ...((data?.me.teamIds.length ?? 0) > 0 ? [{ key: "team" as const, label: "Do meu time" }] : [])]} />
+      <NavTabs mode="choice" className="tasks-view-toggle" label="Visualização" value={view} onChange={changeView} iconOnlyOnMobile items={[{ key: "list", label: "Lista", title: "Lista", icon: <LayoutList size={15} /> }, { key: "board", label: "Quadro", title: "Quadro", icon: <Columns3 size={15} /> }, { key: "week", label: "Semana", title: "Semana", icon: <CalendarDays size={15} /> }]} />
       <button type="button" className={`filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="demandas-filtros" onClick={() => setFiltersOpen((open) => !open)}><SlidersHorizontal size={16} /> Filtros{activeFilters > 0 && <b>{activeFilters}</b>}</button>
       {data?.me.canEdit && view === "list" && <BulkToggle active={selection.selecting} noun={TASKS} onStart={selection.start} onStop={selection.stop} />}
       <MoreMenu actions={[

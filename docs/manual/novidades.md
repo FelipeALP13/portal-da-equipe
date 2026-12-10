@@ -13,8 +13,17 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-09
+- **Menu da Administração** com ícone e uma linha de explicação em cada item, para distinguir melhor Marca, Módulos, Chamados e Integrações ([Administração](17-administracao.md)).
+- **Perguntar à base**: pergunte em linguagem comum e receba a resposta com as fontes (artigo, página do PDF ou seção). Vem desligado; o administrador liga em Administração ([Base de conhecimento](08-base-de-conhecimento.md#perguntar-à-base-ia), [Administração](17-administracao.md#perguntar-à-base-ia)).
+
+- **Arquivo Markdown (.md) na base de conhecimento**: o texto do arquivo vira um artigo formatado; o botão **Enviar PDF** agora se chama **Enviar arquivo** e aceita PDF e Markdown ([Base de conhecimento](08-base-de-conhecimento.md#enviar-um-arquivo-markdown)).
+- **PDF na base de conhecimento**: envie um PDF, veja o arquivo desenhado na tela e o texto por página, abra, baixe e troque o arquivo guardando as versões ([Base de conhecimento](08-base-de-conhecimento.md#enviar-um-pdf)).
+- **Base de conhecimento com links, categoria e permissão**: adicione páginas da internet como artigo, escolha quem pode ler (toda a equipe ou só alguns times), veja a origem e a situação da leitura e volte a versões anteriores ([Base de conhecimento](08-base-de-conhecimento.md)).
+
 ## 2026-12-08
 
+- **Sistemas**: novo item no menu com os endereços da equipe, abrir em nova aba e senha criptografada liberada por time ([Sistemas](18-sistemas.md)).
 - **Tipos de chamado editáveis**: renomear, criar e desativar em **Administração → Chamados** ([Administração](17-administracao.md#tipos-de-chamado)).
 - **Prazos de SLA editáveis** em **Administração → Chamados**; cada chamado mantém o prazo com que nasceu ([Administração](17-administracao.md#prazos-dos-chamados)).
 - **Aparência e tela de entrada personalizáveis**: cores dos temas, fontes, cantos, textos, fundo e abajur do login, com prévia ([Administração](17-administracao.md#marca-do-portal)).

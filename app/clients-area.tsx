@@ -5,6 +5,7 @@ import Building2 from "lucide-react/icons/building-2";
 import Siren from "lucide-react/icons/siren";
 import ClientsView from "./clients-view";
 import IncidentsView from "./incidents-view";
+import { NavTabs } from "./nav-tabs";
 
 export type ClientsTab = "clients" | "incidents";
 
@@ -12,10 +13,7 @@ export type ClientsTab = "clients" | "incidents";
 export default function ClientsArea({ initialTab = "clients", onOpenTask, onOpenTicket }: { initialTab?: ClientsTab; onOpenTask: (taskId: number) => void; onOpenTicket: (ticketId: number) => void }) {
   const [tab, setTab] = useState<ClientsTab>(initialTab);
   return <div className="sprints-page">
-    <div className="tasks-scope" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected={tab === "clients"} className={tab === "clients" ? "active" : ""} onClick={() => setTab("clients")}><Building2 size={14} /> Clientes</button>
-      <button role="tab" aria-selected={tab === "incidents"} className={tab === "incidents" ? "active" : ""} onClick={() => setTab("incidents")}><Siren size={14} /> Incidentes</button>
-    </div>
+    <NavTabs className="tasks-scope" label="Seções" value={tab} onChange={setTab} items={[{ key: "clients", label: "Clientes", icon: <Building2 size={14} /> }, { key: "incidents", label: "Incidentes", icon: <Siren size={14} /> }]} />
     {tab === "clients" ? <ClientsView onOpenTask={onOpenTask} onOpenTicket={onOpenTicket} /> : <IncidentsView />}
   </div>;
 }

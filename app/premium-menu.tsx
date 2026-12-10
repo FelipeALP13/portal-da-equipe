@@ -18,6 +18,7 @@ import Menu from "lucide-react/icons/menu";
 import PanelLeftClose from "lucide-react/icons/panel-left-close";
 import PanelLeftOpen from "lucide-react/icons/panel-left-open";
 import SidebarNav, { type NavCounts, type NavSection } from "./sidebar-nav";
+import { NavTabs } from "./nav-tabs";
 
 const KEY = "portal.menu";
 const EVENT = "portal-menu";
@@ -113,14 +114,12 @@ export function UserMenu({ name, role, avatar, onProfile, onHelp, onLogout }: { 
   return <span className="topbar-account" ref={root}>
     <button ref={trigger} type="button" className="topbar-avatar" aria-haspopup="dialog" aria-expanded={open} aria-label="Abrir meu menu" title={`${name} · ${role}`}
       onClick={() => { setTheme(readTheme()); setOpen((value) => !value); }}>{avatar}<span className="topbar-who" aria-hidden="true"><b>{name.split(" ")[0]}</b><small>{role}</small></span></button>
-    {open && <div className="user-menu" role="dialog" aria-label="Minha conta">
+    {open && <div className="user-menu nav-list nav-menu" role="dialog" aria-label="Minha conta">
       <p><strong>{name}</strong><small>{role}</small></p>
-      <button type="button" onClick={pick(onProfile)}><UserRound size={16} /> Meu perfil</button>
-      <div className="user-menu-themes" role="group" aria-label="Tema">
-        {THEMES.map((item) => <button key={item.value} type="button" aria-pressed={theme === item.value} onClick={() => { saveTheme(item.value); applyTheme(item.value); setTheme(item.value); }}>{item.icon}<span>{item.label}</span></button>)}
-      </div>
-      <button type="button" onClick={pick(onHelp)}><CircleHelp size={16} /> Ajuda</button>
-      <button type="button" className="danger" onClick={pick(onLogout)}><LogOut size={16} /> Sair do sistema</button>
+      <button type="button" className="nav-item" onClick={pick(onProfile)}><UserRound size={16} /> Meu perfil</button>
+      <NavTabs mode="choice" className="user-menu-themes" label="Tema" value={theme} onChange={(value) => { saveTheme(value); applyTheme(value); setTheme(value); }} items={THEMES.map((item) => ({ key: item.value, label: item.label, icon: item.icon }))} />
+      <button type="button" className="nav-item" onClick={pick(onHelp)}><CircleHelp size={16} /> Ajuda</button>
+      <button type="button" className="nav-item danger" onClick={pick(onLogout)}><LogOut size={16} /> Sair do sistema</button>
     </div>}
   </span>;
 }

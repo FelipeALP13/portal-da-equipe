@@ -94,7 +94,7 @@ No celular ou no computador, o navegador oferece **Instalar** ou **Adicionar à 
 O menu fica à esquerda, aberto, com os nomes. **Recolher menu**, embaixo, deixa só os ícones; com ele recolhido, o nome de cada item aparece ao passar o mouse. Ele é dividido em grupos:
 
 - **No topo**: Visão geral, Agenda e Chat.
-- **Trabalho**: Demandas, Chamados, Projetos e sprints, Clientes e Base de conhecimento.
+- **Trabalho**: Demandas, Chamados, Projetos e sprints, Clientes, Sistemas e Base de conhecimento.
 - **Equipe**: Escala, Avaliações e metas, Pessoas, Painel e Manutenção.
 - **Copa**: Estoque (Itens e saldos, Pedidos da equipe, Planejamento, Relatórios e Histórico).
 - **Administração** (só administradores): marca, módulos e cópia de segurança. Os usuários ficam em **Pessoas → Acessos**.

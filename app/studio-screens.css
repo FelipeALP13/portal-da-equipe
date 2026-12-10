@@ -16,11 +16,6 @@ html[data-skin="premium"][data-compose="nova"] {
   .studio-page-head p { margin: 2px 0 0; color: var(--text); font-family: var(--font-display); font-size: clamp(30px, 3.2vw, 44px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
 
   /* ---- Abas e escolhas: cápsulas, com a ativa em azul ---- */
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--studio-card-shadow); }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button { min-height: 34px; padding-inline: 16px; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; box-shadow: none; font-weight: 600; }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) { color: var(--on-brand); background: var(--brand); box-shadow: var(--shadow-md); }
-  .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period) > button:is(.active, [aria-current="page"]) :is(b, span, small, svg) { color: inherit; }
-  .content :is(.tasks-scope, .section-tabs) > button.active b { background: rgb(255 255 255 / .24); }
 
   /* ---- Botões e campos ---- */
   .content :is(.primary-button, .secondary-button) { border-radius: 999px; padding-inline: 18px; }
@@ -114,7 +109,6 @@ html[data-skin="premium"][data-compose="nova"] {
   @media (max-width: 760px) {
     .task-drawer { inset: 0; border: 0; border-radius: 0; }
     .modal { border-radius: 24px 24px 0 0; }
-    .content :is(.tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .filters, .report-period) { border-radius: 20px; }
     .content :is(.ticket-stats, .leadership-tiles, .stats-grid, .client-stats) strong { font-size: 28px; }
     .content.content-full:has(.community) { padding: 0; }
     .content .community { border: 0; border-radius: 0; }

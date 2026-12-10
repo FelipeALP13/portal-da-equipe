@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { clients, kbArticles, members, projects, taskLegacyCodes, tasks, tickets } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
+import { readableArticles } from "../../kb-access";
 import { projectCode } from "../../projects";
 import { rankSearch, type SearchEntry } from "../../search";
 import { taskCode, taskStatusLabels, type TaskStatus } from "../../tasks";
@@ -25,12 +26,13 @@ export async function GET(request: Request) {
     if (query.length < 2) return json({ results: [] });
 
     // Só os campos usados na busca: títulos, códigos e nomes (sem textos longos de comentários).
+    const readable = await readableArticles(db, member);
     const [taskRows, codeRows, clientRows, ticketRows, articleRows, projectRows, people] = await Promise.all([
       optional(() => db.select({ id: tasks.id, title: tasks.title, status: tasks.status, clientId: tasks.clientId, origin: tasks.origin, updatedAt: tasks.updatedAt }).from(tasks)),
       optional(() => db.select().from(taskLegacyCodes)),
       optional(() => db.select({ id: clients.id, name: clients.name }).from(clients)),
       optional(() => db.select({ id: tickets.id, title: tickets.title, status: tickets.status, client: tickets.client, requesterName: tickets.requesterName, externalKey: tickets.externalKey, updatedAt: tickets.updatedAt }).from(tickets)),
-      optional(() => db.select({ id: kbArticles.id, title: kbArticles.title, body: kbArticles.body, tags: kbArticles.tags, updatedAt: kbArticles.updatedAt }).from(kbArticles)),
+      optional(() => db.select({ id: kbArticles.id, title: kbArticles.title, body: kbArticles.body, tags: kbArticles.tags, updatedAt: kbArticles.updatedAt }).from(kbArticles).where(readable)),
       optional(() => db.select({ id: projects.id, name: projects.name, status: projects.status, clientId: projects.clientId, updatedAt: projects.updatedAt }).from(projects)),
       optional(() => db.select({ id: members.id, name: members.name, jobTitle: members.jobTitle, email: members.email }).from(members).where(eq(members.active, true))),
     ]);

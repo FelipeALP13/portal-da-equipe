@@ -1,8 +1,9 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { items, members, teamMembers, teams } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { auditDenied, writeAudit } from "../../audit";
+import { afterRevocation, afterRevocationMany, revocationItems, revocationItemsMany, runWithRevocation } from "../../atendechat-server";
 import type { AuditValues } from "../../audit-change";
 import { hasTrustedOrigin } from "../../request-security";
 import { cleanPhone, cleanText, isTeamColor, normalizeMembership } from "../../teams";
@@ -96,8 +97,17 @@ export async function POST(request: Request) {
         const current = await db.select().from(teamMembers).where(eq(teamMembers.memberId, personId));
         const toRemove = current.filter((row) => !wanted.has(row.teamId));
         const toAdd = [...wanted].filter((teamId) => !current.some((row) => row.teamId === teamId));
-        for (const row of toRemove) await db.delete(teamMembers).where(and(eq(teamMembers.teamId, row.teamId), eq(teamMembers.memberId, personId)));
-        if (toAdd.length) await db.insert(teamMembers).values(toAdd.map((teamId) => ({ teamId, memberId: personId, isLead: false })));
+        const removals = toRemove.map((row) => db.delete(teamMembers).where(and(eq(teamMembers.teamId, row.teamId), eq(teamMembers.memberId, personId))));
+        const additions = toAdd.length ? [db.insert(teamMembers).values(toAdd.map((teamId) => ({ teamId, memberId: personId, isLead: false })))] : [];
+        // AtendeChat: se sair de um time tira o acesso ao item, o pedido de encerrar as sessões entra no MESMO lote da mudança.
+        const lossItems = toRemove.length ? await revocationItems(db, personId, "access_removed", member.name, { teamIds: [...wanted] }) : [];
+        if (lossItems.length) {
+          await db.batch([...lossItems, ...removals, ...additions] as unknown as [(typeof removals)[number], ...(typeof removals)[number][]]);
+          await afterRevocation(db, personId, member.name, member.userId);
+        } else {
+          for (const removal of removals) await removal;
+          for (const addition of additions) await addition;
+        }
       }
       return json({ ok: true });
     }
@@ -121,8 +131,15 @@ export async function POST(request: Request) {
         ? await db.update(teams).set(values).where(eq(teams.id, teamId)).returning()
         : await db.insert(teams).values(values).returning();
       if (!team) return json({ error: "Time não encontrado." }, 404);
-      await db.delete(teamMembers).where(eq(teamMembers.teamId, team.id));
-      if (membership.length) await db.insert(teamMembers).values(membership.map((row) => ({ teamId: team.id, ...row })));
+      // AtendeChat: quem SAI do time e perde o acesso ao item tem a revogação gravada no mesmo lote da troca de integrantes.
+      const staying = new Set(membership.map((row) => row.memberId));
+      const leaving = teamId ? (await db.select({ memberId: teamMembers.memberId }).from(teamMembers).where(eq(teamMembers.teamId, team.id))).map((row) => row.memberId).filter((id) => !staying.has(id)) : [];
+      const otherTeams = leaving.length ? await db.select().from(teamMembers).where(inArray(teamMembers.memberId, leaving)) : [];
+      const lossItems = await revocationItemsMany(db, leaving.map((memberId) => ({ memberId, change: { teamIds: otherTeams.filter((row) => row.memberId === memberId && row.teamId !== team.id).map((row) => row.teamId) } })), "access_removed", member.name);
+      const replaceMembers = [db.delete(teamMembers).where(eq(teamMembers.teamId, team.id)), ...(membership.length ? [db.insert(teamMembers).values(membership.map((row) => ({ teamId: team.id, ...row })))] : [])];
+      if (lossItems.length) await db.batch([...lossItems, ...replaceMembers] as unknown as [(typeof replaceMembers)[number], ...(typeof replaceMembers)[number][]]);
+      else for (const step of replaceMembers) await step;
+      if (lossItems.length) await afterRevocationMany(db, leaving, member.name, member.userId);
       await audit(teamId ? "team_updated" : "team_created", team.id, `${name}: ${membership.length} integrantes`, before, await teamValues(db, team.id));
       return json({ team }, teamId ? 200 : 201);
     }
@@ -133,9 +150,14 @@ export async function POST(request: Request) {
       const [stockItem] = await db.select({ id: items.id }).from(items).where(eq(items.teamId, teamId)).limit(1);
       if (stockItem) return json({ error: "Este time tem itens no estoque da Copa. Exclua os itens do estoque dele antes de excluir o time." }, 409);
       const before = await teamValues(db, teamId);
-      const [deleted] = await db.delete(teams).where(eq(teams.id, teamId)).returning();
+      // AtendeChat: quem perde o acesso ao item por causa do time apagado tem a revogação gravada no mesmo lote.
+      const teamPeople = (await db.select({ memberId: teamMembers.memberId }).from(teamMembers).where(eq(teamMembers.teamId, teamId))).map((row) => row.memberId);
+      const otherTeams = teamPeople.length ? await db.select().from(teamMembers).where(inArray(teamMembers.memberId, teamPeople)) : [];
+      const lossItems = await revocationItemsMany(db, teamPeople.map((memberId) => ({ memberId, change: { teamIds: otherTeams.filter((row) => row.memberId === memberId && row.teamId !== teamId).map((row) => row.teamId) } })), "access_removed", member.name);
+      const [deleted] = await runWithRevocation(db, lossItems, db.delete(teams).where(eq(teams.id, teamId)).returning());
       if (!deleted) return json({ error: "Time não encontrado." }, 404);
       await audit("team_deleted", deleted.id, deleted.name, before);
+      if (lossItems.length) await afterRevocationMany(db, teamPeople, member.name, member.userId);
       return json({ ok: true });
     }
 

@@ -32,7 +32,7 @@ function localStamp(value: string) {
   return date.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-const targetNames: Record<string, string> = { member: "Usuário", team: "Time", brand: "Marca e módulos", jira_connection: "Conta do Jira", integration_key: "Chave de integração", api_token: "Chave pessoal de IA", session: "Sessão", access: "Acesso", database: "Banco de dados", audit: "Histórico", setting: "Configuração" };
+const targetNames: Record<string, string> = { member: "Usuário", team: "Time", brand: "Marca e módulos", jira_connection: "Conta do Jira", company_system: "Sistema", integration_key: "Chave de integração", api_token: "Chave pessoal de IA", session: "Sessão", access: "Acesso", database: "Banco de dados", audit: "Histórico", setting: "Configuração" };
 const resultName = (entry: Entry) => (entry.result === "denied" ? "Negado ou com falha" : "Realizado");
 
 function Details({ entry }: { entry: Entry }) {

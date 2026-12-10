@@ -20,6 +20,7 @@ import { formatHours } from "./time-entries";
 import { taskCode, taskStatusLabels, type TaskStatus } from "./tasks";
 import { Avatar, relativeTime } from "./task-shared";
 import { askConfirm } from "./confirm-dialog";
+import { NavTabs } from "./nav-tabs";
 
 type Me = { id: number; canEdit: boolean; isAdmin: boolean };
 type Team = { id: number; name: string; color?: string };
@@ -43,10 +44,7 @@ async function call(path: string, payload: Record<string, unknown>) {
 export default function SprintsView({ onOpenTask }: { onOpenTask: (taskId: number) => void }) {
   const [tab, setTab] = useState<"sprints" | "retros">("sprints");
   return <div className="sprints-page">
-    <div className="tasks-scope" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected={tab === "sprints"} className={tab === "sprints" ? "active" : ""} onClick={() => setTab("sprints")}><CalendarRange size={14} /> Sprints</button>
-      <button role="tab" aria-selected={tab === "retros"} className={tab === "retros" ? "active" : ""} onClick={() => setTab("retros")}><MessagesSquare size={14} /> Retrospectivas</button>
-    </div>
+    <NavTabs className="tasks-scope" label="Seções" value={tab} onChange={setTab} items={[{ key: "sprints", label: "Sprints", icon: <CalendarRange size={14} /> }, { key: "retros", label: "Retrospectivas", icon: <MessagesSquare size={14} /> }]} />
     {tab === "sprints" ? <SprintsTab onOpenTask={onOpenTask} /> : <RetrosTab onOpenTask={onOpenTask} />}
   </div>;
 }

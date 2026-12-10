@@ -132,6 +132,10 @@ Em **Administração → Auditoria**, mostra quem fez o quê no Portal: **Quando
 
 Liga o resumo de chamados longos e a sugestão de resposta (veja [Chamados](05-chamados.md#assistente-de-chamados-ia)). Cole a chave da conta da Anthropic, escolha o **Modelo** e clique em **Salvar chave**. A chave fica criptografada e nunca volta para a tela. Cada uso consome créditos da conta. **Remover** desliga o assistente.
 
+### Perguntar à base (IA)
+
+Fica na mesma área do assistente de chamados e usa a mesma chave. Vem **desligado**. Para ligar, cadastre a chave, clique em **Ligar** e confirme. A partir daí aparece o botão **Perguntar à base** na [Base de conhecimento](08-base-de-conhecimento.md#perguntar-à-base-ia) para todos que entram no Portal, inclusive quem só visualiza. Cada pergunta envia trechos dos artigos à Anthropic e gasta créditos. Clique em **Desligar** para parar. Ligar e desligar ficam na **Auditoria**.
+
 ## Prazos dos chamados
 
 Em **Administração → Chamados**, informe as horas de **Primeira resposta** e de **Solução** de cada urgência (de 1 a 2.160 horas; a solução não pode ser menor que a resposta) e clique em **Salvar prazos**. **Voltar ao padrão** preenche os valores originais.

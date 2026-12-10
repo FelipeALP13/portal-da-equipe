@@ -13,9 +13,6 @@ html[data-skin="premium"] .modal.account-modal { display: grid; grid-template-co
 .account-teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .account-teams .team-chip { color: #fff; background: rgb(255 255 255 / .14); }
 .account-nav { display: grid; gap: 4px; }
-.account-nav button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; color: rgb(255 255 255 / .9); background: transparent; font: inherit; font-size: var(--fs-base); font-weight: 600; text-align: left; cursor: pointer; transition: background .15s; }
-.account-nav button:hover { background: rgb(255 255 255 / .12); }
-.account-nav button[aria-current="true"] { color: #12285a; background: #fff; box-shadow: var(--shadow-md); }
 html[data-skin="premium"] .account-side button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .account-main { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface); }
@@ -43,8 +40,6 @@ html[data-skin="premium"] .account-side button:focus-visible { outline: 2px soli
   .account-identity h2 { font-size: 19px; }
   .account-role { justify-self: start; }
   .account-identity p, .account-teams, .account-identity small { display: none; }
-  .account-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  .account-nav button { flex: 0 0 auto; white-space: nowrap; }
   .account-head { padding: 16px 16px 12px; }
   .account-head h3 { font-size: 21px; }
   .account-head p { font-size: var(--fs-sm); }

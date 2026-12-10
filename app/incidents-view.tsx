@@ -12,6 +12,7 @@ import { isoToLocal } from "./agenda";
 import { durationLabel, incidentStatusLabels, minutesBetween, severityLabels, type IncidentStatus, type Severity } from "./people-tools";
 import { relativeTime } from "./task-shared";
 import { askConfirm } from "./confirm-dialog";
+import { NavTabs } from "./nav-tabs";
 
 type Update = { id: number; body: string; byName: string; at: string };
 type Incident = { id: number; clientId: number | null; systemId: number | null; title: string; severity: Severity; status: IncidentStatus; startedAt: string; resolvedAt: string | null; impact: string; cause: string; resolution: string; prevention: string; auto: boolean; createdByName: string; updates: Update[] };
@@ -61,7 +62,7 @@ export default function IncidentsView() {
   return <div className="clients-page">
     <div className="client-stats">{stats.map((stat) => <article key={stat.label} className={"danger" in stat && stat.danger ? "danger" : "warn" in stat && stat.warn ? "warn" : ""}><small>{stat.label}</small><strong>{stat.value}</strong><span>{stat.detail}</span></article>)}</div>
     <div className="client-report">
-      <div className="tasks-scope" role="tablist" aria-label="Mostrar">{([["all", "Todos"], ["open", "Em andamento"], ["resolved", "Falta análise"], ["analyzed", "Analisados"]] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={filter === value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{label}</button>)}</div>
+      <NavTabs className="tasks-scope" label="Mostrar" value={filter} onChange={setFilter} items={[{ key: "all", label: "Todos" }, { key: "open", label: "Em andamento" }, { key: "resolved", label: "Falta análise" }, { key: "analyzed", label: "Analisados" }]} />
       {data.me.canEdit && <button className="primary-button" onClick={() => setEditing("new")}><Plus size={15} /> Registrar incidente</button>}
       <span className="muted inline-hint"><Radar size={13} /> Quando o monitor vê um sistema cair, o incidente abre sozinho; quando volta, fica resolvido esperando a análise.</span>
     </div>

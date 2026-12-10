@@ -12,6 +12,8 @@ import "./profile.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./lamp-login.css";
+import "./nav.css";
+import "./form-rows.css";
 import "./scrollbars.css";
 import { APP_DESCRIPTION } from "./brand";
 import PwaRegister from "./pwa-register";

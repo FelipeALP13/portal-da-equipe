@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gt, gte, inArray, like, lte, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { auditLogs, jiraConnections, members, sessions, tasks, teamMembers, teams, tickets } from "../../../db/schema";
+import { atendechatRevocations, auditLogs, jiraConnections, members, sessions, tasks, teamMembers, teams, tickets } from "../../../db/schema";
 import type { AdminNumbers } from "../../admin-overview";
 import { checkSession } from "../../session-policy";
 import { parseSlaRules, slaRulesError, slaRuleValues } from "../../ticket-rules";
@@ -19,7 +19,7 @@ function json(body: unknown, status = 200) {
 // Tabelas que nunca entram na cópia (sessões, travas, tentativas de login, controle de migrações).
 const SKIP_TABLES = new Set(["sessions", "auth_rate_limits", "password_reset_tokens", "app_settings", "inventory_locks", "d1_migrations", "__drizzle_migrations", "_cf_KV", "_cf_METADATA", "sqlite_sequence", "review_submissions", "pulse_submissions", "chat_messages", "chat_reactions", "chat_reads", "chat_presence", "chat_topic_reads", "login_challenges", "push_subscriptions", "chat_scheduled", "poll_votes"]);
 // Colunas secretas que nunca saem do servidor.
-const SECRET_COLUMNS: Record<string, string[]> = { members: ["password_hash", "password_salt", "calendar_token_hash", "totp_secret", "totp_recovery"], jira_connections: ["api_token", "lock_until"], client_systems: ["password_enc"], one_on_ones: ["private_notes"], integration_keys: ["key_hash"], tickets: ["survey_token"] };
+const SECRET_COLUMNS: Record<string, string[]> = { members: ["password_hash", "password_salt", "calendar_token_hash", "totp_secret", "totp_recovery"], jira_connections: ["api_token", "lock_until"], client_systems: ["password_enc"], company_systems: ["password_enc"], one_on_ones: ["private_notes"], integration_keys: ["key_hash"], tickets: ["survey_token"] };
 const MAX_ROWS_PER_TABLE = 50000;
 
 // Limites em UTC no mesmo formato gravado pelo banco ("AAAA-MM-DD HH:MM:SS"); a tela converte do horário de Brasília.
@@ -30,7 +30,7 @@ const toIso = (value: string | null) => (value && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2
 
 async function overview(db: ReturnType<typeof getDb>) {
   const stamp = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 19).replace("T", " ");
-  const [people, links, teamRows, openSessions, openTasks, openTickets, [newTasks], [newTickets], [failed], [backup], seen, jira, recent] = await Promise.all([
+  const [people, links, teamRows, openSessions, openTasks, openTickets, [newTasks], [newTickets], [failed], [backup], seen, jira, recent, [stalled]] = await Promise.all([
     db.select({ id: members.id, role: members.role, active: members.active, twoStep: members.totpEnabledAt }).from(members),
     db.select({ teamId: teamMembers.teamId, memberId: teamMembers.memberId, isLead: teamMembers.isLead }).from(teamMembers),
     db.select({ id: teams.id }).from(teams),
@@ -44,6 +44,8 @@ async function overview(db: ReturnType<typeof getDb>) {
     db.select({ userId: auditLogs.actorUserId, last: sql<string>`max(datetime(${auditLogs.createdAt}))` }).from(auditLogs).where(and(inArray(auditLogs.action, ["login", "login_new_place"]), gte(auditLogs.createdAt, stamp(30)))).groupBy(auditLogs.actorUserId),
     db.select({ name: jiraConnections.name, active: jiraConnections.active, lastSyncAt: jiraConnections.lastSyncAt, lastError: jiraConnections.lastError }).from(jiraConnections),
     db.select().from(auditLogs).where(inArray(auditLogs.action, [...actionsInGroup("people"), ...actionsInGroup("data"), ...actionsInGroup("integration")])).orderBy(desc(auditLogs.id)).limit(8),
+    // Encerramentos de sessão no AtendeChat parados (8 tentativas ou 1 hora). Sem a tabela, conta zero.
+    db.select({ total: count() }).from(atendechatRevocations).where(and(eq(atendechatRevocations.status, "pending"), or(gte(atendechatRevocations.attempts, 8), lte(atendechatRevocations.createdAt, new Date(Date.now() - 3600000).toISOString())))).catch(() => [{ total: 0 }]),
   ]);
   const active = people.filter((person) => person.active);
   const withTeam = new Set(links.map((link) => link.memberId));
@@ -59,7 +61,7 @@ async function overview(db: ReturnType<typeof getDb>) {
     activeSessions: openSessions.filter((session) => checkSession(session, Date.now()).valid).length,
     peopleSeen7: seen.filter((row) => row.last >= stamp(7)).length, peopleSeen30: seen.length,
     openTasks: byStatus(openTasks), openTickets: byStatus(openTickets), newTasks30: newTasks.total, newTickets30: newTickets.total,
-    failedLogins7: failed.total, lastBackupAt: toIso(backup?.at ?? null),
+    failedLogins7: failed.total, stalledRevocations: stalled?.total ?? 0, lastBackupAt: toIso(backup?.at ?? null),
     jira: jira.map((account) => ({ name: account.name, active: account.active, lastSyncAt: toIso(account.lastSyncAt), failing: Boolean(account.lastError) })),
   };
   return { numbers, recent: recent.map((row) => ({ id: row.id, actorName: row.actorName, label: describeAction(row.action).label, details: row.details, createdAt: toIso(row.createdAt) })) };

@@ -12,6 +12,7 @@ import Trash2 from "lucide-react/icons/trash-2";
 import TriangleAlert from "lucide-react/icons/triangle-alert";
 import X from "lucide-react/icons/x";
 import { type MemberRole, type MemberPermissions, permissionPresets, permissionOptions, type Item, type ModalState, type Schedule, movementCopy, fmt, roleLabel, personIcons, uploadImage, StandardChoice, VisualEditor, isoDateInSaoPaulo, weekLabel, findTeam } from "./dashboard-shared";
+import { NavTabs } from "./nav-tabs";
 
 function nextMondayAfter(isoDate: string) {
   const weekday = new Date(`${isoDate}T12:00:00Z`).getUTCDay();
@@ -184,7 +185,7 @@ export function Modal({ state, items, schedule, saving, onClose, onSubmit }: { s
   return (
     <div className="modal-layer"><button className="backdrop" onClick={onClose} aria-label="Fechar janela" /><form className={`modal ${state.kind === "member" ? "member-modal" : ""}`} onSubmit={handleSubmit}>
       <div className="modal-head"><div><h2>{title}</h2><p>{description}</p></div><button type="button" onClick={onClose} aria-label="Fechar"><X /></button></div>
-      {state.kind === "member" && <div className="member-tabs"><button type="button" className={memberTab === "general" ? "active" : ""} onClick={() => setMemberTab("general")}>Geral</button><button type="button" className={memberTab === "permissions" ? "active" : ""} onClick={() => setMemberTab("permissions")}>Permissões</button></div>}
+      {state.kind === "member" && <NavTabs className="member-tabs" label="Seções do cadastro" value={memberTab} onChange={setMemberTab} items={[{ key: "general", label: "Geral" }, { key: "permissions", label: "Permissões" }]} />}
       <div className="form-grid">
         {state.kind === "supportTeam" ? <SupportTeamFields name={teamName} setName={setTeamName} color={teamColor} setColor={setTeamColor} membersText={teamMembersText} setMembersText={setTeamMembersText} /> : state.kind === "supportWeek" ? <>
           <label><span>Início</span><input type="date" required value={weekStart} onChange={(event) => { const value = event.target.value; setWeekStart(value); if (!editingWeek && value && (!weekEnd || weekEnd < value)) setWeekEnd(addDays(value, 4)); }} /></label>

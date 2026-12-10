@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLiveRefresh, isActive } from "./live";
 import ChevronDown from "lucide-react/icons/chevron-down";
+import ExternalLink from "lucide-react/icons/external-link";
 import { TICKETS_CHANGED } from "./use-jira-sync";
 import { NOTIFY_REFRESH_EVENT } from "./notify-sound";
 
 export type NavBadge = { count: number; tone?: "info" | "danger"; title: string };
-export type NavItem = { key: string; label: string; icon: ReactNode; onClick: () => void; badge?: NavBadge | null; children?: NavItem[]; open?: boolean };
+export type NavItem = { key: string; label: string; icon: ReactNode; onClick: () => void; badge?: NavBadge | null; children?: NavItem[]; open?: boolean; /** Abre outro site em nova aba (não é uma tela do Portal). */ external?: boolean };
 export type NavSection = { label?: string; items: NavItem[] };
 
 export type NavCounts = { tasks: number; tasksOverdue: number; tickets: number; ticketsLate: number; ticketsUnassigned: number; chat?: number; chatDirect?: number };
@@ -105,13 +106,14 @@ export default function SidebarNav({ sections, activeKey, expanded = true, nativ
     const childKeys = item.children?.map((entry) => entry.key).join(" ");
     const containsActive = Boolean(item.children?.some((entry) => entry.key === activeKey));
     // Faixa fechada: o nome vira dica ao passar o mouse e para leitores de tela.
-    return <button key={item.key} type="button" data-key={item.key} data-parent-of={!item.open ? childKeys : undefined} title={nativeHints && !expanded ? item.label : undefined} aria-label={!expanded ? (item.badge?.count ? `${item.label}: ${item.badge.title}` : item.label) : undefined}
+    return <button key={item.key} type="button" data-key={item.key} data-parent-of={!item.open ? childKeys : undefined} title={item.external ? `${item.label} (abre em nova aba)` : nativeHints && !expanded ? item.label : undefined} aria-label={!expanded ? (item.badge?.count ? `${item.label}: ${item.badge.title}` : item.label) : undefined}
       className={`${child ? "nav-child" : "nav-item"} ${active ? "active" : ""} ${containsActive ? "contains-active" : ""}`}
       style={{ "--i": order } as React.CSSProperties} onClick={item.onClick} tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined} aria-current={active ? "page" : undefined} aria-expanded={item.children ? Boolean(item.open) : undefined}>
       {/* Recolhido, a subtela também precisa de ícone: sem ele viraria uma linha vazia. */}
       {(!child || !expanded) && <span className="nav-icon">{item.icon}</span>}
       <span className="nav-label">{item.label}</span>
       {item.badge && <Badge badge={item.badge} />}
+      {item.external && <ExternalLink className="nav-external" size={13} aria-hidden="true" />}
       {item.children && <ChevronDown className={`nav-caret ${item.open ? "open" : ""}`} />}
     </button>;
   };

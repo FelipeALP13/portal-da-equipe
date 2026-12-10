@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import LayoutGrid from "lucide-react/icons/layout-grid";
 import LayoutList from "lucide-react/icons/layout-list";
+import { NavTabs } from "./nav-tabs";
 
 export type ListLayout = "cards" | "list";
 
@@ -23,8 +24,5 @@ export function useStoredLayout(key: string, fallback: ListLayout): [ListLayout,
 }
 
 export function LayoutToggle({ value, onChange, label = "Como mostrar" }: { value: ListLayout; onChange: (next: ListLayout) => void; label?: string }) {
-  return <div className="tasks-view-toggle" role="group" aria-label={label}>
-    <button type="button" className={value === "cards" ? "active" : ""} aria-pressed={value === "cards"} onClick={() => onChange("cards")}><LayoutGrid size={15} /><span>Cartões</span></button>
-    <button type="button" className={value === "list" ? "active" : ""} aria-pressed={value === "list"} onClick={() => onChange("list")}><LayoutList size={15} /><span>Lista</span></button>
-  </div>;
+  return <NavTabs mode="choice" className="tasks-view-toggle" label={label} value={value} onChange={onChange} iconOnlyOnMobile items={[{ key: "cards", label: "Cartões", icon: <LayoutGrid size={15} /> }, { key: "list", label: "Lista", icon: <LayoutList size={15} /> }]} />;
 }

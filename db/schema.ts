@@ -290,7 +290,40 @@ export const kbArticles = sqliteTable("kb_articles", {
   updatedByName: text("updated_by_name").notNull().default("Equipe"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  // Fonte do conteúdo: texto escrito na hora, página da internet ou PDF.
+  description: text("description").notNull().default(""),
+  category: text("category").notNull().default(""),
+  sourceType: text("source_type", { enum: ["text", "link", "pdf", "md"] }).notNull().default("text"),
+  sourceUrl: text("source_url").notNull().default(""),
+  status: text("status", { enum: ["ready", "processing", "failed"] }).notNull().default("ready"),
+  statusMessage: text("status_message").notNull().default(""),
+  processedAt: text("processed_at"),
+  visibility: text("visibility", { enum: ["all", "teams"] }).notNull().default("all"),
+  version: integer("version").notNull().default(1),
+  // PDF: o arquivo fica no armazenamento de arquivos; o texto extraído, em `body`.
+  fileKey: text("file_key").notNull().default(""),
+  fileName: text("file_name").notNull().default(""),
+  fileSize: integer("file_size").notNull().default(0),
+  pageCount: integer("page_count").notNull().default(0),
 });
+
+/** Times que leem um artigo de visibilidade "só os times escolhidos". */
+export const kbArticleTeams = sqliteTable("kb_article_teams", {
+  articleId: integer("article_id").notNull().references(() => kbArticles.id, { onDelete: "cascade" }),
+  teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+}, (table) => [primaryKey({ columns: [table.articleId, table.teamId] })]);
+
+/** Estados anteriores de um artigo (o texto de antes de cada mudança). */
+export const kbArticleVersions = sqliteTable("kb_article_versions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  articleId: integer("article_id").notNull().references(() => kbArticles.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  changedByName: text("changed_by_name").notNull().default("Equipe"),
+  note: text("note").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("kb_article_versions_article_idx").on(table.articleId, table.version)]);
 
 /** Mural de avisos da Visão geral, com confirmação de leitura. */
 export const announcements = sqliteTable("announcements", {
@@ -550,6 +583,31 @@ export const panelFollowupEvents = sqliteTable("panel_followup_events", {
   body: text("body").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [index("panel_followup_events_followup_idx").on(table.followupId)]);
+
+/** Catálogo de sistemas da equipe (tela Sistemas). */
+export const companySystems = sqliteTable("company_systems", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  url: text("url").notNull(),
+  category: text("category").notNull().default(""),
+  kind: text("kind", { enum: ["use", "support"] }).notNull().default("use"),
+  ownerName: text("owner_name").notNull().default(""),
+  ownerTeamId: integer("owner_team_id").references(() => teams.id, { onDelete: "set null" }),
+  iconKey: text("icon_key"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  username: text("username").notNull().default(""),
+  passwordEnc: text("password_enc"),
+  createdByName: text("created_by_name").notNull().default("Equipe"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+/** Times que veem o usuário e a senha de cada sistema. */
+export const companySystemTeams = sqliteTable("company_system_teams", {
+  systemId: integer("system_id").notNull().references(() => companySystems.id, { onDelete: "cascade" }),
+  teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+}, (table) => [primaryKey({ columns: [table.systemId, table.teamId] })]);
 
 export const notifications = sqliteTable("notifications", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -1259,3 +1317,45 @@ export const apiTokens = sqliteTable("api_tokens", {
   expiresAt: text("expires_at").notNull(),
   lastUsedAt: text("last_used_at"),
 }, (table) => [index("api_tokens_member_idx").on(table.memberId)]);
+
+/** AtendeChat dentro do Portal: o Portal é a fonte única de quem é quem. Uma pessoa, um usuário do AtendeChat. */
+export const atendechatLinks = sqliteTable("atendechat_links", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  memberId: integer("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+  atendechatUserId: integer("atendechat_user_id").notNull(),
+  atendechatUserName: text("atendechat_user_name").notNull().default(""),
+  linkedByName: text("linked_by_name").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [uniqueIndex("atendechat_links_member_unique").on(table.memberId), uniqueIndex("atendechat_links_user_unique").on(table.atendechatUserId)]);
+
+/** Códigos do login único: só o resumo (SHA-256) fica guardado; valem 60 segundos e uma vez. */
+export const atendechatSsoCodes = sqliteTable("atendechat_sso_codes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  codeHash: text("code_hash").notNull(),
+  memberId: integer("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+  sessionId: integer("session_id").notNull(),
+  atendechatUserId: integer("atendechat_user_id").notNull(),
+  createdAt: text("created_at").notNull(),
+  expiresAt: text("expires_at").notNull(),
+  usedAt: text("used_at"),
+}, (table) => [uniqueIndex("atendechat_sso_codes_hash_unique").on(table.codeHash), index("atendechat_sso_codes_member_idx").on(table.memberId)]);
+
+/** Pedidos de encerrar sessões no AtendeChat que ainda não foram entregues (sem chave para `members`, de propósito). */
+export const atendechatRevocations = sqliteTable("atendechat_revocations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  atendechatUserId: integer("atendechat_user_id").notNull(),
+  memberId: integer("member_id"),
+  memberName: text("member_name").notNull().default(""),
+  reason: text("reason").notNull(),
+  status: text("status", { enum: ["pending", "done"] }).notNull().default("pending"),
+  scope: text("scope", { enum: ["sso", "all"] }).notNull().default("sso"),
+  attempts: integer("attempts").notNull().default(0),
+  lastAttemptAt: text("last_attempt_at"),
+  nextAttemptAt: text("next_attempt_at").notNull(),
+  lastError: text("last_error").notNull().default(""),
+  stalledAt: text("stalled_at"),
+  requestedByName: text("requested_by_name").notNull().default("Sistema"),
+  createdAt: text("created_at").notNull(),
+  completedAt: text("completed_at"),
+  completedBy: text("completed_by"),
+}, (table) => [uniqueIndex("atendechat_revocations_pending_user").on(table.atendechatUserId).where(sql`${table.status} = 'pending'`), index("atendechat_revocations_status_idx").on(table.status, table.nextAttemptAt)]);

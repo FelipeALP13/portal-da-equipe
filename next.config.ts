@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Envios de arquivo (anexos de 10 MB, PDF da base) chegam como formulário e o framework limita isso a 1 MB por padrão.
+  // Cada rota confere o próprio tamanho máximo.
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   async headers() {
     return [{
       source: "/:path*",

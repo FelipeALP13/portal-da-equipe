@@ -16,3 +16,11 @@ test("administração: cada problema vira um alerta que leva à seção certa", 
   assert.doesNotMatch(alerts[0].text, /Desligada/);
   assert.match(adminAlerts({ ...fine, lastBackupAt: null }, now)[0].text, /Nenhuma cópia/);
 });
+
+test("administração: encerramento de sessão do AtendeChat parado vira alerta em Integrações", () => {
+  assert.deepEqual(adminAlerts({ ...fine, stalledRevocations: 0 }, now), []);
+  const alerts = adminAlerts({ ...fine, stalledRevocations: 2 }, now);
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].section, "integrations");
+  assert.match(alerts[0].text, /2 encerramentos de sessão no AtendeChat estão parados/);
+});

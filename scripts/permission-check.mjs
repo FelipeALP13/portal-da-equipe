@@ -31,6 +31,8 @@ function cleanup() {
   sql(`delete from teams where name = '${MARK}';`);
   sql(`delete from client_systems where name = '${MARK}';`);
   sql(`delete from goals where title = '${MARK}';`);
+  sql(`delete from company_systems where name = '${MARK}';`);
+  sql(`delete from kb_articles where title = '${MARK}';`);
   sql(`delete from members where user_id like '${MARK}-%';`);
   sql(`delete from audit_logs where actor_user_id like '${MARK}-%';`);
 }
@@ -79,6 +81,8 @@ try {
     await expectStatus("ver o rascunho da marca", who, "GET", "/api/brand?manage=1", null, 403);
     await expectStatus("publicar a marca", who, "POST", "/api/brand", { action: "publish" }, 403);
     await expectStatus("mudar os prazos de SLA", who, "POST", "/api/admin", { action: "saveTicketRules", rules: {} }, 403);
+    await expectStatus("cadastrar sistema no catálogo", who, "POST", "/api/systems", { action: "save", name: "x", url: "https://exemplo.test", kind: "use" }, 403);
+    await expectStatus("excluir sistema do catálogo", who, "POST", "/api/systems", { action: "delete", id: 1 }, 403);
     await expectStatus("mudar os tipos de chamado", who, "POST", "/api/admin", { action: "saveTicketTypes", types: [] }, 403);
     await expectStatus("restaurar versão da marca", who, "POST", "/api/brand", { action: "restore", versionId: "x" }, 403);
     await expectStatus("baixar cópia de segurança", who, "POST", "/api/admin", { action: "backup" }, 403);
@@ -206,6 +210,61 @@ try {
   const [{ results: [denials] }] = sql(`select count(*) as total from audit_logs where action = 'access_denied' and result = 'denied' and actor_user_id = '${MARK}-member' and details = 'Abrir a Administração';`);
   results.push({ ok: denials.total === 1, label: "tentativa barrada registrada uma vez", who: "member", got: String(denials.total), expected: "1" });
   for (const method of ["DELETE", "PUT", "PATCH"]) await expectStatus(`alterar o histórico por ${method}`, "member", method, "/api/admin", null, [401, 403, 404, 405]);
+
+  // Catálogo: a senha só sai para time autorizado; somente leitura nunca.
+  sql(`insert into company_systems (name, url, username, password_enc) values ('${MARK}', 'https://exemplo.test', 'usuario', 'x');`);
+  const [{ results: [catalog] }] = sql(`select id from company_systems where name = '${MARK}';`);
+  await expectStatus("ler o catálogo sem login", null, "GET", "/api/systems", null, 401);
+  await expectStatus("ler o catálogo", "viewer", "GET", "/api/systems", null, 200);
+  for (const who of ["viewer", "member"]) await expectStatus("ver senha de sistema sem estar no time", who, "POST", "/api/systems", { action: "revealPassword", id: catalog.id }, 403);
+  const listed = await fetch(`${BASE}/api/systems`, { headers: { Cookie: `estoque_session=${people.member.token}` } }).then((response) => response.json());
+  const hidden = listed.systems?.find((entry) => entry.id === catalog.id);
+  results.push({ ok: Boolean(hidden) && hidden.username === null && !JSON.stringify(listed).includes("password_enc") && !("passwordEnc" in hidden), label: "usuário e senha fora da lista para quem não é do time", who: "member", got: hidden ? `username=${hidden.username}` : "não listado", expected: "username=null" });
+
+  // Base de conhecimento: artigo restrito some para quem não é do time (lista, versões, edição, exclusão, busca); link interno é recusado; somente leitura não adiciona link.
+  sql(`insert into kb_articles (title, body, visibility, created_by_name, updated_by_name) values ('${MARK}', 'Texto restrito do teste', 'teams', 'Teste', 'Teste');`);
+  const [{ results: [secret] }] = sql(`select id from kb_articles where title = '${MARK}';`);
+  const kbList = async (who) => { const send = () => fetch(`${BASE}/api/knowledge`, { headers: { Cookie: `estoque_session=${people[who].token}` } }); const response = await send().catch(async () => { await new Promise((resolve) => setTimeout(resolve, 2000)); return send(); }); return response.json(); };
+  const seen = async (who) => ((await kbList(who)).articles ?? []).some((entry) => entry.id === secret.id);
+  for (const who of ["member", "viewer"]) { const got = String(await seen(who)); results.push({ ok: got === "false", label: "artigo restrito fora da lista de quem não é do time", who, got, expected: "false" }); }
+  await expectStatus("versões de artigo restrito", "member", "GET", `/api/knowledge?versions=${secret.id}`, null, 404);
+  await expectStatus("editar artigo restrito", "member", "POST", "/api/knowledge", { action: "saveArticle", articleId: secret.id, title: MARK, body: "invadido invadido" }, 404);
+  await expectStatus("excluir artigo restrito", "member", "POST", "/api/knowledge", { action: "deleteArticle", articleId: secret.id }, 404);
+  await expectStatus("adicionar link interno", "member", "POST", "/api/knowledge", { action: "saveLink", url: "http://127.0.0.1/admin" }, 400);
+  await expectStatus("adicionar link sendo somente leitura", "viewer", "POST", "/api/knowledge", { action: "saveLink", url: "https://example.com/" }, 403);
+  await expectStatus("ler a base sem login", null, "GET", "/api/knowledge?versions=1", null, 401);
+  await expectStatus("abrir PDF da base sem login", null, "GET", `/api/knowledge?file=${secret.id}`, null, 401);
+  await expectStatus("abrir PDF de artigo restrito", "member", "GET", `/api/knowledge?file=${secret.id}`, null, 404);
+  await expectStatus("AtendeChat sem login", null, "GET", "/api/atendechat", null, 401);
+  await expectStatus("AtendeChat: abrir sem login", null, "POST", "/api/atendechat", { action: "open" }, 401);
+  await expectStatus("membro salvar o endereço do AtendeChat", "member", "POST", "/api/atendechat", { action: "save", url: "https://a.exemplo.com.br" }, 403);
+  await expectStatus("somente leitura salvar o endereço do AtendeChat", "viewer", "POST", "/api/atendechat", { action: "save", url: "https://a.exemplo.com.br" }, 403);
+  await expectStatus("membro testar o AtendeChat", "member", "POST", "/api/atendechat", { action: "test" }, 403);
+  const atd = await fetch(`${BASE}/api/atendechat`, { headers: { Cookie: `estoque_session=${people.member.token}` } }).then((response) => response.json()).catch(() => ({}));
+  results.push({ ok: atd.admin === undefined, label: "membro não recebe a configuração nem a ponte do AtendeChat", who: "member", got: String(atd.admin === undefined), expected: "true" });
+  // Login único e vínculos do AtendeChat (entrega 2).
+  await expectStatus("SSO do AtendeChat sem login", null, "POST", "/api/atendechat/sso", {}, 401);
+  await expectStatus("SSO do AtendeChat com origem de outro site", "member", "POST", "/api/atendechat/sso", {}, 403, { Origin: "https://outro-site.exemplo.com" });
+  await expectStatus("SSO do AtendeChat de quem não tem vínculo", "member", "POST", "/api/atendechat/sso", {}, [403, 429]);
+  await expectStatus("ver vínculos do AtendeChat sem login", null, "GET", "/api/atendechat/links", null, 401);
+  await expectStatus("membro ver vínculos do AtendeChat", "member", "GET", "/api/atendechat/links", null, 403);
+  await expectStatus("somente leitura ver vínculos do AtendeChat", "viewer", "GET", "/api/atendechat/links", null, 403);
+  await expectStatus("membro ligar pessoa ao AtendeChat", "member", "POST", "/api/atendechat/links", { action: "link", memberId: 1, atendechatUserId: 1 }, 403);
+  await expectStatus("membro encerrar sessões do AtendeChat", "member", "POST", "/api/atendechat/links", { action: "endSessions", memberId: 1 }, 403);
+  await expectStatus("ligar pessoa ao AtendeChat sem login", null, "POST", "/api/atendechat/links", { action: "link", memberId: 1, atendechatUserId: 1 }, 401);
+  await expectStatus("ver revogações do AtendeChat sem login", null, "GET", "/api/atendechat/revocations", null, 401);
+  await expectStatus("membro ver revogações do AtendeChat", "member", "GET", "/api/atendechat/revocations", null, 403);
+  await expectStatus("membro resolver revogação do AtendeChat", "member", "POST", "/api/atendechat/revocations", { action: "resolve", id: 1, confirm: true }, 403);
+  // Rotas de servidor para servidor: só com o segredo compartilhado (sessão de pessoa não vale).
+  await expectStatus("troca do código SSO sem segredo", null, "POST", "/api/atendechat/sso/exchange", { code: "a".repeat(64) }, [401, 503]);
+  await expectStatus("troca do código SSO com sessão de administrador, sem segredo", "member", "POST", "/api/atendechat/sso/exchange", { code: "a".repeat(64) }, [401, 503]);
+  await expectStatus("validação do SSO sem segredo", null, "POST", "/api/atendechat/sso/validate", { memberId: 1, atendechatUserId: 1, sessionId: 1 }, [401, 503]);
+  await expectStatus("validação do SSO com segredo errado", null, "POST", "/api/atendechat/sso/validate", { memberId: 1, atendechatUserId: 1, sessionId: 1 }, [401, 503], { Authorization: "Bearer segredo-errado" });
+  await expectStatus("perguntar à base sem login", null, "POST", "/api/ai", { action: "askKb", question: "como emitir nota fiscal" }, 401);
+  await expectStatus("membro ligar o Perguntar à base", "member", "POST", "/api/ai", { action: "setKbAsk", enabled: true }, 403);
+  await expectStatus("somente leitura ligar o Perguntar à base", "viewer", "POST", "/api/ai", { action: "setKbAsk", enabled: true }, 403);
+  const sendPdf = async (who, bytes, name = "teste.pdf") => { const form = new FormData(); form.set("file", new File([bytes], name, { type: name.endsWith(".pdf") ? "application/pdf" : "text/markdown" })); form.set("pages", "[]"); const send = () => fetch(`${BASE}/api/knowledge`, { method: "POST", body: form, headers: { Origin: BASE, Cookie: `estoque_session=${people[who].token}` } }); const response = await send().catch(async () => { await new Promise((resolve) => setTimeout(resolve, 1500)); return send().catch(() => null); }); return response ? response.status : 0; };
+  for (const [label, who, bytes, wanted, name] of [["enviar PDF sendo somente leitura", "viewer", "%PDF-1.4 teste", 403], ["enviar Markdown sendo somente leitura", "viewer", "# Titulo\n\nTexto de teste", 403, "teste.md"], ["enviar arquivo falso como PDF", "member", "<html>nao sou pdf</html>", 400], ["enviar Markdown que é binário", "member", "MZ\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008", 400, "teste.md"]]) { const got = await sendPdf(who, bytes, name); results.push({ ok: got === wanted, label, who, got, expected: wanted }); }
 
   // Horas por período: quem não é líder nem administrador não recebe o nome nem a anotação de outra pessoa.
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());

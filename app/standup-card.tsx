@@ -9,6 +9,7 @@ import ChevronDown from "lucide-react/icons/chevron-down";
 import MessageSquareText from "lucide-react/icons/message-square-text";
 import OctagonAlert from "lucide-react/icons/octagon-alert";
 import Pencil from "lucide-react/icons/pencil";
+import { NavTabs } from "./nav-tabs";
 
 type Entry = { memberId: number; name: string; yesterday: string; today: string; blockers: string; updatedAt: string; teamIds?: number[] };
 type Data = { day: string; isDailyDay?: boolean; canWrite: boolean; mine: Entry | null; previousPlan: string; entries: Entry[]; missing: { id: number; name: string; teamIds?: number[] }[]; teams?: { id: number; name: string }[]; myTeams?: number[] };
@@ -104,7 +105,7 @@ export function StandupCard() {
         : <button className="primary-button" onClick={startEditing}>Responder (1 min)</button>)}
     </header>
 
-    {groups.length > 0 && <div className="tasks-scope standup-teams" role="tablist" aria-label="Daily por time">{groups.map((item) => <button key={item.id} type="button" role="tab" aria-selected={group === item.id} className={group === item.id ? "active" : ""} onClick={() => setPicked(item.id)}>{item.name} <small>{tally(item.id)}</small></button>)}</div>}
+    {groups.length > 0 && <NavTabs className="tasks-scope standup-teams" label="Daily por time" value={group} onChange={setPicked} items={groups.map((item) => ({ key: item.id, label: item.name, count: tally(item.id) }))} />}
 
     {editing && <form className="standup-form" onSubmit={save}>
       <label><span>O que fiz na semana passada</span><textarea rows={2} maxLength={600} value={form.yesterday} onChange={(event) => setForm({ ...form, yesterday: event.target.value })} placeholder="Ex.: fechei o DEM-12 e atendi 3 chamados" /></label>

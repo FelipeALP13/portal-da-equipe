@@ -4,6 +4,7 @@ import { createSession, getSessionMember, hashPassword, normalizeUsername, passw
 import { getDb } from "../../../db";
 import { inventoryLocks, items, members, movements, openBatches, projectPeople, sessions, supportTeams, supportWeeks, taskPeople, tickets } from "../../../db/schema";
 import { auditDenied, writeAudit } from "../../audit";
+import { afterRevocation, revocationItems, runWithRevocation } from "../../atendechat-server";
 import { movementOccursBeforeOpening, parseMovementDate } from "../../movement-policy";
 import { hasTrustedOrigin } from "../../request-security";
 import { hasPermission, resolvePermissions, type MemberPermissions, type MemberRole } from "../../member-permissions";
@@ -284,8 +285,11 @@ export async function POST(request: Request) {
       if (!targetUserId || !["admin", "member", "viewer"].includes(role)) return Response.json({ error: "Permissão inválida." }, { status: 400 });
       if (targetUserId === currentMember.userId) return Response.json({ error: "Para evitar bloqueio acidental, você não pode alterar sua própria permissão." }, { status: 400 });
       const [previous] = await db.select().from(members).where(eq(members.userId, targetUserId)).limit(1);
-      const [updated] = await db.update(members).set({ role, permissions: permissionJson(role, {}) }).where(eq(members.userId, targetUserId)).returning();
+      // AtendeChat: se a mudança tira o acesso ao item, o pedido de encerrar as sessões entra no mesmo lote atômico.
+      const lossItems = previous ? await revocationItems(db, previous.id, "access_removed", currentMember.name, { role }) : [];
+      const [updated] = await runWithRevocation(db, lossItems, db.update(members).set({ role, permissions: permissionJson(role, {}) }).where(eq(members.userId, targetUserId)).returning());
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
+      if (lossItems.length) await afterRevocation(db, updated.id, currentMember.name, currentMember.userId);
       await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_role_updated", targetType: "member", targetId: updated.id, before: previous ? accountValues(previous) : null, after: accountValues(updated), details: `Perfil alterado para ${roleName[role]}` });
       return Response.json({ member: safeMember(updated) });
     }
@@ -339,8 +343,10 @@ export async function POST(request: Request) {
       const duplicateEmail = await db.select({ userId: members.userId }).from(members).where(eq(members.email, email)).limit(1);
       if (duplicateEmail.length && duplicateEmail[0].userId !== targetUserId) return Response.json({ error: "Este e-mail já pertence a outro usuário." }, { status: 409 });
       const credentials = password ? await hashPassword(password) : null;
-      const [updated] = await db.update(members).set({ name, email, username, role, permissions, active: body.active !== false, avatarIcon, avatarKey, ...(credentials ? { passwordHash: credentials.hash, passwordSalt: credentials.salt } : {}) }).where(eq(members.userId, targetUserId)).returning();
+      const lossItems = await revocationItems(db, target.id, body.active === false ? "member_deactivated" : "access_removed", currentMember.name, { active: body.active !== false, role });
+      const [updated] = await runWithRevocation(db, lossItems, db.update(members).set({ name, email, username, role, permissions, active: body.active !== false, avatarIcon, avatarKey, ...(credentials ? { passwordHash: credentials.hash, passwordSalt: credentials.salt } : {}) }).where(eq(members.userId, targetUserId)).returning());
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
+      if (lossItems.length) await afterRevocation(db, updated.id, currentMember.name, currentMember.userId);
       if (credentials || !updated.active) await db.delete(sessions).where(eq(sessions.memberId, updated.id));
       if (target.avatarKey && target.avatarKey !== avatarKey) await removeMedia(db, target.avatarKey);
       await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: credentials ? "member_updated_and_password_reset" : "member_updated", targetType: "member", targetId: updated.id, before: accountValues(target), after: accountValues(updated), details: `Usuário ${username} atualizado` });
@@ -352,8 +358,11 @@ export async function POST(request: Request) {
       const targetUserId = String(body.userId ?? "");
       if (!targetUserId) return Response.json({ error: "Usuário inválido." }, { status: 400 });
       if (targetUserId === currentMember.userId) return Response.json({ error: "Para evitar bloqueio acidental, você não pode desativar seu próprio acesso." }, { status: 400 });
-      const [updated] = await db.update(members).set({ active: body.active === true }).where(eq(members.userId, targetUserId)).returning();
+      const [current] = await db.select({ id: members.id }).from(members).where(eq(members.userId, targetUserId)).limit(1);
+      const lossItems = current && body.active !== true ? await revocationItems(db, current.id, "member_deactivated", currentMember.name, { active: false }) : [];
+      const [updated] = await runWithRevocation(db, lossItems, db.update(members).set({ active: body.active === true }).where(eq(members.userId, targetUserId)).returning());
       if (!updated) return Response.json({ error: "Usuário não encontrado." }, { status: 404 });
+      if (lossItems.length) await afterRevocation(db, updated.id, currentMember.name, currentMember.userId);
       if (!updated.active) await db.delete(sessions).where(eq(sessions.memberId, updated.id));
       await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: updated.active ? "member_activated" : "member_deactivated", targetType: "member", targetId: updated.id, before: { Ativo: !updated.active }, after: { Ativo: updated.active }, details: updated.name });
       return Response.json({ member: safeMember(updated) });
@@ -375,7 +384,10 @@ export async function POST(request: Request) {
         const parts = [history.demands && `${history.demands} demanda${history.demands > 1 ? "s" : ""}`, history.projects && `${history.projects} projeto${history.projects > 1 ? "s" : ""}`, history.tickets && `${history.tickets} chamado${history.tickets > 1 ? "s" : ""}`].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " e $1");
         return Response.json({ error: `${target.name} tem ${parts} no histórico. Para não apagar esses registros, desative o acesso em vez de excluir.` }, { status: 409 });
       }
-      await db.delete(members).where(eq(members.id, target.id));
+      // AtendeChat: o pedido de revogação é gravado no mesmo lote, antes de a pessoa (e o vínculo) sumirem.
+      const lossItems = await revocationItems(db, target.id, "member_deleted", currentMember.name, {}, true);
+      await runWithRevocation(db, lossItems, db.delete(members).where(eq(members.id, target.id)));
+      if (lossItems.length) await afterRevocation(db, target.id, currentMember.name, currentMember.userId);
       await removeMedia(db, target.avatarKey);
       await safeAudit(db, { actorUserId: currentMember.userId, actorName: currentMember.name, action: "member_deleted", targetType: "member", targetId: target.id, before: accountValues(target), details: `${target.name} (${target.username || target.email})` });
       return Response.json({ ok: true });

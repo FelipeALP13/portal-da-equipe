@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NavTabs } from "./nav-tabs";
 import { useLiveRefresh } from "./live";
 import Mail from "lucide-react/icons/mail";
 import Pencil from "lucide-react/icons/pencil";
@@ -113,14 +114,14 @@ export default function PeopleView({ initialSearch = "", initialTab = "people", 
 
   return <div className="people-page">
     <div className="people-toolbar">
-      {!only && <div className="tasks-scope" role="tablist" aria-label="Seções">
-        <button role="tab" aria-selected={tab === "people"} className={tab === "people" ? "active" : ""} onClick={() => setTab("people")}>Pessoas <b className="count">{data.people.filter((person) => person.active).length}</b></button>
-        <button role="tab" aria-selected={tab === "teams"} className={tab === "teams" ? "active" : ""} onClick={() => setTab("teams")}>Times <b className="count">{data.teams.length}</b></button>
-        <button role="tab" aria-selected={tab === "absences"} className={tab === "absences" ? "active" : ""} onClick={() => setTab("absences")}>Férias e ausências{absences.some((absence) => absence.startDate <= today && absence.endDate >= today) && <b className="count">{new Set(absences.filter((absence) => absence.startDate <= today && absence.endDate >= today).map((absence) => absence.memberId)).size}</b>}</button>
-        <button role="tab" aria-selected={tab === "onboarding"} className={tab === "onboarding" ? "active" : ""} onClick={() => setTab("onboarding")}>Integração</button>
-        <button role="tab" aria-selected={tab === "assets"} className={tab === "assets" ? "active" : ""} onClick={() => setTab("assets")}>Equipamentos</button>
-        {access && <button role="tab" aria-selected={tab === "access"} className={tab === "access" ? "active" : ""} onClick={() => setTab("access")}>Acessos <b className="count" title="Usuários cadastrados, contando os desativados">{access.members.length}</b></button>}
-      </div>}
+      {!only && <NavTabs className="tasks-scope" label="Seções" value={tab} onChange={setTab} items={[
+        { key: "people", label: "Pessoas", count: data.people.filter((person) => person.active).length },
+        { key: "teams", label: "Times", count: data.teams.length },
+        { key: "absences", label: "Férias e ausências", count: new Set(absences.filter((absence) => absence.startDate <= today && absence.endDate >= today).map((absence) => absence.memberId)).size || null },
+        { key: "onboarding", label: "Integração" },
+        { key: "assets", label: "Equipamentos" },
+        ...(access ? [{ key: "access" as const, label: "Acessos", count: access.members.length, countTitle: "Usuários cadastrados, contando os desativados" }] : []),
+      ]} />}
       {tab === "absences" || tab === "onboarding" || tab === "assets" ? null : tab === "people" || tab === "access" ? <>
         <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome, cargo ou e-mail" /></label>
         <select aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}>

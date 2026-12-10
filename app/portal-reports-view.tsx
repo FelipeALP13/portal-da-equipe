@@ -15,6 +15,7 @@ import { useLiveRefresh } from "./live";
 import { askConfirm } from "./confirm-dialog";
 import { relativeTime, SegmentedControl } from "./task-shared";
 import { MAX_REPORT_DETAILS, MAX_REPORT_TITLE, reportKindLabels, reportStatuses, reportStatusLabels, isOpenReport, type ReportKind, type ReportStatus } from "./portal-reports";
+import { NavTabs } from "./nav-tabs";
 
 type Report = {
   id: number; kind: ReportKind; title: string; details: string; screen: string; device: string; status: ReportStatus; response: string;
@@ -65,10 +66,7 @@ export default function PortalReportsView({ screen }: { screen: string }) {
 
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
 
-    <div className="portal-reports-tabs" role="tablist" aria-label="Relatos">
-      <button type="button" role="tab" aria-selected={view === "open"} className={view === "open" ? "active" : ""} onClick={() => setView("open")}>Abertos {open.length > 0 && <b>{open.length}</b>}</button>
-      <button type="button" role="tab" aria-selected={view === "closed"} className={view === "closed" ? "active" : ""} onClick={() => setView("closed")}>Resolvidos e encerrados</button>
-    </div>
+    <NavTabs className="portal-reports-tabs" label="Relatos" value={view} onChange={setView} items={[{ key: "open", label: "Abertos", count: open.length || null }, { key: "closed", label: "Resolvidos e encerrados" }]} />
 
     {!data ? <div className="loading-list" aria-label="Carregando relatos"><span /><span /></div>
       : shown.length === 0 ? <p className="portal-reports-empty">{view === "open" ? (data.canManage ? "Nenhum relato aberto. Tudo em dia." : "Você não tem relatos abertos.") : "Nada encerrado ainda."}</p>

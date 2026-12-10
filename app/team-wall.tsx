@@ -14,6 +14,7 @@ import { Avatar } from "./task-shared";
 import { relativeTime } from "./tasks-view";
 import { KUDOS_VALUES, MAX_KUDOS_MESSAGE, MAX_POLL_OPTION, MAX_POLL_OPTIONS, MAX_POLL_QUESTION, POLL_DURATIONS } from "./wall-tools";
 import { askConfirm } from "./confirm-dialog";
+import { NavTabs } from "./nav-tabs";
 
 type Face = { id: number; name: string; avatarIcon: string; avatarKey: string | null };
 export type KudosItem = { id: number; fromId: number | null; fromName: string; toId: number; toName: string; to: Face | null; from: Face | null; value: { key: string; label: string; emoji: string } | null; message: string; createdAt: string; canDelete: boolean };
@@ -152,10 +153,7 @@ export default function TeamWall() {
     <div className="hub-panel-title"><div><span><Award /></span><div><h3>Mural da equipe</h3><p>Elogios e enquetes rápidas{pending ? ` · ${pending} enquete${pending === 1 ? "" : "s"} esperando seu voto` : ""}</p></div></div>
       {data.me.canPost && <div className="team-wall-actions"><button onClick={() => setModal("kudos")}><Award size={14} /> Elogiar colega</button><button onClick={() => setModal("poll")}><Plus size={14} /> Nova enquete</button></div>}
     </div>
-    <div className="tasks-scope team-wall-tabs" role="group" aria-label="Mural">
-      <button className={tab === "kudos" ? "active" : ""} aria-pressed={tab === "kudos"} onClick={() => setTab("kudos")}>Elogios{data.kudos.length > 0 && <b>{data.kudos.length}</b>}</button>
-      <button className={tab === "polls" ? "active" : ""} aria-pressed={tab === "polls"} onClick={() => setTab("polls")}>Enquetes{pending > 0 && <b>{pending}</b>}</button>
-    </div>
+    <NavTabs mode="choice" className="tasks-scope team-wall-tabs" label="Mural" value={tab} onChange={setTab} items={[{ key: "kudos", label: "Elogios", count: data.kudos.length || null }, { key: "polls", label: "Enquetes", count: pending || null }]} />
     {error && <p className="modal-error">{error}</p>}
     {tab === "kudos" ? <>
       {data.ranking.length > 0 && <p className="kudos-ranking"><Trophy size={14} /> Mais elogiados do mês: {data.ranking.map((entry, index) => <span key={entry.memberId}>{["🥇", "🥈", "🥉"][index]} {entry.name.split(/\s+/)[0]} ({entry.count})</span>)}</p>}

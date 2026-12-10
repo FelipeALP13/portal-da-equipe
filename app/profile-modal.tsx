@@ -16,6 +16,7 @@ import { ActivityHeatmap } from "./activity-heatmap";
 import { passwordPolicyError } from "./auth-policy";
 import { personIcons, roleLabel, uploadImage, VisualEditor, type CurrentUser } from "./dashboard-shared";
 import McpAccess from "./mcp-access";
+import { NavList } from "./nav-list";
 import { OPEN_TOUR_EVENT } from "./product-tour";
 import PushPanel from "./push-panel";
 import SessionsPanel from "./sessions-panel";
@@ -71,8 +72,7 @@ export default function ProfileModal({ user, saving, onClose, onSubmit }: { user
   }, []);
 
   // No celular as seções rolam de lado: a escolhida fica à vista.
-  const sections = useRef<HTMLElement>(null);
-  useEffect(() => { sections.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [section]);
+  useEffect(() => { document.querySelector(".account-nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [section]);
 
   // Esc fecha, a não ser que o recorte da foto ou uma confirmação esteja por cima.
   useEffect(() => {
@@ -137,9 +137,7 @@ export default function ProfileModal({ user, saving, onClose, onSubmit }: { user
           <b className="account-role">{roleLabel(user.role)}</b>
           {extra && (extra.teams.length ? <div className="account-teams">{extra.teams.map((team) => <TeamChip key={team.name} team={team} lead={team.isLead} />)}</div> : <small>Você ainda não está em nenhum time. Peça a um administrador para incluir você.</small>)}
         </div>
-        <nav className="account-nav" ref={sections} aria-label="Seções do perfil">
-          {SECTIONS.map((item) => <button key={item.key} type="button" aria-current={section === item.key ? "true" : undefined} onClick={() => setSection(item.key)}>{item.icon}<span>{item.label}</span></button>)}
-        </nav>
+        <NavList className="account-nav" tone="on-brand" label="Seções do perfil" value={section} onChange={setSection} groups={[{ items: SECTIONS.map((item) => ({ key: item.key, label: item.label, icon: item.icon })) }]} />
       </aside>
 
       <div className="account-main">

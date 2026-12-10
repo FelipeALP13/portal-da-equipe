@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import BarChart3 from "lucide-react/icons/bar-chart-3";
 import { reportPeriods, type InventoryReport, type ReportMovementType } from "./reports";
+import { NavTabs } from "./nav-tabs";
 
 const series: { type: ReportMovementType; label: string; plural: string }[] = [
   { type: "purchase", label: "Compra", plural: "Compras" },
@@ -137,7 +138,7 @@ export default function ReportsView({ stockTeamId = null }: { stockTeamId?: numb
   return <>
     <div className="report-filters">
       <div><h2>Relatórios do estoque</h2><p>{periodLabel ? `De ${periodLabel}. ` : ""}Contagem de registros feitos no sistema.</p></div>
-      <div className="report-period" role="group" aria-label="Período">{reportPeriods.map((period) => <button key={period} className={months === period ? "active" : ""} aria-pressed={months === period} onClick={() => setMonths(period)}>{period} meses</button>)}</div>
+      <NavTabs mode="choice" className="report-period" label="Período" value={months} onChange={setMonths} items={reportPeriods.map((period) => ({ key: period, label: `${period} meses` }))} />
     </div>
 
     {error ? <div className="alert error"><span>{error}</span></div> : loading && !report ? <div className="loading-list">{[1, 2, 3].map((line) => <span key={line} />)}</div> : report && report.totals.all === 0 ? (
