@@ -15,11 +15,14 @@ import "./lamp-login.css";
 import "./nav.css";
 import "./form-rows.css";
 import "./scrollbars.css";
+import "./season.css";
 import { APP_DESCRIPTION } from "./brand";
 import PwaRegister from "./pwa-register";
 import ModalAccessibility from "./modal-accessibility";
 import ConfirmHost from "./confirm-dialog";
 import { THEME_BOOT_SCRIPT } from "./theme";
+import { SEASON_BOOT_SCRIPT, currentSeason } from "./season";
+import SeasonSync from "./season-sync";
 import { loadBrand } from "./brand-store";
 import { loadModules } from "./modules-store";
 import { ModulesProvider } from "./modules-context";
@@ -73,13 +76,15 @@ export default async function RootLayout({
   const initial = toPublicBrand(brand);
   // data-skin e data-compose: o visual do Portal; os estilos em premium-skin.css e studio*.css partem deles.
   return (
-    <html lang="pt-BR" data-skin="premium" data-compose="nova" suppressHydrationWarning>
+    <html lang="pt-BR" data-skin="premium" data-compose="nova" data-season={currentSeason() ?? undefined} suppressHydrationWarning>
       {/* Aplica o tema (claro/escuro) antes de desenhar, para não piscar; as cores da marca vêm junto. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Fase sazonal (Natal) pelo dia de Brasília, também antes de desenhar; fora do período não muda nada. */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         <style id={BRAND_STYLE_ID} dangerouslySetInnerHTML={{ __html: themeCss(brand) }} />
       </head>
-      <body><BrandProvider initial={initial}><ModulesProvider initial={modules}>{children}</ModulesProvider></BrandProvider><PwaRegister /><ModalAccessibility /><ConfirmHost /></body>
+      <body><BrandProvider initial={initial}><ModulesProvider initial={modules}>{children}</ModulesProvider></BrandProvider><PwaRegister /><SeasonSync /><ModalAccessibility /><ConfirmHost /></body>
     </html>
   );
 }

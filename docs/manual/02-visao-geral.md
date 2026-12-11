@@ -88,6 +88,15 @@ A daily fica **separada por time**: cada time (ex.: **Suporte** e **Desenvolvime
 
 Mostra aniversários e tempo de casa dos próximos 14 dias. Cada pessoa informa o aniversário (sem o ano) e a data de entrada na empresa em **Pessoas → editar perfil**. No dia, a equipe recebe aviso no sino e um post automático no chat.
 
+## Enfeites de Natal
+
+De **29 de novembro a 10 de janeiro** o Portal ganha enfeites discretos de Natal e, em 11 de janeiro, volta sozinho ao visual de sempre. Ninguém precisa ligar ou desligar nada, vale para todos e não muda o funcionamento das telas.
+
+- **De 29/11 a 23/12 (Advento)**: um fio de luzes dourado e verde no alto, uma estrela na marca do menu e, na Visão geral, a mensagem **Entramos no clima de Natal** ao lado da data.
+- **De 24/12 a 10/01 (Natal)**: as luzes ganham vermelho, a marca do menu ganha um gorro, a Visão geral mostra uma fiada de bandeirinhas e a mensagem passa a ser **Boas festas!**.
+
+Os enfeites ficam nas bordas das telas, funcionam nos temas claro e escuro e não mudam as cores de prazo, de status nem de alerta. No celular aparecem só as luzes. Quem usa "reduzir movimento" no aparelho não vê as luzes piscando. As datas seguem o horário de Brasília e a troca acompanha a meia-noite mesmo com o Portal aberto (pode levar alguns minutos para aparecer).
+
 ## Quem pode
 
 | Ação | Administrador | Líder de time | Membro | Somente leitura |
