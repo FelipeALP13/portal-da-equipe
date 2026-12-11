@@ -58,9 +58,9 @@ Uma segunda cópia do Portal, com banco e arquivos próprios, para auditorias e 
 | Modo escuro | `app/theme*.ts(x)`, `app/dark-theme.css` (gerado) |
 | Estoque da copa (saldos, lista de compras automática, previsão de consumo) | `app/stock-views.tsx`, `app/stock-forecast.ts`, `app/shopping-list.tsx`, `app/api/inventory/` |
 | Copa: modo "fazer compras" (marca no mercado e registra tudo de uma vez), aviso de estoque baixo (sino e canal do chat) e pedidos da equipe com apoio | `app/shopping-trip.tsx`, `app/copa-requests-view.tsx`, `app/copa-tools.ts`, `app/copa-alerts.ts`, `app/api/copa/` |
-| Usuários, permissões, histórico e cópia de segurança | `app/team-view.tsx`, `app/admin-view.tsx`, `app/api/admin/` |
+| Usuários, permissões, histórico e cópia de segurança | `app/people-view.tsx`, `app/member-access.tsx`, `app/admin-view.tsx`, `app/api/admin/` |
 | Sino de avisos (som, aviso na tela e no sistema) | `app/notifications-bell.tsx`, `app/notify-sound.ts` |
-| Login e sessões (renovação, 7 dias sem uso, encerrar aparelhos) | `app/auth-session.ts`, `app/session-policy.ts`, `app/sessions-panel.tsx` |
+| Login e sessões (renovação, queda após 12 h sem uso, encerrar aparelhos) | `app/auth-session.ts`, `app/session-policy.ts`, `app/sessions-panel.tsx` |
 | Instalar como app (PWA; com logo enviado, os ícones de instalar são gerados dele) | `app/api/manifest/`, `app/app-icons.ts`, `public/sw.js`, `app/pwa-register.tsx` |
 
 A tela principal (`app/dashboard-client.tsx`) monta o menu e troca entre essas áreas. Tipos e utilidades comuns ficam em `app/dashboard-shared.tsx`.
@@ -92,18 +92,18 @@ O GitHub roda typecheck, lint, testes, acessibilidade e build a cada envio (`.gi
 
 ## Banco de dados e migrações
 
-- O esquema fica em `db/schema.ts`. As migrações ficam em `drizzle/` (`0000` a `0039`), com o registro em `drizzle/meta/_journal.json`.
+- O esquema fica em `db/schema.ts`. As migrações ficam em `drizzle/` (`0000` a `0053`), com o registro em `drizzle/meta/_journal.json`.
 - **No site publicado, `node scripts/cloudflare.mjs publicar` aplica as migrações novas a cada publicação.**
 - No computador, aplique cada migração nova uma vez:
 
 ```bash
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0039_hardening.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0053_atendechat_sso.sql
 ```
 
 ## Segurança
 
 - Senhas guardadas como PBKDF2 (210 mil iterações); sessões guardadas só como hash do token.
-- Sessão renova enquanto está em uso, cai após 7 dias parada e dura no máximo 90 dias.
+- Sessão renova por 30 dias a cada uso, cai após 12 horas sem uso (ou ao fechar o Portal) e dura no máximo 90 dias.
 - Tokens do Jira ficam criptografados (AES-GCM); a chave (ENCRYPTION_KEY) fica como segredo do Worker, fora do banco.
 - Toda API confere login, perfil e a origem do pedido. O corpo dos pedidos passa por `app/api-input.ts` (objeto JSON, tamanho máximo, ação válida).
 - A cópia de segurança em Excel não leva senhas, sessões nem chaves (nem as senhas dos sistemas dos clientes).
@@ -133,16 +133,6 @@ node scripts/build-dark-theme.mjs
 As cores, raios, sombras e tamanhos ficam num lugar só: o bloco `:root` no início de `app/globals.css`.
 
 - **Marca:** `--brand`, `--brand-hover`, `--brand-text`, `--brand-soft`, `--brand-softer`, `--brand-muted`, `--brand-border`, `--on-brand`, e para o menu lateral e o login (escuros nos dois temas) `--brand-ink`, `--brand-on-dark`, `--brand-deep`.
-
-### White label (Administração → Marca)
-
-O administrador muda o nome, o nome curto, a frase, o logo e a cor sem publicar de novo. Fica em `app_settings` (`brand`); o logo, no armazenamento de arquivos (`media/brand/...`).
-
-- `app/brand-theme.ts`: regras puras. A partir de uma cor gera todos os tokens `--brand-*` (claro e escuro, com contraste mínimo garantido). Com a cor padrão não injeta nada, e o visual fica idêntico ao original.
-- `app/layout.tsx`: carrega a marca no servidor e injeta `<style id="brand-theme">` antes de desenhar (sem piscar), além do título, do ícone da aba e da cor da barra do celular.
-- `app/brand-context.tsx`: `useBrand()` nas telas e `BrandLogo`. Ao salvar, tudo muda na hora, para quem está com o Portal aberto.
-- `app/api/brand`: leitura pública (o login precisa dela; só serve o logo configurado) e alteração só por administradores, com registro no histórico. O manifesto do app sai de `/api/manifest`.
-- Os ícones de instalação no celular (`public/icon-*.png`) continuam os padrões.
 - **Textos:** `--text`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-faint`, `--text-placeholder`.
 - **Superfícies e bordas:** `--surface`, `--surface-alt`, `--surface-sunken`, `--canvas`, `--border`, `--border-subtle`, `--border-strong`.
 - **Estados:** `--success-*`, `--warning-*`, `--danger-*`, `--purple-*` (variações `-solid`, `-text`, `-soft`...).
@@ -153,3 +143,12 @@ Regras:
 1. Em CSS novo, use os tokens (`var(--text-muted)`), não cores fixas.
 2. O tema escuro é gerado: depois de mexer em cores, rode `node scripts/build-dark-theme.mjs`. Tokens cujo nome tem `text` (ou começa com `--on-`) clareiam como texto; os demais escurecem como fundo.
 3. Os componentes base (botões, campos, cartões, janelas, alertas) estão no fim de `globals.css`, na seção "Sistema visual: componentes base".
+### White label (Administração → Marca)
+
+O administrador muda o nome, o nome curto, a frase, o logo e a cor sem publicar de novo. Fica em `app_settings` (`brand`); o logo, no armazenamento de arquivos (`media/brand/...`).
+
+- `app/brand-theme.ts`: regras puras. A partir de uma cor gera todos os tokens `--brand-*` (claro e escuro, com contraste mínimo garantido). Com a cor padrão não injeta nada, e o visual fica idêntico ao original.
+- `app/layout.tsx`: carrega a marca no servidor e injeta `<style id="brand-theme">` antes de desenhar (sem piscar), além do título, do ícone da aba e da cor da barra do celular.
+- `app/brand-context.tsx`: `useBrand()` nas telas e `BrandLogo`. Ao salvar, tudo muda na hora, para quem está com o Portal aberto.
+- `app/api/brand`: leitura pública (o login precisa dela; só serve o logo configurado) e alteração só por administradores, com registro no histórico. O manifesto do app sai de `/api/manifest`.
+- Os ícones de instalação no celular (`public/icon-*.png`) continuam os padrões.

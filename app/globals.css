@@ -2506,7 +2506,7 @@ a.secondary-button { display: inline-flex; align-items: center; gap: 6px; text-d
 .sprint-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sprint-away { margin: -4px 0 0; color: var(--text-faint); font-size: var(--fs-sm); }
 .chart-legend { display: inline-flex; align-items: center; gap: 6px; color: var(--text-faint); font-size: var(--fs-xs); }
-.chart-legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--series-purchase); }
+.chart-legend i.real, .chart-legend i.ideal { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--series-purchase); }
 .chart-legend i.ideal { border-top: 2px dashed #98a2b3; }
 .burndown { display: block; width: 100%; height: auto; max-height: 240px; }
 .burndown .grid { stroke: var(--chart-grid); stroke-width: 1; }
