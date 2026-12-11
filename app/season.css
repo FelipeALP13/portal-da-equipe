@@ -13,6 +13,8 @@ html[data-season] {
   --season-natal-ink: #9c2a26;
   --season-natal-soft: rgb(179 52 47 / .1);
 }
+html[data-season="advento"] { --season-accent: var(--season-gold); }
+html[data-season="natal"] { --season-accent: var(--season-red); }
 html[data-season][data-theme="dark"] {
   --season-red: #e5645d;
   --season-green: #4fae86;
@@ -166,6 +168,64 @@ html[data-season="natal"] .lamp-login::before {
     linear-gradient(var(--season-wire), var(--season-wire));
 }
 
+/* ---- Foto do perfil: um gorro verde com pompom dourado no Advento e o gorro vermelho no Natal; cai uma vez ao abrir ---- */
+html[data-season] .topbar-account { position: relative; }
+html[data-season] .topbar-account::after {
+  position: absolute;
+  top: -10px;
+  left: 6px;
+  width: 26px;
+  height: 23px;
+  content: "";
+  pointer-events: none;
+  transform: rotate(-16deg);
+  transform-origin: 70% 100%;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25));
+}
+html[data-season="advento"] .topbar-account::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath fill='%23287d5b' d='M5 20C6 11 12 4 22 5c-1 4 1 9 4 15z'/%3E%3Crect x='2' y='19' width='28' height='7' rx='3.5' fill='%23fff' stroke='%23e3dccf' stroke-width='.8'/%3E%3Ccircle cx='24' cy='5' r='3.6' fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='.8'/%3E%3C/svg%3E");
+}
+html[data-season="natal"] .topbar-account::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath fill='%23c53a35' d='M5 20C6 11 12 4 22 5c-1 4 1 9 4 15z'/%3E%3Crect x='2' y='19' width='28' height='7' rx='3.5' fill='%23fff' stroke='%23e3dccf' stroke-width='.8'/%3E%3Ccircle cx='24' cy='5' r='3.6' fill='%23fff' stroke='%23e3dccf' stroke-width='.8'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-season] .topbar-account::after { animation: season-hat-drop .9s cubic-bezier(.3, 1.3, .5, 1) both; }
+}
+@keyframes season-hat-drop {
+  0% { opacity: 0; transform: translateY(-20px) rotate(-42deg); }
+  55% { opacity: 1; transform: translateY(2px) rotate(-8deg); }
+  100% { opacity: 1; transform: rotate(-16deg); }
+}
+
+/* ---- Carregando: lâmpadas que acendem em sequência nos esqueletos de lista e de gráfico, e o brilho passa dourado ---- */
+html[data-season] .loading-list span::before,
+html[data-season] .studio-skeleton::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 6px 6px, var(--season-accent) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 22px 6px, var(--season-green) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 38px 6px, var(--season-gold) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 54px 6px, var(--season-accent) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 70px 6px, var(--season-green) 0 3px, transparent 3.6px);
+  background-repeat: no-repeat;
+  opacity: .85;
+}
+html[data-season] .loading-list span::before { top: 14px; right: 16px; width: 76px; height: 12px; }
+html[data-season] .studio-skeleton { position: relative; overflow: hidden; }
+html[data-season] .studio-skeleton::before { top: calc(50% - 6px); left: calc(50% - 38px); width: 76px; height: 12px; }
+html[data-season] .loading-list span::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--season-gold) 24%, transparent), transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-season] .loading-list span::before,
+  html[data-season] .studio-skeleton::before { animation: season-wave 1.6s ease-in-out infinite; }
+  html[data-season] .loading-list span:nth-child(2)::before { animation-delay: .2s; }
+  html[data-season] .loading-list span:nth-child(3)::before { animation-delay: .4s; }
+  html[data-season] .loading-list span:nth-child(4)::before { animation-delay: .6s; }
+}
+@keyframes season-wave { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
 /* ---- Celular: só o fio de luzes (atrás dos botões do topo); sem mensagem nem raminho ---- */
 @media (max-width: 760px) {
   html[data-season] .premium-brand::after { top: -6px; left: -4px; }
@@ -180,6 +240,9 @@ html[data-season="natal"] .lamp-login::before {
   html[data-season] .topbar::before,
   html[data-season] .topbar::after,
   html[data-season] .premium-brand::after,
+  html[data-season] .topbar-account::after,
+  html[data-season] .loading-list span::before,
+  html[data-season] .studio-skeleton::before,
   html[data-season] .studio-head::after,
   html[data-season] .studio-date::after,
   html[data-season] .lamp-login::before { display: none; }

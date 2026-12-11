@@ -15,7 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-11
 
-- **Enfeites de Natal**: de 29 de novembro a 10 de janeiro o Portal ganha luzes e detalhes discretos de Natal, e volta sozinho ao visual de sempre em 11 de janeiro ([Visão geral](02-visao-geral.md#enfeites-de-natal)).
+- **Enfeites de Natal**: de 29 de novembro a 10 de janeiro o Portal ganha luzes, um gorro na sua foto do topo e luzinhas no carregamento, e volta sozinho ao visual de sempre em 11 de janeiro ([Visão geral](02-visao-geral.md#enfeites-de-natal)).
 - **IA conectada, mais cuidado ao repetir pedidos**: ao repetir um pedido de chamado, a IA só reaproveita o que ainda está aberto e idêntico, nunca troca o responsável de outra pessoa e não escolhe cliente inativo para uma demanda nova ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 - **IA conectada não abre dois chamados iguais ao mesmo tempo**: se a IA fizer dois pedidos idênticos no mesmo instante, o Portal registra só um chamado e responde o mesmo nos dois ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 - **Imagens e arquivos nos comentários das demandas**: anexe, arraste ou cole um print no comentário, veja a prévia antes de enviar e clique na miniatura para ampliar ([Demandas](04-demandas.md#trabalhar-numa-demanda)).
