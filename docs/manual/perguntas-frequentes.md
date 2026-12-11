@@ -38,6 +38,9 @@ Só administradores excluem demandas, e a exclusão não tem volta pela tela. Fa
 **As horas de uma demanda antiga estão estranhas.**
 Se a demanda mostra "Horas importadas fora do normal: revise", corrija o valor em **Horas anteriores**. O aviso some ao salvar.
 
+**Posso colocar uma imagem num comentário da demanda?**
+Sim. No campo do comentário, clique em **Anexar**, arraste a imagem ou cole um print com Ctrl+V. Você vê a prévia antes de enviar, e depois de publicado é só clicar na miniatura para ver maior. Cada comentário aceita até 10 arquivos de até 10 MB ([Demandas](04-demandas.md#trabalhar-numa-demanda)).
+
 ## Cadastros
 
 **Por que o link que adicionei ficou "Não processado"?**

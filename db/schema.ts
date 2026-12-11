@@ -648,7 +648,8 @@ export const auditLogs = sqliteTable("audit_logs", {
 /** Arquivos anexados a demandas e chamados (o arquivo fica no R2; aqui só os dados). */
 export const attachments = sqliteTable("attachments", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  ownerType: text("owner_type", { enum: ["task", "ticket"] }).notNull(),
+  // "task_comment": arquivo de um comentário de demanda (ownerId = id do evento do comentário); separado dos anexos gerais.
+  ownerType: text("owner_type", { enum: ["task", "ticket", "task_comment"] }).notNull(),
   ownerId: integer("owner_id").notNull(),
   storageKey: text("storage_key").notNull(),
   fileName: text("file_name").notNull(),

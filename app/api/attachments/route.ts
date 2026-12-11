@@ -1,14 +1,14 @@
 import { and, asc, count, eq } from "drizzle-orm";
 import { fileStore } from "../../file-store";
 import { getDb } from "../../../db";
-import { attachments, tasks, tickets } from "../../../db/schema";
+import { attachments, taskEvents, tasks, tickets } from "../../../db/schema";
 import { getSessionMember } from "../../auth-session";
 import { hasTrustedOrigin } from "../../request-security";
 import { writeAudit } from "../../audit";
-import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_ITEM, attachmentError, cleanFileName, contentDisposition, contentMatches, extensionOf } from "../../attachments";
+import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_COMMENT, MAX_ATTACHMENTS_PER_ITEM, attachmentError, cleanFileName, contentDisposition, contentMatches, extensionOf } from "../../attachments";
 
 type Db = ReturnType<typeof getDb>;
-type OwnerType = "task" | "ticket";
+type OwnerType = "task" | "ticket" | "task_comment";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -23,13 +23,15 @@ function failure(error: unknown) {
   return json({ error: "Não foi possível concluir esta operação agora." }, 500);
 }
 
-const ownerTypeOf = (value: unknown): OwnerType | null => (value === "task" || value === "ticket" ? value : null);
+const ownerTypeOf = (value: unknown): OwnerType | null => (value === "task" || value === "ticket" || value === "task_comment" ? value : null);
 
 async function ownerExists(db: Db, type: OwnerType, id: number) {
   if (!Number.isInteger(id) || id <= 0) return false;
   const [row] = type === "task"
     ? await db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, id)).limit(1)
-    : await db.select({ id: tickets.id }).from(tickets).where(eq(tickets.id, id)).limit(1);
+    : type === "task_comment"
+      ? await db.select({ id: taskEvents.id }).from(taskEvents).where(and(eq(taskEvents.id, id), eq(taskEvents.kind, "comment"))).limit(1)
+      : await db.select({ id: tickets.id }).from(tickets).where(eq(tickets.id, id)).limit(1);
   return Boolean(row);
 }
 
@@ -101,13 +103,19 @@ export async function POST(request: Request) {
     const ownerType = ownerTypeOf(form.get("ownerType"));
     const ownerId = Number(form.get("ownerId"));
     const file = form.get("file");
-    if (!ownerType || !(await ownerExists(db, ownerType, ownerId))) return json({ error: "Demanda ou chamado não encontrado." }, 404);
+    if (!ownerType || !(await ownerExists(db, ownerType, ownerId))) return json({ error: ownerType === "task_comment" ? "Comentário não encontrado." : "Demanda ou chamado não encontrado." }, 404);
+    if (ownerType === "task_comment") {
+      // Arquivo de comentário: só quem escreveu o comentário (ou um administrador) anexa.
+      const [comment] = await db.select({ actorId: taskEvents.actorId }).from(taskEvents).where(eq(taskEvents.id, ownerId)).limit(1);
+      if (comment?.actorId !== member.id && member.role !== "admin") return json({ error: "Só quem escreveu o comentário anexa arquivos a ele." }, 403);
+    }
     if (!(file instanceof File)) return json({ error: "Escolha um arquivo." }, 400);
     const fileName = cleanFileName(file.name);
     const problem = attachmentError(fileName, file.size);
     if (problem) return json({ error: problem }, 400);
     const [{ value: existing }] = await db.select({ value: count() }).from(attachments).where(and(eq(attachments.ownerType, ownerType), eq(attachments.ownerId, ownerId)));
-    if (existing >= MAX_ATTACHMENTS_PER_ITEM) return json({ error: `Limite de ${MAX_ATTACHMENTS_PER_ITEM} arquivos por item.` }, 400);
+    const limit = ownerType === "task_comment" ? MAX_ATTACHMENTS_PER_COMMENT : MAX_ATTACHMENTS_PER_ITEM;
+    if (existing >= limit) return json({ error: ownerType === "task_comment" ? `Um comentário aceita até ${limit} arquivos.` : `Limite de ${limit} arquivos por item.` }, 400);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const extension = extensionOf(fileName);
     if (!contentMatches(extension, bytes)) return json({ error: "O conteúdo do arquivo não corresponde ao tipo indicado." }, 400);

@@ -962,6 +962,40 @@ main { min-height: 100vh; margin-left: 248px; }
 .task-comment-form { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 14px; }
 .task-comment-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); outline: none; font: inherit; font-size: var(--fs-base); resize: vertical; }
 .task-comment-form textarea:focus { border-color: var(--brand-border); box-shadow: 0 0 0 3px #e8effb; }
+/* Arquivos nos comentários das demandas: prévia antes de enviar, miniaturas e imagem ampliada. */
+.task-comment-form.dragging { border-radius: var(--radius); outline: 2px dashed var(--brand-border); outline-offset: 4px; }
+.task-comment-actions { display: flex; align-items: center; gap: 8px; }
+.task-comment-error { align-self: stretch; margin: 0; }
+.task-comment-retry { align-self: stretch; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-secondary); background: var(--surface-alt); font-size: var(--fs-sm); }
+.comment-pending { display: flex; flex-wrap: wrap; gap: 8px; align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.comment-pending li { position: relative; display: flex; flex-direction: column; gap: 4px; max-width: 160px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.comment-pending img { display: block; width: 88px; height: 66px; border-radius: var(--radius-sm); object-fit: cover; }
+.comment-pending-doc { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-secondary); }
+.comment-pending-doc strong { overflow: hidden; font-size: var(--fs-xs); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.comment-pending small { color: var(--text-faint); font-size: var(--fs-2xs); }
+.comment-pending li > button { position: absolute; top: -8px; right: -8px; display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--text-muted); background: var(--surface); cursor: pointer; }
+.comment-pending li > button:hover { color: var(--danger-text); background: var(--danger-soft); }
+.comment-files { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.comment-thumbs, .comment-docs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.comment-thumbs button { display: block; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); cursor: zoom-in; }
+.comment-thumbs button:hover { border-color: var(--brand-border); }
+.comment-thumbs img { display: block; width: 120px; height: 90px; object-fit: cover; }
+.comment-docs li { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); }
+.comment-docs li a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 10px; color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
+.comment-docs li a strong { overflow: hidden; max-width: 220px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.comment-docs li a small { color: var(--text-faint); font-size: var(--fs-xs); }
+.comment-docs li a.comment-doc-download { padding: 6px 8px; border-left: 1px solid var(--line); }
+.comment-docs li a:hover { color: var(--brand-text); }
+.lightbox { position: relative; display: flex; flex-direction: column; width: min(1100px, 100%); max-height: calc(100vh - 40px); overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
+.lightbox-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.lightbox-bar span { flex: 1; min-width: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.lightbox-button { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: var(--radius-sm); color: var(--text-secondary); background: transparent; cursor: pointer; }
+.lightbox-button:hover { color: var(--brand-text); background: var(--surface-alt); }
+.lightbox-stage { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 0; padding: 12px; overflow: auto; background: var(--surface-sunken); }
+.lightbox-stage img { display: block; max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; }
+.lightbox-nav { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--text-secondary); background: var(--surface); cursor: pointer; }
+.lightbox-nav:hover { color: var(--brand-text); border-color: var(--brand-border); }
+@media (max-width: 760px) { .lightbox { max-height: 100vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; } .lightbox-stage img { max-height: calc(100vh - 130px); } }
 .hub-tasks { margin-top: 15px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); }
 .hub-task-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 6px 4px; border: 0; border-top: 1px solid var(--border-subtle); color: var(--ink); background: transparent; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
 .hub-task-row:hover { background: var(--surface-alt); }

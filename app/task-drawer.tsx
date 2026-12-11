@@ -3,7 +3,11 @@
 import AttachmentsPanel from "./attachments-panel";
 import RecurrencePanel, { type Recurrence } from "./recurrence-panel";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Paperclip from "lucide-react/icons/paperclip";
+import { ACCEPT_ATTRIBUTE, canSendComment, commentFilesProblem, isImageName } from "./attachments";
+import { CommentFiles, PendingFiles, type PendingFile } from "./comment-files";
+import { shrinkImage } from "./image-shrink";
 import { useLiveRefresh } from "./live";
 import Building2 from "lucide-react/icons/building-2";
 import CalendarDays from "lucide-react/icons/calendar";
@@ -178,6 +182,15 @@ export function TaskDrawer({ task, allTasks = [], onOpenTask, lookups, me, today
   const [dependencies, setDependencies] = useState<Dependencies | null>(null);
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
+  // Arquivos do comentário: escolhidos (ou colados) e ainda não enviados. `retryEvent`: o comentário já foi publicado, mas faltou enviar arquivos.
+  const [pending, setPending] = useState<PendingFile[]>([]);
+  const pendingRef = useRef<PendingFile[]>([]);
+  const nextKey = useRef(1);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [retryEvent, setRetryEvent] = useState<number | null>(null);
+  // Erro do comentário e dos arquivos: aparece junto do campo, que fica no fim da gaveta (o erro geral fica lá em cima).
+  const [commentError, setCommentError] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
 
   const loadEvents = useCallback(async () => {
@@ -201,20 +214,84 @@ export function TaskDrawer({ task, allTasks = [], onOpenTask, lookups, me, today
     await onUpdate(changes);
   }
 
+  function setPendingFiles(next: PendingFile[]) {
+    for (const item of pendingRef.current) if (item.preview && !next.some((entry) => entry.key === item.key)) URL.revokeObjectURL(item.preview);
+    pendingRef.current = next;
+    setPending(next);
+  }
+  useEffect(() => () => { for (const item of pendingRef.current) if (item.preview) URL.revokeObjectURL(item.preview); }, []);
+
+  /** Junta arquivos escolhidos, colados ou arrastados ao comentário; fotos grandes são reduzidas antes. */
+  async function addFiles(list: File[]) {
+    if (!list.length) return;
+    setCommentError("");
+    const prepared: File[] = [];
+    for (const file of list) prepared.push(isImageName(file.name) ? await shrinkImage(file) : file);
+    const problem = commentFilesProblem([...pendingRef.current.map((item) => item.file), ...prepared]);
+    if (problem) { setCommentError(problem); return; }
+    setPendingFiles([...pendingRef.current, ...prepared.map((file) => ({ key: nextKey.current++, file, preview: isImageName(file.name) ? URL.createObjectURL(file) : null }))]);
+  }
+
+  async function uploadToComment(eventId: number, items: PendingFile[]) {
+    const failed: PendingFile[] = [];
+    let firstProblem = "";
+    for (const item of items) {
+      try {
+        const form = new FormData();
+        form.set("ownerType", "task_comment");
+        form.set("ownerId", String(eventId));
+        form.set("file", item.file);
+        const response = await fetch("/api/attachments", { method: "POST", body: form });
+        const json = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(json.error || "Não foi possível enviar.");
+      } catch (err) {
+        failed.push(item);
+        if (!firstProblem) firstProblem = `${item.file.name}: ${err instanceof Error ? err.message : "não foi possível enviar."}`;
+      }
+    }
+    return { failed, firstProblem };
+  }
+
   async function sendComment(event?: React.FormEvent) {
     event?.preventDefault();
-    if (!comment.trim()) return;
+    const items = pendingRef.current;
+    if (sending || (retryEvent === null && !canSendComment(comment, items.length))) return;
     setSending(true);
-    setError("");
+    setCommentError("");
     try {
-      await postTask({ action: "addComment", taskId: task.id, body: comment });
-      setComment("");
+      let eventId = retryEvent;
+      const text = comment;
+      if (eventId === null) {
+        const created = await postTask({ action: "addComment", taskId: task.id, body: comment, files: items.length });
+        eventId = created.event?.id ?? null;
+        setComment("");
+      }
+      if (eventId !== null && items.length) {
+        const { failed, firstProblem } = await uploadToComment(eventId, items);
+        if (failed.length === items.length && retryEvent === null && !text.trim()) {
+          // Comentário só com arquivos e nenhum chegou: não deixa um comentário vazio publicado.
+          await postTask({ action: "deleteComment", eventId }).catch(() => undefined);
+          setCommentError(`Não foi possível enviar os arquivos. ${firstProblem}`);
+          eventId = null;
+        } else if (failed.length) {
+          setRetryEvent(eventId);
+          setCommentError(`O comentário foi publicado, mas ${failed.length === 1 ? "1 arquivo não foi enviado" : `${failed.length} arquivos não foram enviados`}. ${firstProblem}`);
+        } else setRetryEvent(null);
+        setPendingFiles(failed);
+      } else setRetryEvent(null);
       await Promise.all([loadEvents(), onCommented()]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível comentar.");
+      setCommentError(err instanceof Error ? err.message : "Não foi possível comentar.");
     } finally {
       setSending(false);
     }
+  }
+
+  /** Desiste dos arquivos que faltaram (o comentário já está publicado, sem eles). */
+  function giveUpFiles() {
+    setPendingFiles([]);
+    setRetryEvent(null);
+    setCommentError("");
   }
 
   async function removeComment(eventId: number) {
@@ -280,15 +357,31 @@ export function TaskDrawer({ task, allTasks = [], onOpenTask, lookups, me, today
             {events.map((event) => event.kind === "comment" ? (
               <li key={event.id} className="task-comment">
                 <Avatar member={event.actorId ? lookups.membersById.get(event.actorId) : null} size={24} />
-                <div><p><strong>{event.actorName}</strong><span>{relativeTime(event.createdAt)}</span>{event.canDelete && <button onClick={() => removeComment(event.id)} aria-label="Excluir comentário" title="Excluir comentário"><Trash2 size={12} /></button>}</p><div className="task-comment-body">{splitMentions(event.body, lookups.members).map((part, index) => part.mention ? <mark key={index} className="mention">{part.text}</mark> : <span key={index}>{part.text}</span>)}</div></div>
+                <div><p><strong>{event.actorName}</strong><span>{relativeTime(event.createdAt)}</span>{event.canDelete && <button onClick={() => removeComment(event.id)} aria-label="Excluir comentário" title="Excluir comentário"><Trash2 size={12} /></button>}</p>{event.body && <div className="task-comment-body">{splitMentions(event.body, lookups.members).map((part, index) => part.mention ? <mark key={index} className="mention">{part.text}</mark> : <span key={index}>{part.text}</span>)}</div>}<CommentFiles files={event.files ?? []} /></div>
               </li>
             ) : (
               <li key={event.id} className="task-change"><span className="task-change-dot" /><p><strong>{event.actorName}</strong> {describeTaskEvent(event.kind, event.body)} <span>· {relativeTime(event.createdAt)}</span></p></li>
             ))}
           </ol>}
-          {me.canEdit && <form className="task-comment-form" onSubmit={sendComment}>
-            <MentionTextarea value={comment} onChange={setComment} members={lookups.members} onSubmit={() => void sendComment()} />
-            <button className="primary-button" disabled={sending || !comment.trim()}><Send size={14} /> {sending ? "Enviando..." : "Comentar"}</button>
+          {me.canEdit && <form className={`task-comment-form ${dragging ? "dragging" : ""}`} onSubmit={sendComment}
+            onDragOver={(event) => { if (retryEvent !== null) return; event.preventDefault(); setDragging(true); }}
+            onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+            onDrop={(event) => { if (retryEvent !== null) return; event.preventDefault(); setDragging(false); void addFiles([...event.dataTransfer.files]); }}>
+            {retryEvent === null
+              ? <MentionTextarea value={comment} onChange={setComment} members={lookups.members} onSubmit={() => void sendComment()}
+                onPaste={(event) => { const files = [...event.clipboardData.files]; if (files.length) { event.preventDefault(); void addFiles(files); } }}
+                placeholder="Escreva um comentário. Cole um print ou arraste arquivos para anexar." />
+              : <p className="task-comment-retry">O comentário já foi publicado. Falta enviar os arquivos abaixo.</p>}
+            {commentError && <p className="modal-error task-comment-error" role="alert">{commentError}</p>}
+            <PendingFiles items={pending} onRemove={(key) => setPendingFiles(pendingRef.current.filter((item) => item.key !== key))} disabled={sending} />
+            <div className="task-comment-actions">
+              {retryEvent === null && <>
+                <button type="button" className="secondary-button" onClick={() => fileInput.current?.click()} disabled={sending}><Paperclip size={14} /> Anexar</button>
+                <input ref={fileInput} type="file" multiple hidden accept={ACCEPT_ATTRIBUTE} onChange={(event) => { if (event.target.files?.length) void addFiles([...event.target.files]); event.target.value = ""; }} />
+              </>}
+              {retryEvent !== null && <button type="button" className="secondary-button" onClick={giveUpFiles} disabled={sending}>Deixar sem os arquivos</button>}
+              <button className="primary-button" disabled={sending || (retryEvent === null && !canSendComment(comment, pending.length))}><Send size={14} /> {sending ? "Enviando..." : retryEvent !== null ? "Tentar de novo" : "Comentar"}</button>
+            </div>
           </form>}
         </div>
         <div className="task-drawer-side">

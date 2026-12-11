@@ -17,6 +17,7 @@ Como registrar (para quem altera o Portal):
 
 - **IA conectada, mais cuidado ao repetir pedidos**: ao repetir um pedido de chamado, a IA só reaproveita o que ainda está aberto e idêntico, nunca troca o responsável de outra pessoa e não escolhe cliente inativo para uma demanda nova ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 - **IA conectada não abre dois chamados iguais ao mesmo tempo**: se a IA fizer dois pedidos idênticos no mesmo instante, o Portal registra só um chamado e responde o mesmo nos dois ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
+- **Imagens e arquivos nos comentários das demandas**: anexe, arraste ou cole um print no comentário, veja a prévia antes de enviar e clique na miniatura para ampliar ([Demandas](04-demandas.md#trabalhar-numa-demanda)).
 
 ## 2026-12-10
 

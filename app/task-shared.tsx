@@ -51,7 +51,8 @@ export type TaskTeam = { id: number; name: string; color: string };
 export type TaskClient = { id: number; name: string; active: boolean };
 type TaskProject = { id: number; name: string };
 export type Me = { id: number; canEdit: boolean; isAdmin: boolean; teamIds: number[] };
-export type TaskEvent = { id: number; kind: TaskEventKind; body: string; actorId: number | null; actorName: string; createdAt: string; canDelete: boolean };
+export type CommentFile = { id: number; fileName: string; contentType: string; size: number; url: string };
+export type TaskEvent = { id: number; kind: TaskEventKind; body: string; actorId: number | null; actorName: string; createdAt: string; canDelete: boolean; files?: CommentFile[] };
 export type TasksData = { tasks: Task[]; members: TaskMember[]; teams: TaskTeam[]; clients: TaskClient[]; projects: TaskProject[]; categories: string[]; sprints?: TaskSprint[]; me: Me };
 export type TaskSprint = { id: number; name: string; status: string };
 export type Lookups = { members: TaskMember[]; membersById: Map<number, TaskMember>; teams: TaskTeam[]; clients: TaskClient[]; clientsById: Map<number, TaskClient>; projects: TaskProject[]; categories: string[]; sprints?: TaskSprint[] };
@@ -95,7 +96,7 @@ export const fold = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g
 
 export async function postTask(payload: Record<string, unknown>) {
   const response = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  const data = await response.json() as { error?: string; task?: Task };
+  const data = await response.json() as { error?: string; task?: Task; event?: { id: number } };
   if (!response.ok) throw new Error(data.error || "Não foi possível salvar.");
   return data;
 }

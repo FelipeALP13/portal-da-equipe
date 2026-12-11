@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, min, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { clients, kbArticles, members, notifications, projects, taskChecklistItems, tickets, taskEvents, taskLegacyCodes, taskPeople, tasks, taskTemplates, teamMembers, teams, timeEntries } from "../../../db/schema";
+import { attachments, clients, kbArticles, members, notifications, projects, taskChecklistItems, tickets, taskEvents, taskLegacyCodes, taskPeople, tasks, taskTemplates, teamMembers, teams, timeEntries } from "../../../db/schema";
 import { cleanItem, MAX_CHECKLIST_ITEMS, parseItems } from "../../checklists";
 import { totalHours } from "../../time-entries";
 import { commentRecipients, findMentions, snippet, type NotificationKind } from "../../notifications";
@@ -9,7 +9,8 @@ import { writeAudit } from "../../audit";
 import { hasTrustedOrigin } from "../../request-security";
 import { cleanMultiline, cleanTitle, dueDateForStatus, isClosedStatus, isTaskPriority, isTaskStatus, MAX_COMMENT_LENGTH, MAX_DESCRIPTION_LENGTH, parseDueDate, sortOrderBetween, taskCategories, taskCode, taskStatusLabels, type TaskEventKind, type TaskStatus, parseDuePeriod } from "../../tasks";
 import { readJsonBody } from "../../api-input";
-import { removeAttachmentsOf } from "../../attachments-store";
+import { removeAttachmentsOf, removeCommentAttachments } from "../../attachments-store";
+import { canSendComment, MAX_ATTACHMENTS_PER_COMMENT } from "../../attachments";
 import { sprints, taskDependencies, taskRecurrences } from "../../../db/schema";
 import { openBlockers, releasedBy, wouldCreateCycle } from "../../team-tools";
 import { syncGoalItemsForTask } from "../../goal-sync";
@@ -216,8 +217,15 @@ export async function GET(request: Request) {
         loadRecurrence(db, taskId),
         loadDependencies(db, taskId),
       ]);
+      // Arquivos dos comentários: uma consulta (em lotes, o banco aceita poucos valores por vez) e cada um vai no seu comentário.
+      const commentIds = events.filter((event) => event.kind === "comment").map((event) => event.id);
+      const filesByComment = new Map<number, { id: number; fileName: string; contentType: string; size: number; url: string }[]>();
+      for (let start = 0; start < commentIds.length; start += 50) {
+        const rows = await db.select().from(attachments).where(and(eq(attachments.ownerType, "task_comment"), inArray(attachments.ownerId, commentIds.slice(start, start + 50)))).orderBy(asc(attachments.id));
+        for (const row of rows) filesByComment.set(row.ownerId, [...(filesByComment.get(row.ownerId) ?? []), { id: row.id, fileName: row.fileName, contentType: row.contentType, size: row.size, url: `/api/attachments?id=${row.id}` }]);
+      }
       return json({
-        events: events.map((event) => ({ id: event.id, kind: event.kind, body: event.body, actorId: event.actorId, actorName: event.actorName, createdAt: event.createdAt, canDelete: event.kind === "comment" && (event.actorId === member.id || isAdmin(member)) })),
+        events: events.map((event) => ({ id: event.id, kind: event.kind, body: event.body, actorId: event.actorId, actorName: event.actorName, createdAt: event.createdAt, canDelete: event.kind === "comment" && (event.actorId === member.id || isAdmin(member)), files: filesByComment.get(event.id) ?? [] })),
         checklist,
         recurrence,
         dependencies,
@@ -680,7 +688,9 @@ export async function POST(request: Request) {
     if (action === "addComment") {
       const taskId = Number(body.taskId);
       const text = cleanMultiline(body.body, MAX_COMMENT_LENGTH);
-      if (!text) return json({ error: "Escreva o comentário antes de enviar." }, 400);
+      // `files`: quantos arquivos vão logo depois (o comentário pode ir sem texto quando leva arquivos).
+      const files = Math.min(Math.max(Number(body.files) || 0, 0), MAX_ATTACHMENTS_PER_COMMENT);
+      if (!canSendComment(text, files)) return json({ error: "Escreva o comentário antes de enviar." }, 400);
       const [task] = await db.select({ id: tasks.id, assigneeId: tasks.assigneeId, createdById: tasks.createdById }).from(tasks).where(eq(tasks.id, taskId)).limit(1);
       if (!task) return json({ error: "Demanda não encontrada." }, 404);
       const [participants, people, involved] = await Promise.all([
@@ -698,7 +708,7 @@ export async function POST(request: Request) {
         mentionedIds: findMentions(text, people),
       });
       const activeIds = new Set(people.map((person) => person.id));
-      await notify(db, member.id, member.name, now, [...recipients].filter(([id]) => activeIds.has(id)).map(([memberId, kind]) => ({ memberId, kind, taskId, body: snippet(text) })));
+      await notify(db, member.id, member.name, now, [...recipients].filter(([id]) => activeIds.has(id)).map(([memberId, kind]) => ({ memberId, kind, taskId, body: text ? snippet(text) : "enviou arquivos" })));
       return json({ event }, 201);
     }
 
@@ -708,15 +718,19 @@ export async function POST(request: Request) {
       if (!event || event.kind !== "comment") return json({ error: "Comentário não encontrado." }, 404);
       if (event.actorId !== member.id && !isAdmin(member)) return json({ error: "Você só pode excluir os seus comentários." }, 403);
       await db.delete(taskEvents).where(eq(taskEvents.id, eventId));
+      await removeCommentAttachments(db, [eventId]);
       return json({ ok: true });
     }
 
     if (action === "deleteTask") {
       if (!isAdmin(member)) return json({ error: "Somente administradores podem excluir demandas." }, 403);
       const taskId = Number(body.taskId);
+      // Os comentários somem junto com a demanda; os arquivos deles precisam ser achados antes.
+      const commentRows = await db.select({ id: taskEvents.id }).from(taskEvents).where(and(eq(taskEvents.taskId, taskId), eq(taskEvents.kind, "comment")));
       const [deleted] = await db.delete(tasks).where(eq(tasks.id, taskId)).returning();
       if (!deleted) return json({ error: "Demanda não encontrada." }, 404);
       await removeAttachmentsOf(db, "task", deleted.id);
+      await removeCommentAttachments(db, commentRows.map((row) => row.id));
       try {
         await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "task_deleted", targetType: "task", targetId: deleted.id, details: `${taskCode(deleted.id)} ${deleted.title}` });
       } catch (error) {

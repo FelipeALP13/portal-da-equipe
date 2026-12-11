@@ -2,6 +2,11 @@
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_ATTACHMENTS_PER_ITEM = 30;
+/** Arquivos de um mesmo comentário (os anexos gerais da demanda têm o limite próprio acima). */
+export const MAX_ATTACHMENTS_PER_COMMENT = 10;
+/** Foto maior que isto é reduzida no navegador antes de enviar (menos espaço e menos gravações no armazenamento). */
+export const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+export const SHRINK_MAX_SIDE = 2000;
 
 /** Tipos aceitos, pela extensão do arquivo. `inline`: pode abrir direto no navegador. */
 export const ATTACHMENT_TYPES: Record<string, { mime: string; inline?: boolean; label: string }> = {
@@ -63,6 +68,34 @@ export function contentMatches(extension: string, bytes: Uint8Array) {
   if (extension === "pdf") return text(0, 5) === "%PDF-";
   if (["xlsx", "docx", "pptx", "zip"].includes(extension)) return bytes[0] === 0x50 && bytes[1] === 0x4b;
   return true;
+}
+
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp"];
+export const isImageName = (fileName: string) => IMAGE_EXTENSIONS.includes(extensionOf(fileName));
+
+/** Confere os arquivos de um comentário: quantidade e cada arquivo. Devolve a mensagem de erro ou null. */
+export function commentFilesProblem(files: { name: string; size: number }[], alreadyThere = 0) {
+  if (alreadyThere + files.length > MAX_ATTACHMENTS_PER_COMMENT) return `Um comentário aceita até ${MAX_ATTACHMENTS_PER_COMMENT} arquivos.`;
+  for (const file of files) {
+    const problem = attachmentError(cleanFileName(file.name), file.size);
+    if (problem) return `${file.name}: ${problem}`;
+  }
+  return null;
+}
+
+/** O comentário pode ir sem texto quando leva arquivos; sem texto e sem arquivo, não. */
+export const canSendComment = (text: string, fileCount: number) => text.trim().length > 0 || fileCount > 0;
+
+/**
+ * Tamanho de uma foto depois da redução: só fotos acima de SHRINK_ABOVE_BYTES (e nunca GIF, que perderia a animação) e só se o lado
+ * maior passar de SHRINK_MAX_SIDE. Devolve null quando a foto deve ir como está.
+ */
+export function shrinkTarget(fileName: string, size: number, width: number, height: number) {
+  if (extensionOf(fileName) === "gif" || size <= SHRINK_ABOVE_BYTES) return null;
+  const longest = Math.max(width, height);
+  if (longest <= SHRINK_MAX_SIDE || width <= 0 || height <= 0) return null;
+  const scale = SHRINK_MAX_SIDE / longest;
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
 export function formatSize(bytes: number) {

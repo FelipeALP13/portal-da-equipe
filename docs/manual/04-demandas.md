@@ -65,8 +65,9 @@ Clique numa demanda para abrir o painel lateral. Ali você pode:
 - **Descrição** e **OBS / Impedimentos**: anotações livres.
 - **Checklist**: marque os passos feitos. Use **Adicionar** (ou "Novo passo" e Enter), **Subir**, **Descer** e **Apagar**.
 - **Dependências**: em **Depende de outra demanda**, busque pelo código (DEM-0012) ou parte do título. A demanda mostra **Só começa depois de** (as que precisam terminar antes) e **Quem espera por esta**. Enquanto houver dependência em aberto, aparece um cadeado com "Aguardando".
-- **Anexos**: envie arquivos e imagens. Clique para **Abrir** ou **Baixar**.
+- **Anexos**: envie arquivos e imagens da demanda. Clique para **Abrir** ou **Baixar**. Os arquivos que vão junto de um comentário ficam no próprio comentário, separados destes.
 - **Atividade**: comentários e o histórico do que mudou. Escreva **@** para **mencionar** alguém: a pessoa recebe aviso no sino.
+- **Imagens e arquivos no comentário**: para anexar a um comentário, clique em **Anexar**, arraste os arquivos para o campo ou **cole um print** (Ctrl+V) com o cursor no campo do comentário. Antes de enviar, você vê uma prévia de cada arquivo e pode tirar o que não quiser (botão **x**). Cada comentário aceita até 10 arquivos de até 10 MB (imagens, PDF, Word, Excel, texto e outros tipos aceitos nos anexos). Fotos grandes são reduzidas sozinhas antes de enviar, o texto do print continua legível. O comentário pode ir só com imagem, sem texto. Depois de publicado, clique na miniatura para ver a imagem maior (as setas do teclado passam para a próxima e **Esc** fecha). Se algum arquivo não puder ser enviado, o comentário já fica publicado e aparecem os botões **Tentar de novo** e **Deixar sem os arquivos**.
 - **Repetir**: veja abaixo.
 - **Horas**: veja abaixo.
 
@@ -125,8 +126,8 @@ Só administradores excluem demandas (ícone de lixeira no painel da demanda). P
 | Ver demandas | Sim | Sim | Sim |
 | Criar e editar demandas, checklist e dependências | Sim | Sim | Não |
 | Movimentar várias demandas de uma vez | Sim | Sim | Não |
-| Comentar e anexar arquivos | Sim | Sim | Não |
-| Excluir um comentário | Qualquer um | Os seus | Não |
+| Comentar e anexar arquivos (na demanda e nos comentários) | Sim | Sim | Não |
+| Excluir um comentário (os arquivos dele vão junto) | Qualquer um | Os seus | Não |
 | Excluir um anexo | Qualquer um | Os que enviou | Não |
 | Lançar horas | Para qualquer pessoa | Só as suas | Não |
 | Usar o cronômetro | Sim | Sim | Não |
