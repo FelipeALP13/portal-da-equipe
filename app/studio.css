@@ -185,6 +185,7 @@ html[data-skin="premium"][data-compose="nova"] .studio-work > * { margin: 0; }
 html[data-skin="premium"][data-compose="nova"] .studio-day :is(.hub-week, .hub-agenda, .hub-card) { margin: 0; border: 0; color: #fff; background: transparent; box-shadow: none; }
 html[data-skin="premium"][data-compose="nova"] .studio-day :is(h3, b, span, small, p, svg, li button) { color: #fff; }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title > button, html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda.empty button { border: 1px solid rgb(255 255 255 / .22); border-radius: 999px; color: #fff; background: rgb(255 255 255 / .1); }
+html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda.empty > button { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: var(--control-h-sm); padding: 0 16px; font-weight: 600; white-space: nowrap; }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title > div > span { background: rgb(255 255 255 / .1); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-panel-title { border-color: rgb(255 255 255 / .14); }
 html[data-skin="premium"][data-compose="nova"] .studio-day .hub-week li button { border-radius: 14px; background: rgb(255 255 255 / .07); }
