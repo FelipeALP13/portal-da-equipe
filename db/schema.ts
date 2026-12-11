@@ -649,7 +649,7 @@ export const auditLogs = sqliteTable("audit_logs", {
 export const attachments = sqliteTable("attachments", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   // "task_comment": arquivo de um comentário de demanda (ownerId = id do evento do comentário); separado dos anexos gerais.
-  ownerType: text("owner_type", { enum: ["task", "ticket", "task_comment"] }).notNull(),
+  ownerType: text("owner_type", { enum: ["task", "ticket", "task_comment", "plan"] }).notNull(),
   ownerId: integer("owner_id").notNull(),
   storageKey: text("storage_key").notNull(),
   fileName: text("file_name").notNull(),
@@ -1362,3 +1362,84 @@ export const atendechatRevocations = sqliteTable("atendechat_revocations", {
   completedAt: text("completed_at"),
   completedBy: text("completed_by"),
 }, (table) => [uniqueIndex("atendechat_revocations_pending_user").on(table.atendechatUserId).where(sql`${table.status} = 'pending'`), index("atendechat_revocations_status_idx").on(table.status, table.nextAttemptAt)]);
+
+/** Planejamento Anual: um plano por ano; objetivos e iniciativas por time ("departamento"), com checklist, ligações e histórico. Nasce vazio. */
+export const plans = sqliteTable("plans", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  year: integer("year").notNull(),
+  title: text("title").notNull().default(""),
+  status: text("status", { enum: ["draft", "published", "archived"] }).notNull().default("draft"),
+  createdById: integer("created_by_id").references(() => members.id, { onDelete: "set null" }),
+  createdByName: text("created_by_name").notNull().default("Equipe"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  publishedAt: text("published_at"),
+}, (table) => [uniqueIndex("plans_year_unique").on(table.year)]);
+
+export const planObjectives = sqliteTable("plan_objectives", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  planId: integer("plan_id").notNull().references(() => plans.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  // Time ("departamento") do objetivo; vazio = objetivo geral.
+  teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
+  ownerId: integer("owner_id").references(() => members.id, { onDelete: "set null" }),
+  dueDate: text("due_date"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("plan_objectives_plan_idx").on(table.planId, table.sortOrder)]);
+
+export const planInitiatives = sqliteTable("plan_initiatives", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  objectiveId: integer("objective_id").notNull().references(() => planObjectives.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
+  ownerId: integer("owner_id").references(() => members.id, { onDelete: "set null" }),
+  startDate: text("start_date"),
+  dueDate: text("due_date"),
+  status: text("status", { enum: ["not_started", "in_progress", "done", "canceled"] }).notNull().default("not_started"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  // Também marca a última atualização de andamento (checklist, ligações, status): "sem atualização há N dias" parte daqui.
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("plan_initiatives_objective_idx").on(table.objectiveId, table.sortOrder), index("plan_initiatives_team_idx").on(table.teamId)]);
+
+export const planChecklistItems = sqliteTable("plan_checklist_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  initiativeId: integer("initiative_id").notNull().references(() => planInitiatives.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  done: integer("done", { mode: "boolean" }).notNull().default(false),
+  doneByName: text("done_by_name"),
+  doneAt: text("done_at"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  // Demanda ligada ao item (a conclusão dela marca o item, como nas metas).
+  taskId: integer("task_id").references(() => tasks.id, { onDelete: "set null" }),
+}, (table) => [index("plan_checklist_initiative_idx").on(table.initiativeId, table.sortOrder), index("plan_checklist_task_idx").on(table.taskId)]);
+
+/** Ligações da iniciativa com o que já existe no Portal (demanda, projeto ou meta). Sem chave estrangeira: o alvo pode sumir e a leitura ignora. */
+export const planLinks = sqliteTable("plan_links", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  initiativeId: integer("initiative_id").notNull().references(() => planInitiatives.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["task", "project", "goal"] }).notNull(),
+  refId: integer("ref_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [uniqueIndex("plan_links_unique").on(table.initiativeId, table.kind, table.refId)]);
+
+/** Histórico de alterações do plano: quem mudou o quê e quando (antes e depois resumidos). */
+export const planEvents = sqliteTable("plan_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  planId: integer("plan_id").notNull().references(() => plans.id, { onDelete: "cascade" }),
+  // Time do item alterado (para o líder ver só o histórico do que é do time dele); vazio = geral.
+  teamId: integer("team_id"),
+  entityType: text("entity_type", { enum: ["plan", "objective", "initiative", "checklist", "link", "document"] }).notNull(),
+  entityId: integer("entity_id"),
+  action: text("action").notNull(),
+  summary: text("summary").notNull().default(""),
+  beforeValue: text("before_value"),
+  afterValue: text("after_value"),
+  actorId: integer("actor_id").references(() => members.id, { onDelete: "set null" }),
+  actorName: text("actor_name").notNull().default("Equipe"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("plan_events_plan_idx").on(table.planId, table.createdAt)]);

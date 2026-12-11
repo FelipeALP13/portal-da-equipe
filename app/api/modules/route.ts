@@ -28,8 +28,10 @@ export async function POST(request: Request) {
     }
     if (body.action !== "save" || typeof body.copa !== "boolean" || typeof body.maintenance !== "boolean") return json({ error: "Dados inválidos." }, 400);
     const previous = await loadModules(db);
-    const modules = await saveModules(db, { copa: body.copa, maintenance: body.maintenance });
-    await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "modules_updated", targetType: "brand", before: { Copa: previous.copa, "Manutenção": previous.maintenance }, after: { Copa: modules.copa, "Manutenção": modules.maintenance }, details: `Copa ${modules.copa ? "ligada" : "desligada"}, Manutenção ${modules.maintenance ? "ligada" : "desligada"}` }).catch((error) => console.error("audit log failed", error));
+    // `planning` é opcional no pedido (quem manda só Copa e Manutenção não mexe no Planejamento).
+    if (body.planning !== undefined && typeof body.planning !== "boolean") return json({ error: "Dados inválidos." }, 400);
+    const modules = await saveModules(db, { copa: body.copa, maintenance: body.maintenance, planning: typeof body.planning === "boolean" ? body.planning : previous.planning });
+    await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "modules_updated", targetType: "brand", before: { Copa: previous.copa, "Manutenção": previous.maintenance, "Planejamento Anual": previous.planning }, after: { Copa: modules.copa, "Manutenção": modules.maintenance, "Planejamento Anual": modules.planning }, details: `Copa ${modules.copa ? "ligada" : "desligada"}, Manutenção ${modules.maintenance ? "ligada" : "desligada"}, Planejamento Anual ${modules.planning ? "ligado" : "desligado"}` }).catch((error) => console.error("audit log failed", error));
     return json({ modules });
   } catch (error) {
     console.error("modules request failed", error);

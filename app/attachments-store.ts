@@ -19,7 +19,7 @@ export async function removeCommentAttachments(db: ReturnType<typeof getDb>, eve
   }
 }
 
-export async function removeAttachmentsOf(db: ReturnType<typeof getDb>, ownerType: "task" | "ticket", ownerId: number) {
+export async function removeAttachmentsOf(db: ReturnType<typeof getDb>, ownerType: "task" | "ticket" | "plan", ownerId: number) {
   try {
     const rows = await db.delete(attachments).where(and(eq(attachments.ownerType, ownerType), eq(attachments.ownerId, ownerId))).returning({ key: attachments.storageKey });
     const bucket = fileStoreOrNull();
