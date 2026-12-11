@@ -176,7 +176,9 @@ html[data-skin="premium"][data-compose="nova"] .studio-prompts > * { margin: 0; 
 .studio-split.even { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .studio-work { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
 html[data-skin="premium"][data-compose="nova"] .studio-work > * { margin: 0; }
-.studio-title { margin: 0; font-size: 22px; font-weight: 600; }
+.studio-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 33px; }
+/* Duas colunas: o cartão Hoje começa na altura do primeiro cartão de Meu trabalho, não na do título (33 px de título + 14 px de espaço). */
+.studio-split:not(.even) > .studio-day { margin-top: 47px; }
 
 /* Agenda: painel escuro, na cor da marca */
 .studio-day { display: flex; min-width: 0; flex-direction: column; gap: 14px; padding: 14px; border-radius: var(--studio-radius); background: var(--studio-night); box-shadow: var(--shadow-lg); }
@@ -208,6 +210,7 @@ html[data-skin="premium"][data-compose="nova"] .studio-day .hub-agenda li a svg 
 
 @container (max-width: 980px) {
   .studio-top, .studio-split, .studio-split.even { grid-template-columns: minmax(0, 1fr); }
+  .studio-split:not(.even) > .studio-day { margin-top: 0; }
 }
 @media (max-width: 560px) {
   .studio-chart { padding: 18px 16px 12px; }

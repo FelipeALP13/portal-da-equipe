@@ -9,7 +9,7 @@ import { bearerToken, hashApiToken, tokenIsUsable, TOUCH_EVERY_MS } from "../../
 import { tools, type ToolContext } from "../../mcp-tools";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const INSTRUCTIONS = "Portal da Equipe: demandas, chamados internos, agenda, avisos e estoque da Copa. Você age como a pessoa dona da chave, com as permissões dela. Antes de alterar algo, confirme com a pessoa. Chamados têm código CH-número; os do Jira têm também a chave de lá. Só diga que algo foi feito quando a ferramenta confirmar; se ela devolver erro ou aviso, repasse a mensagem. Datas no formato AAAA-MM-DD; horário de Brasília.";
+const INSTRUCTIONS = "Portal da Equipe: demandas, chamados internos, agenda, avisos e estoque da Copa. Você age como a pessoa dona da chave, com as permissões dela. Antes de alterar algo, confirme com a pessoa. Demanda (DEM-número) é uma tarefa de trabalho; chamado (CH-número) é um pedido feito a um time, e os do Jira têm também a chave de lá: não misture os dois. Para saber nomes, times, tipos e categorias válidos, use listar_opcoes antes de criar ou atualizar. Só diga que algo foi feito quando a ferramenta confirmar; se ela devolver erro ou aviso, repasse a mensagem. Datas no formato AAAA-MM-DD; horário de Brasília.";
 
 type RpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 

@@ -71,6 +71,12 @@ Você pode conectar uma IA (Claude, ChatGPT, Cursor ou outra que aceite MCP) ao 
 
 O que a IA consegue fazer: ver, criar, comentar e mudar demandas; ver, abrir, comentar e mudar chamados; ver e anotar na agenda; ver os avisos do sino; ver o estoque da Copa do seu time e registrar compra, abertura ou consumo; reportar um problema no Portal. Peça para ela confirmar com você antes de alterar algo.
 
+**Demanda** é uma tarefa de trabalho; **chamado** é um pedido feito a um time. A IA trata os dois separadamente.
+
+- Em **demandas**, ela define título, descrição, status, prioridade, prazo, responsáveis, apoio, time, cliente (só clientes ativos) e categoria, ao criar e depois. Se você não indicar responsável, a demanda fica com você; se pedir "sem responsável", fica sem ninguém. Ao trocar os responsáveis ou o apoio, a lista inteira é substituída.
+- Em **chamados**, ela define time, tipo, urgência, título, descrição e cliente. O chamado nasce **sem responsável** e quem atende assume (é a regra do Portal). Se você pedir um responsável, a IA atribui logo depois de abrir, mas só consegue se você for administrador ou integrante do time do chamado. Se o chamado abrir e a atribuição falhar, ela avisa que ele ficou sem responsável e orienta a atribuir depois. Se o mesmo pedido for repetido em até 10 minutos, a IA só reaproveita o chamado quando ele ainda está **Aberto** e com exatamente os mesmos dados (solicitante, time, título, descrição, tipo, urgência e cliente); nunca troca o responsável de outra pessoa nem mexe em chamado resolvido, cancelado ou em atendimento. Isso **não impede** que dois pedidos feitos exatamente ao mesmo tempo abram dois chamados.
+- Para acertar nomes, a IA consulta a lista de pessoas ativas, times, tipos e categorias. Nome repetido, que não existe ou de pessoa inativa não é adivinhado: ela avisa e pergunta.
+
 Cada chave vale por um ano. Na lista aparece quando ela foi usada pela última vez; **Revogar** corta o acesso na hora. Ao criar uma chave, você recebe um aviso no sino: se não foi você, revogue.
 
 ## Aparelhos conectados

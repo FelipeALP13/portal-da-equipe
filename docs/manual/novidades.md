@@ -13,6 +13,14 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-11
+
+- **IA conectada, mais cuidado ao repetir pedidos**: ao repetir um pedido de chamado, a IA só reaproveita o que ainda está aberto e idêntico, nunca troca o responsável de outra pessoa e não escolhe cliente inativo para uma demanda nova ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
+
+## 2026-12-10
+
+- **IA conectada preenche mais campos**: ao criar ou mudar demandas, define também responsáveis, apoio, time, categoria e descrição; em chamados, define o responsável logo depois de abrir (se você puder atender o time) e muda título, descrição e cliente. A IA consulta pessoas, times e categorias válidos e não adivinha nomes repetidos ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
+
 ## 2026-12-09
 - **Menu da Administração** com ícone e uma linha de explicação em cada item, para distinguir melhor Marca, Módulos, Chamados e Integrações ([Administração](17-administracao.md)).
 - **Perguntar à base**: pergunte em linguagem comum e receba a resposta com as fontes (artigo, página do PDF ou seção). Vem desligado; o administrador liga em Administração ([Base de conhecimento](08-base-de-conhecimento.md#perguntar-à-base-ia), [Administração](17-administracao.md#perguntar-à-base-ia)).
