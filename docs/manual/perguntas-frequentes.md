@@ -132,7 +132,7 @@ Não. Ela só usa os artigos que a pessoa que perguntou pode ler ([Perguntar à 
 Porque todo chamado nasce sem responsável: ele cai na fila do time e quem atende assume. Peça à IA para atribuir uma pessoa; isso só funciona se você for administrador ou integrante do time do chamado ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 
 **A IA abriu dois chamados iguais. Por quê?**
-Pedidos repetidos em até 10 minutos são reconhecidos quando o chamado ainda está **Aberto** e tem os mesmos dados, mas dois pedidos feitos exatamente ao mesmo tempo ainda podem abrir dois chamados. Peça à IA para listar seus chamados antes de repetir um pedido e cancele o que sobrar ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
+Pedidos repetidos em até 10 minutos são reconhecidos quando o chamado ainda está **Aberto** e tem os mesmos dados, mesmo que cheguem exatamente ao mesmo tempo: o Portal registra só um chamado. Um segundo chamado só abre se algum dado for diferente (título, descrição, time, tipo, urgência ou cliente), se o primeiro já foi resolvido, cancelado ou está em atendimento, se passaram mais de 10 minutos, ou se o primeiro foi aberto à mão na tela. Nesses casos, peça à IA para listar seus chamados antes de repetir um pedido e cancele o que sobrar ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 
 **A IA criou uma demanda quando eu queria um chamado (ou o contrário). Como evitar?**
 Diga qual é: demanda é uma tarefa de trabalho; chamado é um pedido a um time. Para o chamado, informe também o time que vai atender ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).

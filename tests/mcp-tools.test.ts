@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { buildTools, DUPLICATE_WINDOW_MS, type CallFn, type ToolContext } from "../app/mcp-tool-defs.ts";
 import { taskCategories } from "../app/tasks.ts";
 import { DEFAULT_TYPE_RULES } from "../app/ticket-types.ts";
+import { DEDUPE_WINDOW_MS, ticketRequestKey } from "../app/ticket-dedupe.ts";
 
 type Json = Record<string, unknown>;
 type Ticket = Json & { id: number };
@@ -15,10 +16,12 @@ const MEMBERS = [{ id: 1, name: "Ana Souza" }, { id: 2, name: "Carlos Lima" }, {
 const TEAMS = [{ id: 1, name: "Suporte" }, { id: 2, name: "Desenvolvimento" }];
 const CLIENTS = [{ id: 7, name: "Padaria Exemplo", active: true }, { id: 8, name: "Cliente Antigo", active: false }, { id: 9, name: "Outro Inativo", active: false }];
 
-function portal(options: { me?: Json; viewer?: boolean; failAssign?: boolean; peopleDown?: boolean; delayMs?: number } = {}) {
+function portal(options: { me?: Json; viewer?: boolean; failAssign?: boolean; peopleDown?: boolean; delayMs?: number; staleList?: boolean } = {}) {
   const state = {
     calls: [] as { path: string; method: string; payload?: Json; query?: string }[],
     tickets: [] as Ticket[], nextTicket: 100,
+    // Como o índice único do servidor: chave do pedido -> chamado que a segura.
+    keys: new Map<string, number>(),
     // Demanda 9 está com o cliente 8 (inativo); a 4 não tem cliente.
     tasks: [{ id: 9, title: "Existente", clientId: 8, owners: [1], support: [], status: "todo" }, { id: 4, title: "Outra", clientId: null, owners: [1], support: [], status: "todo" }] as Json[],
     me: options.me ?? { id: 1, isAdmin: false, canEdit: !options.viewer, teamIds: [1] },
@@ -40,15 +43,25 @@ function portal(options: { me?: Json; viewer?: boolean; failAssign?: boolean; pe
     if (path === "/api/tickets" && method === "GET") {
       // Como a rota real, devolve uma CÓPIA do que existe naquele instante. Com atraso, simula duas chamadas ao mesmo tempo:
       // as duas leem a lista antes de qualquer uma criar.
-      const snapshot = JSON.parse(JSON.stringify(state.tickets));
+      const snapshot = options.staleList ? [] : JSON.parse(JSON.stringify(state.tickets));
       if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
       return { tickets: snapshot, members: MEMBERS, teams: TEAMS, types: DEFAULT_TYPE_RULES, me: state.me } as T;
     }
     if (path === "/api/tickets" && method === "POST") {
       if (options.viewer) throw new Error("Seu perfil pode apenas visualizar os chamados.");
       if (payload?.action === "createTicket") {
+        let key: string | null = null;
+        if (payload.dedupe === true) {
+          // Como a rota: libera a chave de chamado fora de "Aberto" ou velho, e quem chegar com a chave presa recebe o chamado que a segura.
+          key = await ticketRequestKey({ requesterId: ME.id, teamId: payload.teamId as number, title: String(payload.title), description: String(payload.description), type: String(payload.type), urgency: String(payload.urgency), client: String(payload.client) });
+          const holderId = state.keys.get(key);
+          const holder = state.tickets.find((entry) => entry.id === holderId);
+          if (holder && holder.status === "open" && Date.now() - Date.parse(String(holder.createdAt)) < DEDUPE_WINDOW_MS) return { ticket: JSON.parse(JSON.stringify(holder)), existing: true } as T;
+          state.keys.delete(key);
+        }
         const ticket: Ticket = { id: state.nextTicket++, title: payload.title, description: payload.description, status: "open", urgency: payload.urgency, type: payload.type, client: payload.client, teamId: payload.teamId, requesterId: 1, requesterName: ME.name, assigneeId: null, createdAt: new Date().toISOString(), commentCount: 0, source: "portal", externalKey: null };
         state.tickets.push(ticket);
+        if (key) state.keys.set(key, ticket.id);
         return { ticket } as T;
       }
       if (payload?.action === "updateTicket") {
@@ -301,7 +314,7 @@ test("MCP 18: as ferramentas e os parâmetros antigos continuam iguais", async (
   await p.run("atualizar_demanda", { id: 4, prazo: "sem", prioridade: "baixa", titulo: "Novo" });
   assert.deepEqual(p.posts("/api/tasks")[1].payload, { action: "updateTask", taskId: 4, priority: 4, dueDate: null, title: "Novo" });
   await p.run("abrir_chamado", { titulo: "Velho", time: "Desenvolvimento", tipo: "Dúvida", urgencia: "critica", cliente: "Padaria" });
-  assert.deepEqual(p.posts("/api/tickets")[0].payload, { action: "createTicket", title: "Velho", description: "", teamId: 2, type: "question", urgency: "critical", client: "Padaria" });
+  assert.deepEqual(p.posts("/api/tickets")[0].payload, { action: "createTicket", title: "Velho", description: "", teamId: 2, type: "question", urgency: "critical", client: "Padaria", dedupe: true });
   await p.run("atualizar_chamado", { id: "CH-100", urgencia: "baixa", responsavel: "ninguem" });
   assert.deepEqual(p.posts("/api/tickets")[1].payload, { action: "updateTicket", ticketId: 100, urgency: "low" });
 });
@@ -317,8 +330,9 @@ test("MCP descrições: deixam claro o que é demanda e o que é chamado, e como
   assert.match(text("abrir_chamado"), /'ninguem'/);
   assert.match(text("abrir_chamado"), /administrador ou integrante do time/);
   assert.match(text("abrir_chamado"), /CRIADO SEM ATRIBUIÇÃO/);
-  assert.match(text("abrir_chamado"), /NÃO garante que não haja duplicidade/);
-  assert.match(text("abrir_chamado"), /Duas chamadas feitas ao mesmo tempo podem abrir dois chamados/);
+  assert.match(text("abrir_chamado"), /Duas chamadas iguais feitas ao mesmo tempo também não abrem dois chamados/);
+  assert.match(text("abrir_chamado"), /um chamado aberto à mão na tela não é reconhecido/);
+  assert.equal(/NÃO garante que não haja duplicidade/.test(text("abrir_chamado")), false);
   assert.match(text("abrir_chamado"), /nunca troca o responsável de outra pessoa/);
   assert.equal(/não abre um segundo chamado/.test(text("abrir_chamado")), false);
   assert.match(text("atualizar_demanda"), /SUBSTITUI a lista inteira/);
@@ -462,11 +476,56 @@ test("MCP recuperação: o permissão da rota continua valendo (quem não atende
   assert.equal(p.posts("/api/tickets").length, 0);
 });
 
-test("MCP limitação conhecida: duas chamadas simultâneas idênticas AINDA podem abrir dois chamados (não há trava no servidor)", async () => {
-  // Este teste documenta a limitação, não a resolve: as duas chamadas leem a lista antes de qualquer uma criar, então nenhuma enxerga a outra.
-  // Se um dia existir trava atômica (planejamento e autorização próprios), este teste deve mudar para exigir um só chamado.
+test("MCP trava 1: duas chamadas simultâneas idênticas abrem UM chamado; a segunda recebe o mesmo", async () => {
+  // As duas leem a lista antes de qualquer uma criar (por isso a busca não basta); quem decide é o servidor, que segura a chave do pedido.
   const p = portal({ delayMs: 5 });
-  await Promise.all([p.run("abrir_chamado", ask()), p.run("abrir_chamado", ask())]);
+  const [first, second] = await Promise.all([p.run("abrir_chamado", ask()), p.run("abrir_chamado", ask())]) as Json[];
+  assert.equal(p.state.tickets.length, 1);
+  assert.equal(first.aberto, second.aberto);
+  assert.equal([first, second].filter((result) => result.recuperado === true).length, 1);
+});
+
+test("MCP trava 2: simultâneas idênticas com o mesmo responsável abrem um chamado e atribuem a mesma pessoa", async () => {
+  const p = portal({ delayMs: 5 });
+  const results = await Promise.all([p.run("abrir_chamado", ask({ responsavel: "eu" })), p.run("abrir_chamado", ask({ responsavel: "eu" }))]) as Json[];
+  assert.equal(p.state.tickets.length, 1);
+  assert.equal(p.state.tickets[0].assigneeId, 1);
+  assert.equal(results[0].aberto, results[1].aberto);
+});
+
+test("MCP trava 3: pedidos diferentes ao mesmo tempo seguem abrindo chamados diferentes", async () => {
+  const p = portal({ delayMs: 5 });
+  await Promise.all([p.run("abrir_chamado", ask()), p.run("abrir_chamado", ask({ titulo: "Outro assunto" })), p.run("abrir_chamado", ask({ urgencia: "alta" }))]);
+  assert.equal(p.state.tickets.length, 3);
+});
+
+test("MCP trava 4: a trava vale mesmo com a busca desatualizada; se o chamado preso já tem outro responsável, nada muda e não abre outro", async () => {
+  const p = portal({ staleList: true });
+  const first = await p.run("abrir_chamado", ask()) as Json;
+  p.state.tickets[0].assigneeId = 2;
+  const again = await p.run("abrir_chamado", ask({ responsavel: "eu" })) as Json;
+  assert.equal(p.state.tickets.length, 1);
+  assert.equal(again.aberto, first.aberto);
+  assert.equal(again.recuperado, true);
+  assert.match(String(again.aviso), /já tem responsável: Carlos Lima/);
+  assert.equal(p.state.tickets[0].assigneeId, 2);
+  assert.equal(p.posts("/api/tickets").filter((entry) => entry.payload?.action === "updateTicket").length, 0);
+});
+
+test("MCP trava 5: chamado preso que já foi resolvido não segura a chave; o novo pedido abre outro", async () => {
+  const p = portal({ staleList: true });
+  await p.run("abrir_chamado", ask());
+  p.state.tickets[0].status = "resolved";
+  const again = await p.run("abrir_chamado", ask()) as Json;
+  assert.equal(p.state.tickets.length, 2);
+  assert.notEqual(again.recuperado, true);
+});
+
+test("MCP trava 6: chamado aberto há mais de 10 minutos não segura a chave", async () => {
+  const p = portal({ staleList: true });
+  await p.run("abrir_chamado", ask());
+  p.state.tickets[0].createdAt = new Date(Date.now() - DEDUPE_WINDOW_MS - 1000).toISOString();
+  await p.run("abrir_chamado", ask());
   assert.equal(p.state.tickets.length, 2);
 });
 

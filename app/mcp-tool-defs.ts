@@ -80,7 +80,8 @@ function taskSummary(task: Task, data: TasksData) {
 
 /**
  * Janela em que uma nova tentativa do MESMO pedido pode reaproveitar o chamado que já foi aberto (nova tentativa depois de erro ou
- * timeout). Não é trava: duas chamadas simultâneas ainda podem abrir dois chamados (não há idempotência no servidor).
+ * timeout). A trava contra duas chamadas simultâneas está no servidor (`request_key` em `tickets`, `app/ticket-dedupe.ts`); esta busca
+ * cobre o caso comum, sem disputa, e a trava cobre a corrida.
  */
 export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
@@ -345,7 +346,8 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
         + "'ninguem' (ou omitir) deixa na fila do time. Se o chamado abrir e a atribuição falhar, a resposta diz CRIADO SEM ATRIBUIÇÃO: não abra outro, use atualizar_chamado. "
         + "Nova tentativa do MESMO pedido (mesmo solicitante, título, time, descrição, tipo, urgência e cliente, em até 10 minutos) reaproveita o chamado só se ele ainda estiver Aberto e sem responsável (ou já com o responsável pedido); "
         + "nunca troca o responsável de outra pessoa nem altera chamado resolvido, cancelado ou em atendimento (nesses casos avisa). "
-        + "ATENÇÃO: isto NÃO garante que não haja duplicidade. Duas chamadas feitas ao mesmo tempo podem abrir dois chamados, e qualquer diferença nesses campos abre outro chamado.",
+        + "Duas chamadas iguais feitas ao mesmo tempo também não abrem dois chamados: o servidor deixa só um e a outra recebe o mesmo. "
+        + "ATENÇÃO: qualquer diferença nesses campos (ou passar de 10 minutos) abre outro chamado, e um chamado aberto à mão na tela não é reconhecido.",
       inputSchema: { type: "object", properties: {
         titulo: { type: "string" }, time: { type: "string", description: "Time que recebe: nome ou id (veja listar_opcoes)." }, descricao: { type: "string" },
         tipo: { type: "string", description: "Tipo do chamado, pelo nome (ex.: Bug, Dúvida)." }, urgencia: { type: "string", enum: [...ticketUrgencies] }, cliente: { type: "string" },
@@ -385,16 +387,30 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
             ...(assignee ? { atribuicao: `Não alterada: o responsável atual é ${holder(open)}.` } : {}),
           };
         }
-        const recovered = Boolean(open);
+        let recovered = Boolean(open);
         // Guardado antes de qualquer alteração: é o que vale para a mensagem final.
-        const alreadyHadAssignee = Boolean(open && assignee && open.assigneeId === assignee.id);
+        let alreadyHadAssignee = Boolean(open && assignee && open.assigneeId === assignee.id);
         let ticket: TicketRow;
         if (open) {
           ticket = open;
         } else {
-          ticket = (await call<{ ticket: TicketRow }>(ctx, "/api/tickets", "POST", {
-            action: "createTicket", title, description: wanted.description, teamId: team.id, type, urgency, client: wanted.client,
-          })).ticket;
+          // `dedupe`: o servidor guarda um resumo do pedido com índice único; se outra chamada igual chegou antes (ou no mesmo instante),
+          // devolve o chamado dela (`existing`) em vez de abrir outro.
+          const created = await call<{ ticket: TicketRow; existing?: boolean }>(ctx, "/api/tickets", "POST", {
+            action: "createTicket", title, description: wanted.description, teamId: team.id, type, urgency, client: wanted.client, dedupe: true,
+          });
+          ticket = created.ticket;
+          if (created.existing) {
+            recovered = true;
+            if (ticket.assigneeId !== null && !(assignee && ticket.assigneeId === assignee.id)) {
+              return {
+                aberto: ticketCode(ticket.id), ...ticketSummary(ticket, data), recuperado: true,
+                aviso: `Este pedido já foi registrado como ${ticketCode(ticket.id)} neste instante e o chamado já tem responsável: ${holder(ticket)}. Nada foi alterado e não abri outro chamado.`,
+                ...(assignee ? { atribuicao: `Não alterada: o responsável atual é ${holder(ticket)}.` } : {}),
+              };
+            }
+            alreadyHadAssignee = Boolean(assignee && ticket.assigneeId === assignee.id);
+          }
         }
         let assigned: string | null = null;
         if (assignee && ticket.assigneeId !== assignee.id) {

@@ -465,7 +465,9 @@ export const tickets = sqliteTable("tickets", {
   ratedBy: text("rated_by").notNull().default(""),
   // Código do link de avaliação enviado ao cliente (criado quando alguém pede o link).
   surveyToken: text("survey_token"),
-}, (table) => [uniqueIndex("tickets_jira_key_unique").on(table.jiraConnectionId, table.externalKey), uniqueIndex("tickets_survey_token_unique").on(table.surveyToken)]);
+  // Resumo do pedido, só nos chamados abertos pela IA (MCP): o índice único impede dois chamados iguais ao mesmo tempo.
+  requestKey: text("request_key"),
+}, (table) => [uniqueIndex("tickets_jira_key_unique").on(table.jiraConnectionId, table.externalKey), uniqueIndex("tickets_survey_token_unique").on(table.surveyToken), uniqueIndex("tickets_request_key_unique").on(table.requestKey)]);
 
 /** Agenda pessoal: anotações com horário e reuniões (com convidados da equipe). */
 export const agendaEvents = sqliteTable("agenda_events", {

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, min, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, min, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { jiraConnections, clients, jiraProjects, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
 import { getSessionMember, type SessionMember } from "../../auth-session";
@@ -15,6 +15,7 @@ import { MAX_REPLY_BODY, MAX_REPLY_TITLE } from "../../team-tools";
 import { hoursFor } from "../../ticket-rules";
 import { loadSlaRules, loadTypeRules } from "../../ticket-rules-store";
 import { canUseType, DEFAULT_TYPE } from "../../ticket-types";
+import { dedupeCutoff, ticketRequestKey } from "../../ticket-dedupe";
 
 type Db = ReturnType<typeof getDb>;
 type EventKind = (typeof ticketEvents.$inferInsert)["kind"];
@@ -120,7 +121,7 @@ export async function GET(request: Request) {
       history = { status: rows.map((row) => [row.id, row.body, row.at] as const), last: last.map((row) => [row.id, row.at] as const) };
     }
 
-    return json({ types: await loadTypeRules(db), tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies, jiraOrigins, jiraHealth, history });
+    return json({ types: await loadTypeRules(db), tickets: ticketRows.map((ticket) => ({ ...ticket, surveyToken: undefined, requestKey: undefined, commentCount: commentCount.get(ticket.id) ?? 0 })), members: memberRows, teams: teamRows, me: viewer, replies, jiraOrigins, jiraHealth, history });
   } catch (error) {
     return failure(error);
   }
@@ -154,23 +155,40 @@ export async function POST(request: Request) {
       }
       const wantedType = String(body.type || DEFAULT_TYPE);
       if (!canUseType(await loadTypeRules(db), wantedType)) return json({ error: "Este tipo de chamado não existe ou está desativado." }, 400);
+      const description = cleanMultiline(body.description, MAX_DESCRIPTION_LENGTH);
+      const urgency = isTicketUrgency(body.urgency) ? body.urgency : "normal";
+      const client = cleanTitle(body.client).slice(0, 80);
+      // `dedupe: true` (só a IA pelo MCP pede): o mesmo pedido, do mesmo solicitante, não abre dois chamados ao mesmo tempo.
+      // A chave é calculada aqui, no servidor, a partir dos dados já limpos; o cliente nunca escolhe a chave.
+      const requestKey = body.dedupe === true ? await ticketRequestKey({ requesterId: member.id, teamId, title, description, type: wantedType, urgency, client }) : null;
+      if (requestKey) {
+        // Libera a chave de um chamado que já não segura o pedido: fora de "Aberto" ou criado há mais de 10 minutos.
+        await db.update(tickets).set({ requestKey: null }).where(and(eq(tickets.requestKey, requestKey), or(ne(tickets.status, "open"), lt(tickets.createdAt, dedupeCutoff(Date.now())))));
+      }
       const [ticket] = await db.insert(tickets).values({
         title,
-        description: cleanMultiline(body.description, MAX_DESCRIPTION_LENGTH),
+        description,
         type: wantedType,
-        urgency: isTicketUrgency(body.urgency) ? body.urgency : "normal",
-        ...hoursFor(await loadSlaRules(db), isTicketUrgency(body.urgency) ? body.urgency : "normal"),
-        client: cleanTitle(body.client).slice(0, 80),
+        urgency,
+        ...hoursFor(await loadSlaRules(db), urgency),
+        client,
         teamId,
         requesterId: member.id,
         requesterName: member.name,
+        requestKey,
         createdAt: now,
         updatedAt: now,
-      }).returning();
+      }).onConflictDoNothing({ target: tickets.requestKey }).returning();
+      if (!ticket) {
+        // A chave já está com um chamado aberto: é o mesmo pedido, feito antes ou neste instante. Devolve esse chamado, sem criar outro.
+        const [existing] = await db.select().from(tickets).where(eq(tickets.requestKey, requestKey!)).limit(1);
+        if (!existing) return json({ error: "Outro pedido igual estava sendo registrado. Tente de novo em instantes." }, 409);
+        return json({ ticket: { ...existing, requestKey: undefined, surveyToken: undefined }, existing: true });
+      }
       await db.insert(ticketEvents).values({ ticketId: ticket.id, kind: "created", ...actor, createdAt: now });
       await notify(db, member.name, now, ticket.id, (await teamRecipients(db, teamId)).map((memberId) => ({ memberId, kind: "ticket_new", body: ticket.title })), member.id);
       // Sem responsável: o chamado cai na fila do time e quem atende assume.
-      return json({ ticket }, 201);
+      return json({ ticket: { ...ticket, requestKey: undefined } }, 201);
     }
 
     // Respostas prontas: do time (só quem é do time usa e edita) ou de todos.
@@ -313,7 +331,7 @@ export async function POST(request: Request) {
       // Primeira ação do time (assumir, atribuir ou mudar status) conta como primeira resposta.
       if (handler && !isRequester && !current.firstResponseAt && (changes.assigneeId !== undefined || changes.status)) changes.firstResponseAt = now;
 
-      if (!Object.keys(changes).length) return json({ ticket: current });
+      if (!Object.keys(changes).length) return json({ ticket: { ...current, requestKey: undefined } });
       let [ticket] = await db.update(tickets).set({ ...changes, updatedAt: now }).where(eq(tickets.id, ticketId)).returning();
       if (events.length) await db.insert(ticketEvents).values(events.map((event) => ({ ticketId, ...event, ...actor, createdAt: now })));
       await notify(db, member.name, now, ticketId, alerts, member.id);
@@ -327,7 +345,7 @@ export async function POST(request: Request) {
           await db.insert(ticketEvents).values({ ticketId, kind: "status", body: changes.status, actorId: null, actorName: `Jira (${result.statusName})`, createdAt: now });
         }
       }
-      return json({ ticket, jiraWarning });
+      return json({ ticket: { ...ticket, requestKey: undefined }, jiraWarning });
     }
 
     if (action === "addComment") {
