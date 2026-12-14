@@ -124,7 +124,7 @@ export default function PeopleView({ initialSearch = "", initialTab = "people", 
       ]} />}
       {tab === "absences" || tab === "onboarding" || tab === "assets" ? null : tab === "people" || tab === "access" ? <>
         <label className="tasks-search"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome, cargo ou e-mail" /></label>
-        <select className="team-select" aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}>
+        <select aria-label="Filtrar por time" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}>
           <option value="">Todos os times</option>
           {data.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
           <option value="none">Sem time</option>

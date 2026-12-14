@@ -53,16 +53,6 @@ html .task-drawer-side.ticket-side { gap: 12px; padding: 16px; }
 .ticket-side .tk-field select:disabled { color: var(--text-secondary); opacity: 1; cursor: default; }
 .ticket-side .tk-locked { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: var(--fs-xs); }
 
-/* Onde o navegador permite (Chrome e Edge novos), a lista aberta também segue o Portal; nos demais, fica a do aparelho. */
-@supports (appearance: base-select) {
-  .ticket-side .tk-field select, .ticket-side .tk-field select::picker(select) { appearance: base-select; }
-  .ticket-side .tk-field select { display: flex; align-items: center; justify-content: space-between; }
-  .ticket-side .tk-field select::picker-icon { color: var(--text-muted); font-size: 9px; }
-  .ticket-side .tk-field select::picker(select) { max-height: 280px; margin-block: 4px; padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); background: var(--surface); box-shadow: var(--shadow-lg); }
-  .ticket-side .tk-field select option { display: flex; min-height: 36px; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-sm); }
-  .ticket-side .tk-field select option:hover, .ticket-side .tk-field select option:focus-visible { background: var(--brand-soft); outline: none; }
-  .ticket-side .tk-field select option:checked { color: var(--brand-text); background: var(--brand-soft); font-weight: 700; }
-}
 @media (prefers-reduced-motion: reduce) { .ticket-side button { transition: none; } }
 
 /* ---- Anexos que estão no Jira (jira-attachments.tsx) ---- */

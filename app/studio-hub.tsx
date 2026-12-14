@@ -169,7 +169,7 @@ function TicketsArea({ data, team, onTeam }: { data: TrendsPayload; team: number
       <div><h3>Chamados</h3><p>Últimas 8 semanas</p></div>
       <dl>{series.map((item) => <div key={item.key} className={item.key}><dt><i aria-hidden="true" />{item.name}</dt><dd>{sum(item.values)}</dd></div>)}</dl>
       <div className="studio-chart-tools">
-        <label><span className="sr-only">Time</span><select className="team-select" value={team ?? ""} onChange={(event) => onTeam(event.target.value ? Number(event.target.value) : null)}>
+        <label><span className="sr-only">Time</span><select value={team ?? ""} onChange={(event) => onTeam(event.target.value ? Number(event.target.value) : null)}>
           <option value="">Todos os times</option>
           {data.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>

@@ -1,0 +1,24 @@
+/* Listas suspensas (todo <select> de uma opção): a lista aberta segue o Portal (claro, escuro e tema de Natal).
+   Só onde o navegador permite (Chrome e Edge novos); nos demais, aparece a lista do aparelho.
+   O campo fechado continua com o desenho de cada tela: os padrões abaixo têm peso zero (:where) e só valem
+   onde a tela não definiu borda, fundo ou espaçamento. */
+@supports (appearance: base-select) {
+  html select:not([multiple], [size]), html select:not([multiple], [size])::picker(select) { appearance: base-select; }
+
+  :where(select:not([multiple], [size])) { padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background-color: var(--surface); white-space: nowrap; cursor: pointer; }
+  :where(select:not([multiple], [size])):disabled { cursor: default; }
+  /* O campo passa a medir o texto escolhido; a largura mínima evita que ele fique pulando a cada escolha. */
+  :where(select:not([multiple], [size])) { min-inline-size: 150px; }
+  /* Texto no meio do campo e, quando não cabe, cortado antes da seta (a seta é o fundo do campo, para nunca sumir). */
+  :where(select:not([multiple], [size])) { display: inline-block; align-content: center; }
+  html select:not([multiple], [size]) { overflow: clip; overflow-clip-margin: content-box; padding-right: 26px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23767676'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  html select:not([multiple], [size])::picker-icon { display: none; }
+  html select:not([multiple], [size]):disabled { background-image: none; }
+
+  html select:not([multiple], [size])::picker(select) { min-width: anchor-size(width); max-width: min(440px, 92vw); max-height: min(320px, 60vh); margin-block: 6px; padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); background: var(--surface); box-shadow: var(--shadow-lg); }
+  html select option { display: flex; min-height: 36px; align-items: center; gap: 8px; padding: 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  html select option:hover, html select option:focus-visible { background: var(--brand-soft); outline: none; }
+  html select option:checked { color: var(--brand-text); background: var(--brand-soft); font-weight: 700; }
+  html select option:disabled { color: var(--text-muted); }
+  html select optgroup { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
+}
