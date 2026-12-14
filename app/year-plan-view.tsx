@@ -14,18 +14,20 @@ import Upload from "lucide-react/icons/upload";
 import X from "lucide-react/icons/x";
 import { askConfirm } from "./confirm-dialog";
 import { NavTabs } from "./nav-tabs";
-import { assignableTeams, initiativeStatusLabels, initiativeStatuses, MAX_CHECKLIST_TEXT, MAX_DESCRIPTION, MAX_TITLE, planStatusLabels, type InitiativeStatus, type PlanStatus } from "./planning";
+import { Flags, History, Links, Progress, Summary, type LinkView } from "./year-plan-follow";
+import { assignableTeams, matchesFilter, type Flag, type InitiativeFilter, type TeamSummary, initiativeStatusLabels, initiativeStatuses, MAX_CHECKLIST_TEXT, MAX_DESCRIPTION, MAX_TITLE, planStatusLabels, type InitiativeStatus, type PlanStatus } from "./planning";
 
 type Team = { id: number; name: string; color: string | null };
 type Person = { id: number; name: string };
 type Item = { id: number; text: string; done: boolean; doneByName: string | null };
-type Objective = { id: number; title: string; description: string; teamId: number | null; ownerId: number | null; dueDate: string | null; initiativeCount: number; canManage: boolean };
-type Initiative = { id: number; objectiveId: number; title: string; description: string; teamId: number | null; ownerId: number | null; startDate: string | null; dueDate: string | null; status: InitiativeStatus; checklist: Item[]; canManage: boolean };
+type Objective = { id: number; title: string; description: string; teamId: number | null; ownerId: number | null; dueDate: string | null; initiativeCount: number; canManage: boolean; percent: number | null; flags: string[] };
+type Initiative = { id: number; objectiveId: number; title: string; description: string; teamId: number | null; ownerId: number | null; startDate: string | null; dueDate: string | null; status: InitiativeStatus; checklist: Item[]; canManage: boolean; percent: number | null; flags: Flag[]; links: LinkView[] };
 type Document = { id: number; fileName: string; size: number; uploadedByName: string; url: string };
 type Data = {
   year: number; years: { year: number; status: PlanStatus }[]; teams: Team[]; people: Person[];
   me: { isAdmin: boolean; canManagePlan: boolean; canManageDocuments: boolean; ledTeamIds: number[] };
-  plan: { id: number; year: number; title: string; status: PlanStatus } | null;
+  plan: { id: number; year: number; title: string; status: PlanStatus; percent: number | null } | null;
+  summary: { overall: TeamSummary; teams: TeamSummary[] };
   objectives: Objective[]; initiatives: Initiative[]; documents: Document[];
 };
 type Editing = { kind: "objective"; item: Objective | null } | { kind: "initiative"; objectiveId: number; item: Initiative | null } | null;
@@ -41,13 +43,17 @@ const dateText = (value: string | null) => (value ? value.split("-").reverse().j
 const sizeText = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 const currentYear = () => Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date()));
 
-export default function YearPlanView() {
+export default function YearPlanView({ onOpenTask }: { onOpenTask?: (taskId: number) => void }) {
   const [year, setYear] = useState(currentYear);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [filter, setFilter] = useState<InitiativeFilter>("all");
+  const [showHistory, setShowHistory] = useState(false);
+  // Sobe a cada alteração, para o histórico aberto buscar de novo.
+  const [version, setVersion] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -64,7 +70,7 @@ export default function YearPlanView() {
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
     setError("");
-    try { await action(); await load(); } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível concluir."); } finally { setBusy(false); }
+    try { await action(); await load(); setVersion((value) => value + 1); } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível concluir."); } finally { setBusy(false); }
   }
   const act = (payload: Record<string, unknown>) => run(() => post(payload));
 
@@ -110,17 +116,27 @@ export default function YearPlanView() {
       </section>
       {archived && <p className="muted">Este plano está arquivado: nada pode ser alterado. {me.canManagePlan ? "Reabra para editar." : ""}</p>}
 
+      <Summary percent={plan.percent} overall={data.summary.overall} teams={data.summary.teams} teamName={teamName} />
+
       <Documents planId={plan.id} documents={data.documents} canManage={me.canManageDocuments && !archived} onChange={load} onError={setError} />
+
+      {data.objectives.length > 0 && <div className="tasks-toolbar">
+        <NavTabs mode="choice" className="tasks-scope" label="Quais iniciativas" value={filter} onChange={setFilter} items={[{ key: "all", label: "Todas" }, { key: "late", label: "Atrasadas", count: data.summary.overall.late || null }, { key: "pending", label: "Com pendências", count: data.summary.overall.pending || null }]} />
+        <button type="button" className="secondary-button" aria-pressed={showHistory} onClick={() => setShowHistory((value) => !value)}>{showHistory ? "Esconder histórico" : "Histórico"}</button>
+      </div>}
+      {showHistory && <History year={plan.year} version={version} />}
 
       {!data.objectives.length ? <div className="empty-state"><span><Target /></span><h3>Nenhum objetivo ainda</h3><p>{canCreateObjective ? "Comece em Novo objetivo." : "Quando houver objetivos do seu time ou gerais, eles aparecem aqui."}</p></div>
         : <ul className="yp-objectives">{data.objectives.map((objective) => {
-          const initiatives = data.initiatives.filter((item) => item.objectiveId === objective.id);
+          const initiatives = data.initiatives.filter((item) => item.objectiveId === objective.id && matchesFilter(item.flags, filter));
+          if (filter !== "all" && !initiatives.length) return null;
           const canAdd = !archived && (me.isAdmin || me.ledTeamIds.length > 0);
           return <li key={objective.id} className="yp-objective">
             <header>
               <div>
                 <h3>{objective.title}</h3>
                 <p className="yp-meta"><span className="yp-team">{teamName(objective.teamId)}</span><span>{personName(objective.ownerId)}</span><span>{dateText(objective.dueDate)}</span></p>
+                <div className="yp-measure"><Progress percent={objective.percent} label={`Andamento de ${objective.title}`} /><Flags flags={objective.flags} objective /></div>
               </div>
               <div className="yp-actions">
                 {objective.canManage && !archived && <button className="yp-icon" onClick={() => setEditing({ kind: "objective", item: objective })} aria-label={`Editar o objetivo ${objective.title}`} title="Editar"><Pencil size={15} /></button>}
@@ -136,13 +152,15 @@ export default function YearPlanView() {
               return <li key={initiative.id}>
                 <button type="button" className="yp-row" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : initiative.id)}>
                   <ChevronDown size={15} aria-hidden="true" />
-                  <span className="yp-row-title"><strong>{initiative.title}</strong><small>{teamName(initiative.teamId ?? objective.teamId)} · {personName(initiative.ownerId)} · {dateText(initiative.dueDate)}{initiative.checklist.length ? ` · ${done} de ${initiative.checklist.length} itens` : ""}</small></span>
+                  <span className="yp-row-title"><strong>{initiative.title}</strong><small>{teamName(initiative.teamId ?? objective.teamId)} · {personName(initiative.ownerId)} · {dateText(initiative.dueDate)}{initiative.checklist.length ? ` · ${done} de ${initiative.checklist.length} itens` : ""}</small><Flags flags={initiative.flags} /></span>
+                  <Progress percent={initiative.percent} label={`Andamento de ${initiative.title}`} />
                   <span className={`yp-pill ${initiative.status}`}>{initiativeStatusLabels[initiative.status]}</span>
                 </button>
                 {expanded && <div className="yp-detail">
                   {initiative.description && <p className="yp-text">{initiative.description}</p>}
                   {initiative.startDate && <p className="muted">Início em {dateText(initiative.startDate)}.</p>}
                   <Checklist initiative={initiative} editable={editable} busy={busy} act={act} />
+                  <Links initiativeId={initiative.id} links={initiative.links} editable={editable} busy={busy} act={act} onOpenTask={onOpenTask} />
                   {editable && <div className="yp-actions">
                     <button className="secondary-button" onClick={() => setEditing({ kind: "initiative", objectiveId: objective.id, item: initiative })}><Pencil size={14} /> Editar iniciativa</button>
                     <button className="secondary-button modal-delete" disabled={busy} onClick={async () => { if (await askConfirm(`Excluir a iniciativa “${initiative.title}”? O checklist dela também é apagado.`)) await act({ action: "deleteInitiative", initiativeId: initiative.id }); }}><Trash2 size={14} /> Excluir</button>

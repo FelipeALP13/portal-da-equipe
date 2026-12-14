@@ -5,7 +5,7 @@ import {
   averagePercent, daysSince, initiativeFlags, initiativeProgress, objectiveFlags, parseYear, planningScope, STALE_DAYS, summarizeByTeam,
   type Flag, type InitiativeStatus, type ProgressInput,
 } from "../app/planning.ts";
-import { assignableTeams } from "../app/planning.ts";
+import { assignableTeams, matchesFilter } from "../app/planning.ts";
 
 const base: ProgressInput = { status: "in_progress", checklist: [], tasks: [], projects: [], goals: [] };
 const NOW = Date.parse("2026-12-11T12:00:00Z");
@@ -187,4 +187,11 @@ test("na tela, o líder só escolhe os times que lidera; o administrador escolhe
   assert.deepEqual(assignableTeams(true, [], teams), teams);
   assert.deepEqual(assignableTeams(false, [2], teams), [{ id: 2 }]);
   assert.deepEqual(assignableTeams(false, [], teams), []);
+});
+
+test("filtro da tela: atrasadas e pendências", () => {
+  assert.ok(matchesFilter([], "all"));
+  assert.ok(matchesFilter(["late"], "late") && !matchesFilter(["late"], "pending"));
+  assert.ok(matchesFilter(["no_owner"], "pending") && !matchesFilter(["no_owner"], "late"));
+  assert.ok(!matchesFilter([], "pending") && !matchesFilter([], "late"));
 });

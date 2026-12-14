@@ -60,3 +60,46 @@
   .year-plan .yp-row { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .year-plan .yp-row svg { transition: none; } }
+
+/* ---- Acompanhamento: barra, avisos, resumo, ligações e histórico (year-plan-follow.tsx) ---- */
+.year-plan .yp-progress { display: inline-flex; min-width: 130px; align-items: center; gap: 8px; }
+.year-plan .yp-progress .yp-bar { display: block; height: 7px; flex: 1; overflow: hidden; border-radius: 999px; background: var(--surface-sunken); }
+.year-plan .yp-progress .yp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.year-plan .yp-progress .yp-bar i.full { background: var(--success-text); }
+.year-plan .yp-progress b { min-width: 38px; color: var(--text); font-size: var(--fs-sm); text-align: right; }
+.year-plan .yp-progress.none { color: var(--text-muted); font-size: var(--fs-xs); }
+.year-plan .yp-measure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.year-plan .yp-measure .yp-progress { min-width: 200px; }
+.year-plan .yp-flags { display: flex; flex-wrap: wrap; gap: 4px; }
+.year-plan .yp-flags > span { padding: 2px 8px; border-radius: 999px; color: var(--gold-text); background: var(--warning-soft); font-size: var(--fs-2xs); font-weight: 700; }
+.year-plan .yp-flags > span.late { color: var(--danger-text); background: var(--danger-muted); }
+.year-plan .yp-row-title .yp-flags { margin-top: 2px; }
+
+.year-plan .yp-summary, .year-plan .yp-history { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.year-plan .yp-summary header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.year-plan .yp-summary header .yp-progress { min-width: min(320px, 100%); }
+.year-plan .yp-summary p, .year-plan .yp-history p { margin: 0; }
+.year-plan .yp-summary table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.year-plan .yp-summary :is(th, td) { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+.year-plan .yp-summary thead th { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
+.year-plan .yp-summary :is(th, td):nth-child(n+3) { text-align: right; }
+.year-plan .yp-summary td.late { color: var(--danger-text); font-weight: 700; }
+.year-plan .yp-history ol { display: grid; max-height: 320px; gap: 8px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: var(--fs-sm); }
+.year-plan .yp-history small { color: var(--text-muted); }
+
+.year-plan .yp-links { display: grid; gap: 8px; }
+.year-plan .yp-links ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.year-plan .yp-links li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+.year-plan .yp-kind { flex: 0 0 auto; padding: 2px 8px; border-radius: var(--radius-sm); color: var(--text-secondary); background: var(--surface-sunken); font-size: var(--fs-2xs); font-weight: 700; }
+.year-plan .yp-link-text { display: grid; min-width: 0; flex: 1; justify-items: start; }
+.year-plan .yp-link-text .link-button { padding: 0; text-align: left; }
+.year-plan .yp-link-text small { color: var(--text-muted); font-size: var(--fs-xs); }
+.year-plan .yp-add-link { justify-self: start; }
+.year-plan .yp-links form { display: flex; flex-wrap: wrap; gap: 8px; }
+.year-plan .yp-links form :is(select, input) { min-width: 0; height: var(--control-h); flex: 1 1 160px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-sm); }
+@media (max-width: 560px) {
+  .year-plan .yp-summary { padding: 14px 12px; }
+  .year-plan .yp-summary :is(th, td):nth-child(3), .year-plan .yp-summary td .yp-bar { display: none; }
+  .year-plan .yp-summary .yp-progress { min-width: 0; }
+  .year-plan .yp-row .yp-progress { order: 3; flex: 1 1 100%; }
+}

@@ -20,6 +20,21 @@ O administrador também pode **Voltar a rascunho**, **Arquivar** (nada mais muda
 2. Dentro do objetivo, clique em **Nova iniciativa**. Além dos mesmos campos, há o **Início** e a **Situação**: **Não iniciada**, **Em andamento**, **Concluída** ou **Cancelada**.
 3. Clique na iniciativa para abrir. Ali você escreve um item em **Novo item do checklist**, clica em **Adicionar** e marca o que já foi feito.
 
+## Acompanhar
+
+- **Andamento do plano**: no alto, a barra do plano e uma linha por time, com o andamento, as iniciativas concluídas, as atrasadas e as que têm pendências.
+- **Como o andamento é calculado**: cada item do checklist e cada demanda, projeto ou meta ligados valem uma parte igual. Iniciativa **Concluída** vale 100%; **Cancelada** não conta. O objetivo e o plano são a média das iniciativas.
+- **Avisos**: **Atrasada** (prazo vencido), **Sem responsável**, **Sem prazo**, **Sem itens nem ligações** e **Sem atualização há 14 dias ou mais**.
+- **Filtrar**: **Todas**, **Atrasadas** ou **Com pendências**.
+- **Histórico**: mostra quem mudou o quê e quando. O líder vê o do time dele e o geral.
+
+## Ligar demandas, projetos e metas
+
+1. Abra a iniciativa e clique em **Ligar demanda, projeto ou meta**.
+2. Escolha o tipo, procure pelo nome, selecione e clique em **Ligar**.
+
+O andamento passa a acompanhar o que foi ligado: demanda concluída, marcos do projeto e percentual da meta. Só metas de time podem ser ligadas. O **X** desliga sem apagar a demanda, o projeto ou a meta.
+
 ## Documento oficial
 
 Em **Documento oficial**, o administrador usa **Enviar documento**: PDF, Word (.docx) ou Excel (.xlsx), até 10 MB cada e até 10 por plano. Administradores e líderes podem abrir e baixar.

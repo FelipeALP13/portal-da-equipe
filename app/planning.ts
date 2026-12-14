@@ -25,6 +25,7 @@ export const initiativeStatusLabels: Record<InitiativeStatus, string> = { not_st
 
 export const linkKinds = ["task", "project", "goal"] as const;
 export type LinkKind = (typeof linkKinds)[number];
+export const linkKindLabels: Record<LinkKind, string> = { task: "Demanda", project: "Projeto", goal: "Meta do time" };
 
 export const isPlanStatus = (value: unknown): value is PlanStatus => typeof value === "string" && (planStatuses as readonly string[]).includes(value);
 export const isInitiativeStatus = (value: unknown): value is InitiativeStatus => typeof value === "string" && (initiativeStatuses as readonly string[]).includes(value);
@@ -98,6 +99,11 @@ export function initiativeFlags(item: { status: InitiativeStatus; ownerId: numbe
 }
 
 export type ObjectiveFlag = "late" | "no_owner" | "no_initiatives";
+export const objectiveFlagLabels: Record<ObjectiveFlag, string> = { late: "Atrasado", no_owner: "Sem responsável", no_initiatives: "Sem iniciativas" };
+
+/** Filtro da tela: tudo, só as atrasadas ou só as que têm pendência de cadastro ou acompanhamento. */
+export type InitiativeFilter = "all" | "late" | "pending";
+export const matchesFilter = (flags: readonly Flag[], filter: InitiativeFilter) => filter === "all" || (filter === "late" ? flags.includes("late") : flags.some(isPending));
 export function objectiveFlags(item: { ownerId: number | null; dueDate: string | null; initiativeCount: number; percent: number | null }, today: string): ObjectiveFlag[] {
   const flags: ObjectiveFlag[] = [];
   if (item.dueDate && item.dueDate < today && (item.percent ?? 0) < 100) flags.push("late");

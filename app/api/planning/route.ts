@@ -144,6 +144,16 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const year = parseYear(params.get("year")) ?? Number(todayInSaoPaulo().slice(0, 4));
 
+    // Listas para ligar uma iniciativa (buscadas só quando a pessoa vai ligar): demandas em aberto ou concluídas, projetos e metas de time.
+    if (params.get("options") === "1") {
+      const [taskRows, projectRows, goalRows] = await Promise.all([
+        db.select({ id: tasks.id, title: tasks.title }).from(tasks).where(sql`${tasks.status} != 'canceled'`).orderBy(desc(tasks.id)).limit(600),
+        db.select({ id: projects.id, title: projects.name }).from(projects).orderBy(asc(projects.name)).limit(300),
+        db.select({ id: goals.id, title: goals.title }).from(goals).where(eq(goals.scope, "team")).orderBy(desc(goals.id)).limit(300),
+      ]);
+      return json({ task: taskRows.map((row) => ({ id: row.id, label: `${taskCode(row.id)} · ${row.title}` })), project: projectRows.map((row) => ({ id: row.id, label: row.title })), goal: goalRows.map((row) => ({ id: row.id, label: row.title })) });
+    }
+
     // Histórico do plano do ano: o líder só vê o que é do time dele e o que é geral.
     if (params.get("history") === "1") {
       const [plan] = await db.select({ id: plans.id }).from(plans).where(eq(plans.year, year)).limit(1);
