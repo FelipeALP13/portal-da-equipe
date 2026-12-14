@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-14
 
+- **Anexos do Jira no chamado**: os arquivos que estão no item do Jira aparecem no quadro **Anexos no Jira**, para abrir e baixar ([Chamados](05-chamados.md)).
 - **Chamado aberto, lateral nova**: os prazos ficam no alto, com uma barra do tempo que já passou, e o **Status** e a **Urgência** aparecem todos à vista para mudar com um clique ([Chamados](05-chamados.md)).
 
 ## 2026-12-11

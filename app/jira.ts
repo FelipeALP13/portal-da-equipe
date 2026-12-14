@@ -230,6 +230,34 @@ export function needsTransition(currentCategory: string | null, status: TicketSt
 
 export const JIRA_FIELDS =["summary", "description", "issuetype", "priority", "status", "reporter", "created", "updated", "resolutiondate", "comment", "project", "assignee", "duedate"];
 
+export type JiraAttachment = { id: string; fileName: string; mimeType: string; size: number; author: string; createdAt: string };
+
+/** Lê os arquivos de um item (/rest/api/3/issue/{chave}?fields=attachment), do mais antigo para o mais novo. */
+export function parseAttachments(issue: unknown): JiraAttachment[] {
+  const list = (issue as { fields?: { attachment?: unknown } } | null)?.fields?.attachment;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((entry) => {
+    const item = entry as { id?: unknown; filename?: unknown; mimeType?: unknown; size?: unknown; created?: unknown; author?: { displayName?: string } };
+    const id = String(item?.id ?? "");
+    if (!/^\d+$/.test(id)) return [];
+    return [{ id, fileName: String(item.filename ?? `anexo-${id}`), mimeType: String(item.mimeType ?? ""), size: Math.max(0, Number(item.size) || 0), author: item.author?.displayName ?? "Jira", createdAt: iso(item.created) ?? "" }];
+  }).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/**
+ * O Jira entrega o arquivo por um redirecionamento para o armazenamento da Atlassian. Só seguimos endereço https
+ * (ou o mesmo endereço da conta, no Jira simulado dos testes); a chave da conta nunca vai junto.
+ */
+export function safeJiraRedirect(location: string | null, baseUrl: string) {
+  if (!location) return null;
+  try {
+    const url = new URL(location, baseUrl);
+    return url.protocol === "https:" || url.origin === new URL(baseUrl).origin ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Mensagem curta para erros da API do Jira. */
 export function jiraErrorMessage(status: number, body: string) {
   if (status === 401) return "O Jira recusou o e-mail ou a chave de API. Gere uma chave nova em id.atlassian.com e salve de novo.";

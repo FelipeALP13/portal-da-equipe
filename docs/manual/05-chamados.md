@@ -64,6 +64,8 @@ Cada chamado mostra quanto tempo falta ("Resolver em...") ou há quanto tempo at
 6. Quando terminar, clique em **Resolver**.
 7. Se a solução pode servir de novo, clique em **Salvar solução na base**: o Portal abre um artigo novo já preenchido.
 
+Nos chamados que vieram do Jira, o quadro **Anexos no Jira** mostra os arquivos que estão no item lá (inclusive os colados em comentários): clique para abrir ou use a seta para **Baixar**. Eles são lidos do Jira quando você abre o chamado; para incluir ou apagar um deles, use o Jira. O quadro **Anexos**, logo abaixo, é o dos arquivos guardados no Portal.
+
 No painel lateral ficam os **Prazos** (primeira resposta e solução, com uma barra do tempo que já passou), o **Status** e a **Urgência** (todas as opções à vista: um clique muda) e, em **Atendimento**, o **Responsável**, o **Time responsável** e o **Tipo**. Só o time responsável (e administradores) altera esses campos. As **Etapas do chamado** ficam no corpo do chamado.
 
 ## Quem abriu o chamado

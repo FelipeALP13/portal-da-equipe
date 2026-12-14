@@ -2,7 +2,7 @@
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { getDb } from "../db";
 import { jiraConnections, jiraProjects, clients, members, notifications, teamMembers, teams, ticketEvents, tickets } from "../db/schema";
-import { basicAuth, buildJql, JIRA_FIELDS, jiraErrorMessage, MAX_PAGES_PER_SYNC, minutesSince, needsTransition, nextStatus, PAGE_SIZE, parseIssue, pickTransition, SYNC_INTERVAL_MS, textToAdf, type JiraIssueData, type JiraTransition } from "./jira";
+import { basicAuth, buildJql, JIRA_FIELDS, jiraErrorMessage, MAX_PAGES_PER_SYNC, minutesSince, needsTransition, nextStatus, PAGE_SIZE, parseIssue, pickTransition, safeJiraRedirect, SYNC_INTERVAL_MS, textToAdf, type JiraIssueData, type JiraTransition } from "./jira";
 import { ticketStatusLabels, type TicketStatus } from "./tickets";
 import { isSealed } from "./secret-box";
 import { openSecret, sealSecret } from "./secret-key";
@@ -34,6 +34,17 @@ export async function jiraFetch(connection: Pick<Connection, "baseUrl" | "email"
   const text = await response.text();
   if (!response.ok) throw new Error(jiraErrorMessage(response.status, text));
   return text ? JSON.parse(text) as unknown : null;
+}
+
+/** Baixa um arquivo do Jira. A chave só vai ao endereço da conta; o redirecionamento é seguido sem ela. */
+export async function jiraDownload(connection: Pick<Connection, "baseUrl" | "email" | "apiToken">, attachmentId: string) {
+  const token = await openSecret(connection.apiToken);
+  const signal = AbortSignal.timeout(60000);
+  const first = await fetch(`${connection.baseUrl}/rest/api/3/attachment/content/${encodeURIComponent(attachmentId)}`, { headers: { Authorization: basicAuth(connection.email, token) }, redirect: "manual", signal });
+  if (first.status < 300 || first.status >= 400) return first;
+  const next = safeJiraRedirect(first.headers.get("location"), connection.baseUrl);
+  if (!next) throw new Error("O Jira devolveu um endereço de arquivo que o Portal não aceita.");
+  return fetch(next, { signal });
 }
 
 async function supportTeamId(db: Db, connection: Connection) {

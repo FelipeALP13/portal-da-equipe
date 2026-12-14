@@ -27,6 +27,7 @@ import JiraSettings from "./jira-settings";
 import { TICKETS_CHANGED } from "./use-jira-sync";
 import { relatedArticles, similarTickets, type SearchableArticle } from "./knowledge";
 import AttachmentsPanel from "./attachments-panel";
+import JiraAttachments from "./jira-attachments";
 import TicketRatingCard from "./ticket-rating-card";
 import { TicketAssistant } from "./ai-panels";
 import { canRate } from "./ticket-rating";
@@ -581,6 +582,8 @@ function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, on
 
           {ticket.status === "resolved" && <TicketRatingCard ticket={ticket} canRateNow={canRate(ticket, me.id)} onRate={async (rating, text) => { await post({ action: "rateTicket", ticketId: ticket.id, rating, comment: text }); await onReload(); }}
             onGetLink={handler ? async () => String((await post({ action: "surveyLink", ticketId: ticket.id })).url ?? "") : undefined} />}
+
+          {fromJira && <JiraAttachments ticketId={ticket.id} updatedAt={ticket.updatedAt} />}
 
           <AttachmentsPanel ownerType="ticket" ownerId={ticket.id} />
 
