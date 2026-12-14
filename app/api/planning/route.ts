@@ -67,9 +67,8 @@ async function teamExists(db: Db, id: number | null) {
 // ------------------------------------------------------------------------------------------------------------------ leitura
 
 /** As iniciativas do plano em que uma demanda está ligada, só as que a pessoa pode ver. */
-async function plansOfTask(db: Db, taskId: number | null) {
-  const member = await getSessionMember(db);
-  if (!member?.active || !taskId || !(await loadModules(db)).planning) return { items: [] };
+async function plansOfTask(db: Db, member: Member, taskId: number | null) {
+  if (!taskId || !(await loadModules(db)).planning) return { items: [] };
   const scope = await loadPlanningScope(db, member);
   if (!scope.canView) return { items: [] };
   const rows = await db.select({ year: plans.year, objective: planObjectives, initiative: planInitiatives }).from(planLinks)
@@ -197,7 +196,11 @@ export async function GET(request: Request) {
     const db = getDb();
     const params = new URL(request.url).searchParams;
     // Indicação na demanda: quem não vê o planejamento recebe uma lista vazia (sem registrar tentativa barrada).
-    if (params.has("taskId")) return json(await plansOfTask(db, idOf(params.get("taskId"))));
+    if (params.has("taskId")) {
+      const viewer = await getSessionMember(db);
+      if (!viewer?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
+      return json(await plansOfTask(db, viewer, idOf(params.get("taskId"))));
+    }
     const entered = await enter(db);
     if (entered instanceof Response) return entered;
     const { scope } = entered;

@@ -62,6 +62,7 @@ try {
   // Sem login: nada abre.
   for (const path of ["/api/tasks", "/api/tickets", "/api/agenda", "/api/inventory", "/api/projects", "/api/knowledge"]) await expectStatus(`ler ${path}`, null, "GET", path, null, 401);
   await expectStatus("criar demanda", null, "POST", "/api/tasks", { action: "createTask", title: "x" }, 401);
+  await expectStatus("ver plano de uma demanda", null, "GET", "/api/planning?taskId=1", null, 401);
   await expectStatus("registrar ausência", null, "POST", "/api/absences", { action: "addAbsence" }, 401);
 
   // Pedido vindo de outro site é recusado, mesmo com login.
