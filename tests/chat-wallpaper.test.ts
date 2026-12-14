@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, SEASONAL_WALLPAPERS, clampVeil, isChatPhotoUrl, isPresetOn, pickerPresets, parseWallpaper, wallpaperPresets, wallpaperStyle } from "../app/chat-wallpaper.ts";
+import { DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, SEASONAL_WALLPAPERS, clampVeil, isChatPhotoUrl, effectiveWallpaper, parseSeasonWallpaper, parseWallpaper, wallpaperPresets, wallpaperStyle } from "../app/chat-wallpaper.ts";
 
 const photo = "/api/media?key=media%2Fchat%2F1b2c3d4e-aaaa-bbbb-cccc-1234567890ab.jpg";
 
@@ -37,12 +37,18 @@ test("fundo sazonal existe na lista e não tem estilo próprio de foto", () => {
   assert.equal(wallpaperStyle({ kind: "preset", id: "natal" }), undefined);
 });
 
-test("no período o Natal é o padrão; quem escolheu outro fundo continua com ele", () => {
-  assert.deepEqual(pickerPresets(true).map((preset) => preset.id), ["natal", "liso", "pontos", "traco", "degrade"]);
-  assert.deepEqual(pickerPresets(false).map((preset) => preset.id), ["listras", "liso", "pontos", "traco", "degrade"]);
-  assert.ok(isPresetOn(DEFAULT_WALLPAPER, "natal", true));
-  assert.ok(isPresetOn(DEFAULT_WALLPAPER, "listras", false));
-  assert.ok(isPresetOn({ kind: "preset", id: "pontos" }, "pontos", true));
-  assert.ok(!isPresetOn({ kind: "preset", id: "pontos" }, "natal", true));
-  assert.ok(!isPresetOn({ kind: "photo", url: photo, veil: 70 }, "natal", true));
+test("no período o Natal vale para todos, até para quem tinha foto; a escolha feita no período é a que fica", () => {
+  const usual = { kind: "photo" as const, url: photo, veil: 70 };
+  assert.deepEqual(effectiveWallpaper(usual, null, "natal-2026"), { kind: "preset", id: "natal" });
+  const chosen = { cycle: "natal-2026", wallpaper: { kind: "preset" as const, id: "pontos" as const } };
+  assert.deepEqual(effectiveWallpaper(usual, chosen, "natal-2026"), chosen.wallpaper);
+  assert.deepEqual(effectiveWallpaper(usual, chosen, "natal-2027"), { kind: "preset", id: "natal" }, "escolha de outro ciclo não vale");
+  assert.deepEqual(effectiveWallpaper(usual, chosen, null), usual, "sem tema volta a escolha de sempre");
+});
+
+test("a escolha do período é lida com segurança", () => {
+  assert.equal(parseSeasonWallpaper(null), null);
+  assert.equal(parseSeasonWallpaper("x"), null);
+  assert.equal(parseSeasonWallpaper(JSON.stringify({ cycle: "../x", wallpaper: {} })), null);
+  assert.deepEqual(parseSeasonWallpaper(JSON.stringify({ cycle: "natal-2026", wallpaper: { kind: "preset", id: "liso" } })), { cycle: "natal-2026", wallpaper: { kind: "preset", id: "liso" } });
 });

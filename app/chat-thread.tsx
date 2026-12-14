@@ -473,7 +473,7 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
   // Mensagens que acabaram de sair do campo e ainda estão a caminho do servidor (aparecem na hora, "enviando").
   const [outbox, setOutbox] = useState<{ key: number; body: string; images: number }[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
-  const [wallpaper, setWallpaper] = useChatWallpaper();
+  const [wallpaper, setWallpaper, usualWallpaper] = useChatWallpaper();
   // Chamada de voz/vídeo desta conversa: quem está nela (vem com as mensagens) e a chamada desta aba.
   const [callState, setCallState] = useState<CallState | null>(null);
   const voice = useCall();
@@ -674,7 +674,7 @@ export function Thread({ topicId, people, me, compact, onChanged, onBack, onOpen
       <Phone size={15} /><span><b>Chamada em andamento</b> · {callState.names.slice(0, 3).join(", ")}{callState.count > 3 ? ` e mais ${callState.count - 3}` : ""}</span>
       <button type="button" className="primary-button" onClick={() => void voice.join(topicId, where, false)}>Entrar</button>
     </div>}
-    {pickingWallpaper && <ChatWallpaperPicker wallpaper={wallpaper} onChange={setWallpaper} onClose={() => setPickingWallpaper(false)} upload={(file) => uploadImage(file, "chat")} />}
+    {pickingWallpaper && <ChatWallpaperPicker wallpaper={wallpaper} usual={usualWallpaper} onChange={setWallpaper} onClose={() => setPickingWallpaper(false)} upload={(file) => uploadImage(file, "chat")} />}
     {pinned.length > 0 && <div className="cv-pinbar">
       <button className="cv-pinbar-main" onClick={() => void jumpTo(pinned[0].id)} title="Ir até a mensagem fixada"><Pin size={14} /><span><b>{pinned[0].authorName.split(/\s+/)[0]}:</b> {pinned[0].text || "Imagem"}</span></button>
       {pinned.length > 1 && <button className="cv-pinbar-more" onClick={() => setShowPins((value) => !value)} aria-expanded={showPins}>{pinned.length} fixadas</button>}

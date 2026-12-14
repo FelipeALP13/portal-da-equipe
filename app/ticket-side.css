@@ -1,0 +1,66 @@
+/* Lateral do chamado (ticket-side.tsx). Só tokens: acompanha o claro, o escuro e o tema de Natal. */
+html .task-drawer-side.ticket-side { gap: 12px; padding: 16px; }
+.ticket-side .tk-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.ticket-side .tk-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- Prazos: texto e uma barra com o quanto do prazo já passou ---- */
+.ticket-side .tk-deadline { display: grid; gap: 5px; }
+.ticket-side .tk-deadline + .tk-deadline { padding-top: 10px; border-top: 1px solid var(--border-subtle); }
+.ticket-side .tk-deadline p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; }
+.ticket-side .tk-deadline p span { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 600; }
+.ticket-side .tk-deadline p small { color: var(--text-muted); font-size: var(--fs-xs); }
+.ticket-side .tk-deadline strong { color: var(--text); font-size: var(--fs-lg); line-height: 1.2; }
+.ticket-side .tk-bar { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-sunken); }
+.ticket-side .tk-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.ticket-side .tk-deadline.met strong { color: var(--success-text); }
+.ticket-side .tk-deadline.met .tk-bar i { background: var(--success-text); }
+.ticket-side .tk-deadline.warning strong { color: var(--gold-text); }
+.ticket-side .tk-deadline.warning .tk-bar i { background: var(--gold-text); }
+.ticket-side :is(.tk-deadline.breached, .tk-deadline.late) strong { color: var(--danger-text); }
+.ticket-side :is(.tk-deadline.breached, .tk-deadline.late) .tk-bar i { background: var(--danger-solid); }
+
+/* ---- Status e urgência: todas as opções à vista ---- */
+.ticket-side .tk-status { display: grid; gap: 4px; }
+.ticket-side .tk-status button, .ticket-side .tk-urgency button { display: flex; min-height: 36px; align-items: center; gap: 10px; border: 1px solid transparent; border-radius: var(--radius); color: var(--text-secondary); background: transparent; font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.ticket-side .tk-status button { padding: 0 10px; text-align: left; }
+.ticket-side .tk-status button i { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: var(--tk-ink); }
+.ticket-side .tk-status button svg { margin-left: auto; }
+.ticket-side .tk-status button:hover:not(:disabled):not(.on), .ticket-side .tk-urgency button:hover:not(:disabled):not(.on) { background: var(--surface-alt); border-color: var(--border); }
+.ticket-side .tk-status button.open { --tk-ink: var(--brand-text); --tk-soft: var(--brand-soft); }
+.ticket-side .tk-status button.in_progress { --tk-ink: var(--gold-text); --tk-soft: var(--warning-soft); }
+.ticket-side .tk-status button.waiting { --tk-ink: var(--purple-text); --tk-soft: var(--purple-soft); }
+.ticket-side .tk-status button.resolved { --tk-ink: var(--success-text); --tk-soft: var(--success-soft); }
+.ticket-side .tk-status button.canceled { --tk-ink: var(--text-muted); --tk-soft: var(--surface-sunken); }
+.ticket-side .tk-status button.on { border-color: color-mix(in srgb, var(--tk-ink) 45%, transparent); color: var(--tk-ink); background: var(--tk-soft); font-weight: 700; cursor: default; }
+
+.ticket-side .tk-urgency { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px; }
+.ticket-side .tk-urgency button { justify-content: center; padding: 0 6px; border-color: var(--border); }
+.ticket-side .tk-urgency button.on { font-weight: 700; cursor: default; }
+.ticket-side .tk-urgency button.low.on { border-color: var(--border-strong); color: var(--text); background: var(--surface-alt); }
+.ticket-side .tk-urgency button.normal.on { border-color: var(--border-strong); color: var(--text); background: var(--surface-sunken); }
+.ticket-side .tk-urgency button.high.on { border-color: var(--danger-text); color: var(--danger-text); background: var(--danger-muted); }
+.ticket-side .tk-urgency button.critical.on { border-color: var(--danger-solid); color: #fff; background: var(--danger-solid); }
+.ticket-side :is(.tk-status, .tk-urgency) button:disabled:not(.on) { opacity: .5; cursor: default; }
+.ticket-side :is(.tk-status, .tk-urgency, .tk-field) :is(button, select):focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ---- Listas: responsável, time e tipo ---- */
+.ticket-side .tk-field { display: grid; gap: 5px; }
+.ticket-side .tk-field > span:first-child { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 600; }
+.ticket-side .tk-person { display: flex; align-items: center; gap: 10px; }
+.ticket-side .tk-person select { flex: 1; }
+.ticket-side .tk-field select { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background-color: var(--surface-alt); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.ticket-side .tk-field select:hover:not(:disabled) { border-color: var(--border-strong); }
+.ticket-side .tk-field select:disabled { color: var(--text-secondary); opacity: 1; cursor: default; }
+.ticket-side .tk-locked { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: var(--fs-xs); }
+
+/* Onde o navegador permite (Chrome e Edge novos), a lista aberta também segue o Portal; nos demais, fica a do aparelho. */
+@supports (appearance: base-select) {
+  .ticket-side .tk-field select, .ticket-side .tk-field select::picker(select) { appearance: base-select; }
+  .ticket-side .tk-field select { display: flex; align-items: center; justify-content: space-between; }
+  .ticket-side .tk-field select::picker-icon { color: var(--text-muted); font-size: 9px; }
+  .ticket-side .tk-field select::picker(select) { max-height: 280px; margin-block: 4px; padding: 6px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); background: var(--surface); box-shadow: var(--shadow-lg); }
+  .ticket-side .tk-field select option { display: flex; min-height: 36px; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-sm); }
+  .ticket-side .tk-field select option:hover, .ticket-side .tk-field select option:focus-visible { background: var(--brand-soft); outline: none; }
+  .ticket-side .tk-field select option:checked { color: var(--brand-text); background: var(--brand-soft); font-weight: 700; }
+}
+@media (prefers-reduced-motion: reduce) { .ticket-side button { transition: none; } }

@@ -17,16 +17,29 @@ export type WallpaperPreset = (typeof wallpaperPresets)[number]["id"];
 /** Fundos que só aparecem para escolher durante o Natal. Quem já escolheu continua com ele salvo; fora do período ele se mostra como o Padrão. */
 export const SEASONAL_WALLPAPERS: readonly WallpaperPreset[] = ["natal"];
 
-/** Fundos da janela de escolha. No período do tema o Natal é o padrão: vem primeiro e ocupa o lugar do "Padrão". Fora dele, o Natal não aparece. */
-export function pickerPresets(seasonOn: boolean) {
-  if (!seasonOn) return wallpaperPresets.filter((preset) => !SEASONAL_WALLPAPERS.includes(preset.id));
-  return wallpaperPresets.filter((preset) => preset.id !== "listras").sort((a, b) => Number(b.id === "natal") - Number(a.id === "natal"));
+/**
+ * O tema de Natal tem o fundo dele: no período, todo mundo vê o Natal, mesmo quem tinha outro fundo ou foto.
+ * O que a pessoa escolher durante o período fica guardado à parte, só para aquele ciclo; a escolha de sempre
+ * não é apagada e volta quando o tema acaba (ou quando a pessoa volta ao visual padrão).
+ */
+export const CHAT_WALLPAPER_SEASON_KEY = "portal.chat.wallpaper.season";
+export type SeasonWallpaper = { cycle: string; wallpaper: ChatWallpaper };
+const SEASON_DEFAULT: ChatWallpaper = { kind: "preset", id: "natal" };
+
+/** Fundo que aparece na conversa. `cycle` é o ciclo do tema que está ligado para a pessoa (null = sem tema). */
+export function effectiveWallpaper(usual: ChatWallpaper, season: SeasonWallpaper | null, cycle: string | null): ChatWallpaper {
+  if (!cycle) return usual;
+  return season?.cycle === cycle ? season.wallpaper : SEASON_DEFAULT;
 }
 
-/** O fundo pronto `id` é o que está valendo? No período, quem está no "Padrão" está vendo o Natal. */
-export function isPresetOn(wallpaper: ChatWallpaper, id: WallpaperPreset, seasonOn: boolean) {
-  if (wallpaper.kind !== "preset") return false;
-  return (seasonOn && wallpaper.id === "listras" ? "natal" : wallpaper.id) === id;
+/** Lê a escolha do período; qualquer coisa estranha conta como "não escolheu". */
+export function parseSeasonWallpaper(raw: string | null | undefined): SeasonWallpaper | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof value.cycle !== "string" || !/^[a-z]+-\d{4}$/.test(value.cycle)) return null;
+    return { cycle: value.cycle, wallpaper: parseWallpaper(JSON.stringify(value.wallpaper ?? null)) };
+  } catch { return null; }
 }
 
 /** Quanto a cor do chat cobre a foto (em %): mais alto = foto mais suave e texto mais fácil de ler. */

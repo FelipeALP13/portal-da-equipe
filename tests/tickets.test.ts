@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, requesterCanSetStatus, slaStatus, ticketCode } from "../app/tickets.ts";
+import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, requesterCanSetStatus, slaProgress, slaStatus, ticketCode } from "../app/tickets.ts";
 
 test("descreve o histórico do chamado", () => {
   assert.equal(describeTicketEvent("status", "waiting"), "mudou o status para Aguardando");
@@ -68,4 +68,13 @@ test("prazo de solução por urgência", async () => {
   assert.equal(resolutionStatus({ ...base, status: "resolved", resolvedAt: "2026-11-10T21:00:00.000Z" })?.state, "late");
   assert.equal(resolutionStatus({ ...base, status: "canceled" }), null);
   assert.equal(isTicketLate({ ...base, status: "resolved", resolvedAt: "2026-11-12T00:00:00.000Z" }, new Date("2026-11-13T00:00:00.000Z")), false);
+});
+
+test("barra do prazo: quanto do tempo já passou, sem sair de 0 a 100", () => {
+  assert.equal(slaProgress({ state: "ok", minutesLeft: 75 }, 100), 25);
+  assert.equal(slaProgress({ state: "warning", minutesLeft: 10 }, 100), 90);
+  assert.equal(slaProgress({ state: "breached", minutesLeft: -60 }, 100), 100);
+  assert.equal(slaProgress({ state: "ok", minutesLeft: 130 }, 100), 0);
+  assert.equal(slaProgress({ state: "met", minutesLeft: 0 }, 100), 100);
+  assert.equal(slaProgress({ state: "late", minutesLeft: 0 }, 100), 100);
 });

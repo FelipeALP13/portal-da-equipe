@@ -13,6 +13,10 @@ Como registrar (para quem altera o Portal):
 - Correções internas que não mudam nada para quem usa não entram.
 -->
 
+## 2026-12-14
+
+- **Chamado aberto, lateral nova**: os prazos ficam no alto, com uma barra do tempo que já passou, e o **Status** e a **Urgência** aparecem todos à vista para mudar com um clique ([Chamados](05-chamados.md)).
+
 ## 2026-12-11
 
 - **Tema de Natal**: de 29 de novembro a 10 de janeiro o Portal veste um tema de Natal inspirado em um painel de festas: fundo creme, menu verde-pinheiro com flocos, títulos em serifa, cartões vermelho e verde na Visão geral, a tela de entrada também decorada, um tema só (sem versão clara e escura) com letras conferidas para leitura, enfeites no Calendário (24/12, 25/12, 31/12, 01/01, 06/01 e 10/01), o fundo **Natal** já como padrão no chat, um aviso de recesso na Escala (18/12 a 03/01, volta em 04/01, suporte de plantão) e boas festas no sino em 24/12 e 31/12. Ele muda sozinho do Advento para o Tempo do Natal, dá para voltar ao visual padrão pela foto no topo (**Tema**) e ele some em 11 de janeiro ([Tema de Natal](02-visao-geral.md#tema-de-natal)).

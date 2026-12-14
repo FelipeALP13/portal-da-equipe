@@ -37,9 +37,10 @@ import List from "lucide-react/icons/list";
 import MessageSquareText from "lucide-react/icons/message-square-text";
 import Pencil from "lucide-react/icons/pencil";
 import { SegmentedControl } from "./task-shared";
+import { TicketSide } from "./ticket-side";
 import SlidersHorizontal from "lucide-react/icons/sliders-horizontal";
 import { fillReply, onTicketBoard, REPLY_FIELDS, repliesFor, TICKET_BOARD_STATUSES, type TicketBoardStatus } from "./team-tools";
-import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionHoursOf, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
+import { canHandleTicket, compareTickets, describeTicketEvent, formatMinutes, isActiveTicket, isTicketLate, parseStoredDate, resolutionStatus, slaStatus, ticketCode, ticketJourney, ticketStatuses, ticketStatusLabels, ticketUrgencies, ticketUrgencyLabels, type SlaState, type TicketEventKind, type TicketStatus, type TicketType, type TicketUrgency } from "./tickets";
 import { DEFAULT_TYPE_RULES, selectableTypes, typeLabels, type TypeRule } from "./ticket-types";
 import { askConfirm } from "./confirm-dialog";
 import { useBoard } from "./use-board";
@@ -480,8 +481,6 @@ function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, on
   const handler = canHandleTicket(me, ticket.teamId);
   const isRequester = ticket.requesterId === me.id;
   const team = ticket.teamId ? data.teams.find((entry) => entry.id === ticket.teamId) : null;
-  const sla = slaStatus(ticket);
-  const solve = resolutionStatus(ticket);
   const fromJira = ticket.source === "jira";
   const [toClient, setToClient] = useState(false);
   const [repliesOpen, setRepliesOpen] = useState(false);
@@ -613,20 +612,7 @@ function TicketDrawer({ ticket, data, onOpenTicket, onManageReplies, onClose, on
             <button className="primary-button" disabled={busy || !comment.trim()}><Send size={14} /> {fromJira && toClient ? "Enviar ao cliente" : "Comentar"}</button>
           </form>}
         </div>
-        <div className="task-drawer-side ticket-side">
-          <label className="task-prop"><span>Status</span><span className="task-prop-control"><select disabled={!handler} value={ticket.status} onChange={(event) => void onUpdate({ status: event.target.value })}>{ticketStatuses.map((value) => <option key={value} value={value}>{ticketStatusLabels[value]}</option>)}</select></span></label>
-          <label className="task-prop"><span>Responsável</span><span className="task-prop-control"><Avatar member={ticket.assigneeId ? data.members.find((person) => person.id === ticket.assigneeId) : null} size={18} /><select disabled={!handler} value={ticket.assigneeId ?? ""} onChange={(event) => void onUpdate({ assigneeId: event.target.value ? Number(event.target.value) : null })}><option value="">Ninguém ainda</option>{data.members.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></span></label>
-          <label className="task-prop"><span>Urgência</span><span className="task-prop-control"><select disabled={!handler} value={ticket.urgency} onChange={(event) => void onUpdate({ urgency: event.target.value })}>{ticketUrgencies.map((value) => <option key={value} value={value}>{ticketUrgencyLabels[value]}</option>)}</select></span></label>
-          <label className="task-prop"><span>Tipo</span><span className="task-prop-control"><select disabled={!handler} value={ticket.type} onChange={(event) => void onUpdate({ type: event.target.value })}>{selectableTypes(data.types ?? DEFAULT_TYPE_RULES, ticket.type).map((rule) => <option key={rule.key} value={rule.key}>{rule.label}</option>)}</select></span></label>
-          {data.teams.length > 0 && <label className="task-prop"><span>Time responsável</span><span className="task-prop-control"><select disabled={!handler} value={ticket.teamId ?? ""} onChange={(event) => void onUpdate({ teamId: event.target.value ? Number(event.target.value) : null })}><option value="">Sem time</option>{data.teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></span></label>}
-          <div className="ticket-sla">
-            <span>Primeira resposta</span>
-            <strong className={sla.state}>{sla.state === "met" ? "Respondido no prazo" : sla.state === "late" ? "Respondido fora do prazo" : !isActiveTicket(ticket.status) ? "Sem resposta registrada" : sla.state === "breached" ? `Atrasada em ${formatMinutes(-sla.minutesLeft)}` : `Faltam ${formatMinutes(sla.minutesLeft)}`}</strong>
-            <span>Solução (até {formatMinutes(resolutionHoursOf(ticket) * 60)})</span>
-            <strong className={solve?.state ?? "met"}>{!solve ? "Cancelado" : solve.state === "met" ? "Resolvido no prazo" : solve.state === "late" ? "Resolvido fora do prazo" : solve.state === "breached" ? `Atrasada em ${formatMinutes(-solve.minutesLeft)}` : `Faltam ${formatMinutes(solve.minutesLeft)}`}</strong>
-            {!handler && <small>Só o time {team?.name ?? "responsável"} altera estes campos.</small>}
-          </div>
-        </div>
+        <TicketSide ticket={ticket} members={data.members} teams={data.teams} types={data.types} handler={Boolean(handler)} onUpdate={onUpdate} />
       </div>
     </aside>
   </div>;

@@ -57,6 +57,12 @@ export function slaStatus(ticket: SlaHours & { createdAt: string; firstResponseA
   return { state, minutesLeft };
 }
 
+/** Quanto do prazo já passou, de 0 a 100, para a barra da lateral. Com a etapa cumprida (no prazo ou não), a barra fica cheia. */
+export function slaProgress(status: { state: SlaState; minutesLeft: number }, limitMinutes: number) {
+  if (status.state === "met" || status.state === "late") return 100;
+  return Math.min(100, Math.max(0, Math.round(((limitMinutes - status.minutesLeft) / limitMinutes) * 100)));
+}
+
 /** Prazo de solução, em horas corridas, por urgência: Crítica 8 h, Alta 2 dias, Normal 5 dias, Baixa 10 dias. */
 export const resolutionHours: Record<TicketUrgency, number> = { critical: 8, high: 48, normal: 120, low: 240 };
 
