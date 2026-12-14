@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, SEASONAL_WALLPAPERS, clampVeil, isChatPhotoUrl, parseWallpaper, wallpaperPresets, wallpaperStyle } from "../app/chat-wallpaper.ts";
+import { DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, SEASONAL_WALLPAPERS, clampVeil, isChatPhotoUrl, isPresetOn, pickerPresets, parseWallpaper, wallpaperPresets, wallpaperStyle } from "../app/chat-wallpaper.ts";
 
 const photo = "/api/media?key=media%2Fchat%2F1b2c3d4e-aaaa-bbbb-cccc-1234567890ab.jpg";
 
@@ -35,4 +35,14 @@ test("fundo sazonal existe na lista e não tem estilo próprio de foto", () => {
   assert.deepEqual([...SEASONAL_WALLPAPERS], ["natal"]);
   assert.ok(wallpaperPresets.some((preset) => preset.id === "natal" && preset.label === "Natal"));
   assert.equal(wallpaperStyle({ kind: "preset", id: "natal" }), undefined);
+});
+
+test("no período o Natal é o padrão; quem escolheu outro fundo continua com ele", () => {
+  assert.deepEqual(pickerPresets(true).map((preset) => preset.id), ["natal", "liso", "pontos", "traco", "degrade"]);
+  assert.deepEqual(pickerPresets(false).map((preset) => preset.id), ["listras", "liso", "pontos", "traco", "degrade"]);
+  assert.ok(isPresetOn(DEFAULT_WALLPAPER, "natal", true));
+  assert.ok(isPresetOn(DEFAULT_WALLPAPER, "listras", false));
+  assert.ok(isPresetOn({ kind: "preset", id: "pontos" }, "pontos", true));
+  assert.ok(!isPresetOn({ kind: "preset", id: "pontos" }, "natal", true));
+  assert.ok(!isPresetOn({ kind: "photo", url: photo, veil: 70 }, "natal", true));
 });

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import ImagePlus from "lucide-react/icons/image-plus";
 import X from "lucide-react/icons/x";
 import { useSeason } from "./use-season";
-import { CHAT_WALLPAPER_EVENT, CHAT_WALLPAPER_KEY, DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, PHOTO_VEIL_MAX, PHOTO_VEIL_MIN, clampVeil, parseWallpaper, SEASONAL_WALLPAPERS, wallpaperPresets, wallpaperStyle, type ChatWallpaper } from "./chat-wallpaper";
+import { CHAT_WALLPAPER_EVENT, CHAT_WALLPAPER_KEY, DEFAULT_WALLPAPER, PHOTO_VEIL_DEFAULT, PHOTO_VEIL_MAX, PHOTO_VEIL_MIN, clampVeil, parseWallpaper, isPresetOn, pickerPresets, wallpaperStyle, type ChatWallpaper } from "./chat-wallpaper";
 
 function readStored() { try { return parseWallpaper(window.localStorage.getItem(CHAT_WALLPAPER_KEY)); } catch { return parseWallpaper(null); } }
 
@@ -77,7 +77,7 @@ export function ChatWallpaperPicker({ wallpaper, onChange, onClose, upload }: { 
     <div className="modal-head"><div><h2>Fundo das conversas</h2><p>Vale para todos os canais e conversas, só para você, em qualquer computador ou celular.</p></div><button type="button" onClick={onClose} aria-label="Fechar"><X /></button></div>
     <div className="chat-wallpaper-body">
     <div className="chat-wallpaper-grid" role="group" aria-label="Fundos prontos">
-      {wallpaperPresets.filter((preset) => season.enabled || !SEASONAL_WALLPAPERS.includes(preset.id)).map((preset) => { const on = wallpaper.kind === "preset" && wallpaper.id === preset.id; return <button key={preset.id} type="button" className={on ? "active" : ""} aria-pressed={on} onClick={() => onChange({ kind: "preset", id: preset.id })}>
+      {pickerPresets(season.enabled).map((preset) => { const on = isPresetOn(wallpaper, preset.id, season.enabled); return <button key={preset.id} type="button" className={on ? "active" : ""} aria-pressed={on} onClick={() => onChange({ kind: "preset", id: preset.id })}>
         <span className="chat-wallpaper-swatch cv-posts" data-wallpaper={preset.id} aria-hidden="true" />{preset.label}
       </button>; })}
       <button type="button" className={photo ? "active" : ""} aria-pressed={Boolean(photo)} disabled={busy} onClick={() => fileRef.current?.click()}>

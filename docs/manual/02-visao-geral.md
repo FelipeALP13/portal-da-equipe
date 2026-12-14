@@ -105,7 +105,7 @@ O que muda na tela:
 - **Visão geral**: o cartão **Seu foco** em vermelho, o cartão **Chamados** em verde-pinheiro e o cabeçalho com a cena de Natal (em telas largas).
 - **Demais telas**: fundo creme, cartões em creme e destaques em verde-pinheiro. O título de cada tela ganha uma estrelinha.
 - **Calendário**: um enfeite discreto no canto de **24/12** (Véspera de Natal), **25/12** (Natal), **31/12** (Véspera de Ano Novo), **01/01** (Ano Novo), **06/01** (Dia de Reis) e **10/01** (último dia do Tempo do Natal). Os compromissos continuam aparecendo normalmente.
-- **Chat**: cores em creme e verde, e o fundo **Natal** em **Fundo das conversas** (veja [Fundo das conversas](09-chat.md#fundo-das-conversas)).
+- **Chat**: cores em creme e verde, e o fundo **Natal**, que já vem como padrão das conversas, em **Fundo das conversas** (veja [Fundo das conversas](09-chat.md#fundo-das-conversas)).
 - **Mural da equipe**: o texto convida a agradecer quem ajudou você no ano. Use **Elogiar colega**.
 - **Escala**: de 18/12 a 03/01 (recesso da equipe) aparece um aviso: voltamos em 04/01 e o suporte fica de plantão para quem precisar. Esse aviso aparece mesmo para quem voltou ao visual padrão.
 - **Sino**: em 24/12 e em 31/12 você recebe um aviso de boas festas do Portal, uma vez em cada data.

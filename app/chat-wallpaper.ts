@@ -17,6 +17,18 @@ export type WallpaperPreset = (typeof wallpaperPresets)[number]["id"];
 /** Fundos que só aparecem para escolher durante o Natal. Quem já escolheu continua com ele salvo; fora do período ele se mostra como o Padrão. */
 export const SEASONAL_WALLPAPERS: readonly WallpaperPreset[] = ["natal"];
 
+/** Fundos da janela de escolha. No período do tema o Natal é o padrão: vem primeiro e ocupa o lugar do "Padrão". Fora dele, o Natal não aparece. */
+export function pickerPresets(seasonOn: boolean) {
+  if (!seasonOn) return wallpaperPresets.filter((preset) => !SEASONAL_WALLPAPERS.includes(preset.id));
+  return wallpaperPresets.filter((preset) => preset.id !== "listras").sort((a, b) => Number(b.id === "natal") - Number(a.id === "natal"));
+}
+
+/** O fundo pronto `id` é o que está valendo? No período, quem está no "Padrão" está vendo o Natal. */
+export function isPresetOn(wallpaper: ChatWallpaper, id: WallpaperPreset, seasonOn: boolean) {
+  if (wallpaper.kind !== "preset") return false;
+  return (seasonOn && wallpaper.id === "listras" ? "natal" : wallpaper.id) === id;
+}
+
 /** Quanto a cor do chat cobre a foto (em %): mais alto = foto mais suave e texto mais fácil de ler. */
 export const PHOTO_VEIL_MIN = 50;
 export const PHOTO_VEIL_MAX = 90;
