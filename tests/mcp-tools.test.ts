@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { buildTools, DUPLICATE_WINDOW_MS, type CallFn, type ToolContext } from "../app/mcp-tool-defs.ts";
 import { taskCategories } from "../app/tasks.ts";
 import { DEFAULT_TYPE_RULES } from "../app/ticket-types.ts";
-import { DEDUPE_WINDOW_MS, ticketRequestKey } from "../app/ticket-dedupe.ts";
+import { DEDUPE_WINDOW_MS, holdsRequest, ticketRequestKey } from "../app/ticket-dedupe.ts";
 
 type Json = Record<string, unknown>;
 type Ticket = Json & { id: number };
@@ -52,11 +52,11 @@ function portal(options: { me?: Json; viewer?: boolean; failAssign?: boolean; pe
       if (payload?.action === "createTicket") {
         let key: string | null = null;
         if (payload.dedupe === true) {
-          // Como a rota: libera a chave de chamado fora de "Aberto" ou velho, e quem chegar com a chave presa recebe o chamado que a segura.
+          // Como a rota: libera a chave de chamado encerrado ou velho, e quem chegar com a chave presa recebe o chamado que a segura.
           key = await ticketRequestKey({ requesterId: ME.id, teamId: payload.teamId as number, title: String(payload.title), description: String(payload.description), type: String(payload.type), urgency: String(payload.urgency), client: String(payload.client) });
           const holderId = state.keys.get(key);
           const holder = state.tickets.find((entry) => entry.id === holderId);
-          if (holder && holder.status === "open" && Date.now() - Date.parse(String(holder.createdAt)) < DEDUPE_WINDOW_MS) return { ticket: JSON.parse(JSON.stringify(holder)), existing: true } as T;
+          if (holder && holdsRequest(String(holder.status)) && Date.now() - Date.parse(String(holder.createdAt)) < DEDUPE_WINDOW_MS) return { ticket: JSON.parse(JSON.stringify(holder)), existing: true } as T;
           state.keys.delete(key);
         }
         const ticket: Ticket = { id: state.nextTicket++, title: payload.title, description: payload.description, status: "open", urgency: payload.urgency, type: payload.type, client: payload.client, teamId: payload.teamId, requesterId: 1, requesterName: ME.name, assigneeId: null, createdAt: new Date().toISOString(), commentCount: 0, source: "portal", externalKey: null };
@@ -400,14 +400,18 @@ for (const status of ["resolved", "canceled"]) {
   });
 }
 
-test("MCP recuperação 5b: chamado em atendimento ou aguardando também não é recuperado nem alterado", async () => {
+test("MCP recuperação 5b: chamado em atendimento ou aguardando é reaproveitado, sem alterar nada nele", async () => {
   for (const status of ["in_progress", "waiting"]) {
     const p = portal();
     p.state.tickets.push(sample({ status }));
-    await p.run("abrir_chamado", ask({ responsavel: "Carlos Lima" }));
+    const result = await p.run("abrir_chamado", ask({ responsavel: "Carlos Lima" })) as Json;
+    assert.equal(p.posts("/api/tickets").length, 0);
+    assert.equal(p.state.tickets.length, 1);
     assert.equal(p.state.tickets[0].assigneeId, null);
     assert.equal(p.state.tickets[0].status, status);
-    assert.equal(p.state.tickets.length, 2);
+    assert.equal(result.recuperado, true);
+    assert.match(String(result.aviso), /CH-1.*Nada foi alterado e não abri outro/);
+    assert.match(String(result.atribuicao), /Não alterada: o chamado está sem responsável/);
   }
 });
 

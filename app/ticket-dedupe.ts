@@ -32,6 +32,10 @@ export async function ticketRequestKey(fields: RequestFields): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Situações em que o chamado ainda "segura" o pedido: repetido dentro da janela, devolve o mesmo. Resolvido e cancelado, não. */
+export const DEDUPE_STATUSES = ["open", "in_progress", "waiting"] as const;
+export const holdsRequest = (status: string) => (DEDUPE_STATUSES as readonly string[]).includes(status);
+
 /** Chamados criados antes deste instante já não seguram a chave. */
 export function dedupeCutoff(now: number): string {
   return new Date(now - DEDUPE_WINDOW_MS).toISOString();

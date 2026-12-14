@@ -8,6 +8,7 @@
 //  - CHAMADO (CH-número): pedido a um time. Tem urgência, tipo e time responsável; nasce sem responsável e quem atende assume.
 import { taskCategories, taskStatusLabels, taskStatuses, taskPriorityLabels, type TaskPriority } from "./tasks.ts";
 import { canHandleTicket, ticketCode, ticketStatusLabels, ticketStatuses, ticketUrgencies, ticketUrgencyLabels } from "./tickets.ts";
+import { holdsRequest } from "./ticket-dedupe.ts";
 import { selectableTypes, typeLabels, type TypeRule } from "./ticket-types.ts";
 import { CLIENT, dayInput, demandId, findTicket, isNoneWord, PERSON, plainName, resolveCategory, resolveList, resolveOptionalRef, resolveRef, statusWords, TEAM, typeWords, urgencyWords, word } from "./mcp-input.ts";
 
@@ -344,8 +345,8 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
         + "Por regra do Portal o chamado nasce SEM responsável e quem atende assume; se você informar responsavel (nome, id, 'eu'), ele é atribuído logo depois de abrir, "
         + "mas só quem pode alterar o chamado consegue: administrador ou integrante do time escolhido (Somente leitura nunca). Sem essa permissão, nada é aberto e a resposta explica. "
         + "'ninguem' (ou omitir) deixa na fila do time. Se o chamado abrir e a atribuição falhar, a resposta diz CRIADO SEM ATRIBUIÇÃO: não abra outro, use atualizar_chamado. "
-        + "Nova tentativa do MESMO pedido (mesmo solicitante, título, time, descrição, tipo, urgência e cliente, em até 10 minutos) reaproveita o chamado só se ele ainda estiver Aberto e sem responsável (ou já com o responsável pedido); "
-        + "nunca troca o responsável de outra pessoa nem altera chamado resolvido, cancelado ou em atendimento (nesses casos avisa). "
+        + "Nova tentativa do MESMO pedido (mesmo solicitante, título, time, descrição, tipo, urgência e cliente, em até 10 minutos) reaproveita o chamado enquanto ele estiver Aberto, Em atendimento ou Aguardando; "
+        + "nunca troca o responsável de outra pessoa nem altera chamado em atendimento ou aguardando (só devolve e avisa); resolvido ou cancelado não é reaproveitado (abre um novo e avisa). "
         + "Duas chamadas iguais feitas ao mesmo tempo também não abrem dois chamados: o servidor deixa só um e a outra recebe o mesmo. "
         + "ATENÇÃO: qualquer diferença nesses campos (ou passar de 10 minutos) abre outro chamado, e um chamado aberto à mão na tela não é reconhecido.",
       inputSchema: { type: "object", properties: {
@@ -372,12 +373,13 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
           }
         }
         const wanted = { requesterId: ctx.member.id, teamId: team.id, title, description: str(args.descricao, 5000), type, urgency, client: str(args.cliente, 80) };
-        // Nova tentativa do MESMO pedido: só um chamado ABERTO, do mesmo solicitante e com os mesmos dados, dentro da janela, pode ser reaproveitado.
-        // Nada é trocado em silêncio: outro responsável, chamado encerrado ou em atendimento nunca são alterados.
+        // Nova tentativa do MESMO pedido: um chamado ativo (Aberto, Em atendimento ou Aguardando), do mesmo solicitante e com os mesmos
+        // dados, dentro da janela, é reaproveitado. Nada é trocado em silêncio: outro responsável e chamado já em andamento nunca são alterados.
         const now = Date.now();
         const same = data.tickets.filter((candidate) => sameRequest(candidate, wanted) && inRecoveryWindow(candidate, now));
         const open = same.filter((candidate) => candidate.status === "open").sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
-        const others = same.filter((candidate) => candidate.status !== "open");
+        const others = same.filter((candidate) => !holdsRequest(candidate.status));
+        const ongoing = same.filter((candidate) => candidate.status !== "open" && holdsRequest(candidate.status)).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
         const holder = (candidate: TicketRow) => data.members.find((person) => person.id === candidate.assigneeId)?.name ?? `a pessoa de id ${candidate.assigneeId}`;
         if (open && open.assigneeId !== null && !(assignee && open.assigneeId === assignee.id)) {
           // Já tem outro responsável: não muda nada e não abre outro.
@@ -387,6 +389,13 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
             ...(assignee ? { atribuicao: `Não alterada: o responsável atual é ${holder(open)}.` } : {}),
           };
         }
+        // Já em andamento: devolve o mesmo chamado, sem tocar em nada (nem atribuir).
+        const untouched = (ticket: TicketRow) => ({
+          aberto: ticketCode(ticket.id), ...ticketSummary(ticket, data), recuperado: true,
+          aviso: `Este pedido já foi registrado como ${ticketCode(ticket.id)} há poucos minutos e está em "${ticketStatusLabels[ticket.status] ?? ticket.status}". Nada foi alterado e não abri outro chamado.`,
+          ...(assignee ? { atribuicao: ticket.assigneeId === assignee.id ? `${assignee.name} já era o responsável; nada foi alterado.` : ticket.assigneeId === null ? "Não alterada: o chamado está sem responsável. Use atualizar_chamado se quiser atribuir." : `Não alterada: o responsável atual é ${holder(ticket)}.` } : {}),
+        });
+        if (!open && ongoing) return untouched(ongoing);
         let recovered = Boolean(open);
         // Guardado antes de qualquer alteração: é o que vale para a mensagem final.
         let alreadyHadAssignee = Boolean(open && assignee && open.assigneeId === assignee.id);
@@ -401,6 +410,8 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
           });
           ticket = created.ticket;
           if (created.existing) {
+            // A trava devolveu um chamado que já saiu de "Aberto": não se mexe nele.
+            if (ticket.status !== "open") return untouched(ticket);
             recovered = true;
             if (ticket.assigneeId !== null && !(assignee && ticket.assigneeId === assignee.id)) {
               return {
@@ -425,7 +436,7 @@ export function buildTools({ call }: { call: CallFn }): Tool[] {
           aberto: ticketCode(ticket.id), ...ticketSummary(ticket, data),
           ...(assignee ? { atribuicao: assigned ? (alreadyHadAssignee ? `${assigned} já era o responsável; nada foi alterado.` : `Atribuído a ${assigned}.`) : "" } : {}),
           ...(recovered ? { recuperado: true, aviso: `Este pedido já tinha sido registrado como ${ticketCode(ticket.id)} há poucos minutos (aberto, com os mesmos dados); não abri outro.` } : {}),
-          ...(!recovered && others.length ? { aviso: `Já havia ${others.map((other) => `${ticketCode(other.id)} (${ticketStatusLabels[other.status] ?? other.status})`).join(", ")} com os mesmos dados, mas fora de "Aberto"; ele não foi alterado e este é um chamado novo.` } : {}),
+          ...(!recovered && others.length ? { aviso: `Já havia ${others.map((other) => `${ticketCode(other.id)} (${ticketStatusLabels[other.status] ?? other.status})`).join(", ")} com os mesmos dados, mas já encerrado; ele não foi alterado e este é um chamado novo.` } : {}),
         };
       },
     },

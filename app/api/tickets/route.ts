@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lt, min, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, min, or, sql, notInArray } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { jiraConnections, clients, jiraProjects, members, notifications, taskEvents, taskPeople, tasks, teamMembers, teams, ticketEvents, ticketReplies, tickets } from "../../../db/schema";
 import { getSessionMember, type SessionMember } from "../../auth-session";
@@ -15,7 +15,7 @@ import { MAX_REPLY_BODY, MAX_REPLY_TITLE } from "../../team-tools";
 import { hoursFor } from "../../ticket-rules";
 import { loadSlaRules, loadTypeRules } from "../../ticket-rules-store";
 import { canUseType, DEFAULT_TYPE } from "../../ticket-types";
-import { dedupeCutoff, ticketRequestKey } from "../../ticket-dedupe";
+import { DEDUPE_STATUSES, dedupeCutoff, ticketRequestKey } from "../../ticket-dedupe";
 
 type Db = ReturnType<typeof getDb>;
 type EventKind = (typeof ticketEvents.$inferInsert)["kind"];
@@ -162,8 +162,8 @@ export async function POST(request: Request) {
       // A chave é calculada aqui, no servidor, a partir dos dados já limpos; o cliente nunca escolhe a chave.
       const requestKey = body.dedupe === true ? await ticketRequestKey({ requesterId: member.id, teamId, title, description, type: wantedType, urgency, client }) : null;
       if (requestKey) {
-        // Libera a chave de um chamado que já não segura o pedido: fora de "Aberto" ou criado há mais de 10 minutos.
-        await db.update(tickets).set({ requestKey: null }).where(and(eq(tickets.requestKey, requestKey), or(ne(tickets.status, "open"), lt(tickets.createdAt, dedupeCutoff(Date.now())))));
+        // Libera a chave de um chamado que já não segura o pedido: resolvido, cancelado ou criado há mais de 10 minutos.
+        await db.update(tickets).set({ requestKey: null }).where(and(eq(tickets.requestKey, requestKey), or(notInArray(tickets.status, [...DEDUPE_STATUSES]), lt(tickets.createdAt, dedupeCutoff(Date.now())))));
       }
       const [ticket] = await db.insert(tickets).values({
         title,
@@ -180,7 +180,7 @@ export async function POST(request: Request) {
         updatedAt: now,
       }).onConflictDoNothing({ target: tickets.requestKey }).returning();
       if (!ticket) {
-        // A chave já está com um chamado aberto: é o mesmo pedido, feito antes ou neste instante. Devolve esse chamado, sem criar outro.
+        // A chave já está com um chamado ativo: é o mesmo pedido, feito antes ou neste instante. Devolve esse chamado, sem criar outro.
         const [existing] = await db.select().from(tickets).where(eq(tickets.requestKey, requestKey!)).limit(1);
         if (!existing) return json({ error: "Outro pedido igual estava sendo registrado. Tente de novo em instantes." }, 409);
         return json({ ticket: { ...existing, requestKey: undefined, surveyToken: undefined }, existing: true });

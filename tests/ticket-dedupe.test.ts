@@ -53,7 +53,7 @@ function makeDb() {
   return raw;
 }
 // Os mesmos dois comandos que a rota dá (liberar a chave de quem já não a segura; inserir sem estourar em caso de conflito).
-const release = (raw: DatabaseSync, key: string, cutoff: string) => raw.prepare("UPDATE tickets SET request_key = NULL WHERE request_key = ? AND (status <> 'open' OR created_at < ?)").run(key, cutoff);
+const release = (raw: DatabaseSync, key: string, cutoff: string) => raw.prepare("UPDATE tickets SET request_key = NULL WHERE request_key = ? AND (status NOT IN ('open', 'in_progress', 'waiting') OR created_at < ?)").run(key, cutoff);
 const claim = (raw: DatabaseSync, key: string | null, at: string) => raw.prepare("INSERT INTO tickets (title, created_at, request_key) VALUES ('x', ?, ?) ON CONFLICT (request_key) DO NOTHING RETURNING id").all(at, key);
 const rows = (raw: DatabaseSync) => Number((raw.prepare("SELECT count(*) AS n FROM tickets").get() as { n: number }).n);
 
@@ -105,4 +105,15 @@ test("migração 0054 é aditiva: só uma coluna e um índice único", () => {
   assert.match(statements[0], /^ALTER TABLE `tickets` ADD `request_key` text;?$/);
   assert.match(statements[1], /^CREATE UNIQUE INDEX `tickets_request_key_unique` ON `tickets` \(`request_key`\);?$/);
   assert.equal(/DROP|DELETE|UPDATE/i.test(statements.join(" ")), false);
+});
+
+test("banco: chamado em atendimento ou aguardando continua segurando a chave dentro da janela", () => {
+  for (const status of ["in_progress", "waiting"]) {
+    const raw = makeDb();
+    const at = "2026-12-11T12:00:00.000Z";
+    claim(raw, "k1", at);
+    raw.exec(`UPDATE tickets SET status = '${status}'`);
+    release(raw, "k1", dedupeCutoff(Date.parse(at)));
+    assert.equal(claim(raw, "k1", at).length, 0, status);
+  }
 });

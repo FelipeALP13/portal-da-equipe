@@ -15,6 +15,7 @@ Como registrar (para quem altera o Portal):
 
 ## 2026-12-14
 
+- **IA conectada**: um pedido de chamado repetido em até 10 minutos agora também é reconhecido quando o chamado já está **Em atendimento** ou **Aguardando**, sem mudar nada nele ([Primeiros passos](01-primeiros-passos.md#conectar-uma-ia-mcp)).
 - **Planejamento Anual, mais recursos**: aba **Planejamento** no Painel, indicação na demanda que faz parte do plano, avisos de prazo no sino e importação por planilha ([Planejamento Anual](19-planejamento-anual.md)).
 - **Planejamento Anual, acompanhamento**: barras de andamento, resumo por time, avisos de atraso e pendências, ligação com demandas, projetos e metas, e histórico ([Planejamento Anual](19-planejamento-anual.md)).
 - **Planejamento Anual**: o administrador já pode ligar o módulo em **Administração → Módulos**; administradores e líderes montam o plano do ano com objetivos, iniciativas, checklist e documento oficial ([Planejamento Anual](19-planejamento-anual.md)).
