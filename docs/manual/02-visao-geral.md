@@ -110,7 +110,7 @@ O que muda na tela:
 - **Escala**: de 18/12 a 03/01 (recesso da equipe) aparece um aviso: voltamos em 04/01 e o suporte fica de plantão para quem precisar. Esse aviso aparece mesmo para quem voltou ao visual padrão.
 - **Sino**: em 24/12 e em 31/12 você recebe um aviso de boas festas do Portal, uma vez em cada data.
 - **Aba do navegador**: o ícone do Portal ganha uma estrelinha ou um gorro.
-- **Tela de entrada**: só o fio de luzes e a mensagem do dia acima do título; as cores da tela continuam as de sempre.
+- **Tela de entrada**: fundo verde-pinheiro com neve caindo, pinheiros nos cantos, o abajur com cúpula vermelha e enfeites (uma estrela no Advento, um gorro e presentes no Tempo do Natal), o cartão verde com botão vermelho e a mensagem do dia acima do título. Vale também por cima das cores e da imagem escolhidas em **Administração → Marca**, só durante o período. Quem voltou ao visual padrão vê a tela de entrada de sempre naquele navegador.
 - **Carregando**: enquanto uma lista ou um gráfico carrega, pequenas luzes piscam no lugar do carregamento.
 
 As cores de prazo, de status e de alerta não mudam. No celular aparecem as cores, o menu e as luzes, sem a cena grande. Quem usa "reduzir movimento" no aparelho não vê as luzes piscando. As datas seguem o horário de Brasília e a troca acompanha a meia-noite mesmo com o Portal aberto (pode levar alguns minutos para aparecer).

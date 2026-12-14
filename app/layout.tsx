@@ -18,6 +18,7 @@ import "./scrollbars.css";
 import "./season.css";
 import "./season-theme.css";
 import "./season-hub.css";
+import "./season-login.css";
 import { APP_DESCRIPTION } from "./brand";
 import PwaRegister from "./pwa-register";
 import ModalAccessibility from "./modal-accessibility";

@@ -101,7 +101,7 @@ test("applySeason coloca e tira o atributo", () => {
 });
 
 test("o CSS usa as fases do código e só age com data-season", () => {
-  for (const name of ["season.css", "season-theme.css", "season-hub.css"]) {
+  for (const name of ["season.css", "season-theme.css", "season-hub.css", "season-login.css"]) {
     const css = readFileSync(new URL(`../app/${name}`, import.meta.url), "utf8");
     assert.ok(css.includes('html[data-season]'), name);
     // Nenhuma regra solta: todo seletor de regra começa em html[data-season...] (ou é @media/@keyframes/comentário/fechamento).

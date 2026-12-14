@@ -183,7 +183,8 @@ export function Lamp({ lit, muted, onToggle }: { lit: boolean; muted: boolean; o
         <linearGradient id="lamp-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0f1a36" /><stop offset=".5" stopColor="#3f5c9e" /><stop offset="1" stopColor="#0f1a36" /></linearGradient>
       </defs>
 
-      <polygon className="lamp-light lamp-cone" points="34,240 266,240 620,510 700,780 -320,780 -300,392" fill="url(#lamp-cone)" />
+      {/* Facho com as bordas retas até o chão, sem quebra no meio do caminho. */}
+      <polygon className="lamp-light lamp-cone" points="34,240 266,240 974,780 -674,780" fill="url(#lamp-cone)" />
       <ellipse className="lamp-floor" cx="150" cy="764" rx="150" ry="14" />
       <path className="lamp-cable" d="M150 745 C 128 766, 60 764, -40 764" />
 
