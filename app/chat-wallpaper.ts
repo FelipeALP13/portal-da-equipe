@@ -10,8 +10,12 @@ export const wallpaperPresets = [
   { id: "pontos", label: "Pontos" },
   { id: "traco", label: "Traço" },
   { id: "degrade", label: "Degradê" },
+  { id: "natal", label: "Natal" },
 ] as const;
 export type WallpaperPreset = (typeof wallpaperPresets)[number]["id"];
+
+/** Fundos que só aparecem para escolher durante o Natal. Quem já escolheu continua com ele salvo; fora do período ele se mostra como o Padrão. */
+export const SEASONAL_WALLPAPERS: readonly WallpaperPreset[] = ["natal"];
 
 /** Quanto a cor do chat cobre a foto (em %): mais alto = foto mais suave e texto mais fácil de ler. */
 export const PHOTO_VEIL_MIN = 50;

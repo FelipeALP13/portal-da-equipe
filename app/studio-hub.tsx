@@ -15,6 +15,7 @@ import { onTimePercent, plotPoints, smoothPath } from "./chart-geometry";
 import { useTrends, when } from "./hub-trends";
 import { countByWeek, type TrendsPayload } from "./trends";
 import { type NavCounts } from "./sidebar-nav";
+import { SeasonChip } from "./season-chip";
 
 type Props = {
   greeting: string;
@@ -63,7 +64,7 @@ export default function StudioHub(props: Props) {
   return <div className="hub studio">
     <section className="studio-head">
       <div>
-        <p className="studio-date" suppressHydrationWarning>{props.date}</p>
+        <p className="studio-date" suppressHydrationWarning>{props.date}<SeasonChip /></p>
         <h2 suppressHydrationWarning>{props.greeting}{props.firstName ? <>, <em>{props.firstName}</em></> : null}</h2>
         <p className={`studio-status ${late ? "is-late" : ""}`}><i aria-hidden="true" />{!counts ? "Carregando seus números…" : late ? `${props.pulse.charAt(0).toUpperCase()}${props.pulse.slice(1)}` : "Nada fora do prazo"}</p>
       </div>

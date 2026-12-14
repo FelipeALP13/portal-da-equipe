@@ -19,6 +19,9 @@ import PanelLeftClose from "lucide-react/icons/panel-left-close";
 import PanelLeftOpen from "lucide-react/icons/panel-left-open";
 import SidebarNav, { type NavCounts, type NavSection } from "./sidebar-nav";
 import { NavTabs } from "./nav-tabs";
+import Snowflake from "lucide-react/icons/snowflake";
+import { setSeasonOn } from "./season-state";
+import { useSeason } from "./use-season";
 
 const KEY = "portal.menu";
 const EVENT = "portal-menu";
@@ -98,6 +101,8 @@ const THEMES: { value: ThemeChoice; label: string; icon: ReactNode }[] = [
 export function UserMenu({ name, role, avatar, onProfile, onHelp, onLogout }: { name: string; role: string; avatar: ReactNode; onProfile: () => void; onHelp: () => void; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeChoice>("system");
+  // Natal: opção extra só de 29/11 a 10/01. O visual padrão (Claro, Escuro ou Do aparelho) é a volta.
+  const season = useSeason();
   const root = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -117,7 +122,7 @@ export function UserMenu({ name, role, avatar, onProfile, onHelp, onLogout }: { 
     {open && <div className="user-menu nav-list nav-menu" role="dialog" aria-label="Minha conta">
       <p><strong>{name}</strong><small>{role}</small></p>
       <button type="button" className="nav-item" onClick={pick(onProfile)}><UserRound size={16} /> Meu perfil</button>
-      <NavTabs mode="choice" className="user-menu-themes" label="Tema" value={theme} onChange={(value) => { saveTheme(value); applyTheme(value); setTheme(value); }} items={THEMES.map((item) => ({ key: item.value, label: item.label, icon: item.icon }))} />
+      <NavTabs mode="choice" className="user-menu-themes" label="Tema" value={season.enabled ? "natal" : theme} onChange={(value) => { if (value === "natal") { setSeasonOn(true); return; } if (season.phase) setSeasonOn(false); saveTheme(value as ThemeChoice); applyTheme(value as ThemeChoice); setTheme(value as ThemeChoice); }} items={[...THEMES.map((item) => ({ key: item.value as string, label: item.label, icon: item.icon })), ...(season.phase ? [{ key: "natal", label: "Natal", icon: <Snowflake size={15} /> }] : [])]} />
       <button type="button" className="nav-item" onClick={pick(onHelp)}><CircleHelp size={16} /> Ajuda</button>
       <button type="button" className="nav-item danger" onClick={pick(onLogout)}><LogOut size={16} /> Sair do sistema</button>
     </div>}

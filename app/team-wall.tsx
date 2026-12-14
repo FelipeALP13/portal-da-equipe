@@ -11,6 +11,7 @@ import Trophy from "lucide-react/icons/trophy";
 import Vote from "lucide-react/icons/vote";
 import X from "lucide-react/icons/x";
 import { Avatar } from "./task-shared";
+import { useSeason } from "./use-season";
 import { relativeTime } from "./tasks-view";
 import { KUDOS_VALUES, MAX_KUDOS_MESSAGE, MAX_POLL_OPTION, MAX_POLL_OPTIONS, MAX_POLL_QUESTION, POLL_DURATIONS } from "./wall-tools";
 import { askConfirm } from "./confirm-dialog";
@@ -118,6 +119,9 @@ export function PersonKudos({ memberId, count, from, to, suffix = "" }: { member
 export default function TeamWall() {
   const [data, setData] = useState<Data | null>(null);
   const [tab, setTab] = useState<"kudos" | "polls">("kudos");
+  // No fim de ano (Natal), o mural convida a agradecer quem ajudou.
+  const season = useSeason();
+  const thanks = season.enabled ? `Fim de ano é hora de agradecer: elogie quem ajudou você em ${season.day.slice(0, 4)}.` : "";
   const [modal, setModal] = useState<"kudos" | "poll" | null>(null);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -143,14 +147,14 @@ export default function TeamWall() {
 
   // Sem elogios nem enquetes recentes: uma linha só, com os botões (sem abas vazias ocupando a tela).
   if (!data.kudos.length && !data.polls.length) return <article className="team-wall is-empty">
-    <div className="hub-panel-title"><div><span><Award /></span><div><h3>Mural da equipe</h3><p>Nenhum elogio ou enquete recente. Reconheça um colega que ajudou você.</p></div></div>
+    <div className="hub-panel-title"><div><span><Award /></span><div><h3>Mural da equipe</h3><p>{thanks || "Nenhum elogio ou enquete recente. Reconheça um colega que ajudou você."}</p></div></div>
       {data.me.canPost && <div className="team-wall-actions"><button onClick={() => setModal("kudos")}><Award size={14} /> Elogiar colega</button><button onClick={() => setModal("poll")}><Plus size={14} /> Nova enquete</button></div>}
     </div>
     {modals}
   </article>;
 
   return <article className="team-wall">
-    <div className="hub-panel-title"><div><span><Award /></span><div><h3>Mural da equipe</h3><p>Elogios e enquetes rápidas{pending ? ` · ${pending} enquete${pending === 1 ? "" : "s"} esperando seu voto` : ""}</p></div></div>
+    <div className="hub-panel-title"><div><span><Award /></span><div><h3>Mural da equipe</h3><p>{thanks || "Elogios e enquetes rápidas"}{pending ? ` · ${pending} enquete${pending === 1 ? "" : "s"} esperando seu voto` : ""}</p></div></div>
       {data.me.canPost && <div className="team-wall-actions"><button onClick={() => setModal("kudos")}><Award size={14} /> Elogiar colega</button><button onClick={() => setModal("poll")}><Plus size={14} /> Nova enquete</button></div>}
     </div>
     <NavTabs mode="choice" className="tasks-scope team-wall-tabs" label="Mural" value={tab} onChange={setTab} items={[{ key: "kudos", label: "Elogios", count: data.kudos.length || null }, { key: "polls", label: "Enquetes", count: pending || null }]} />
@@ -158,7 +162,7 @@ export default function TeamWall() {
     {tab === "kudos" ? <>
       {data.ranking.length > 0 && <p className="kudos-ranking"><Trophy size={14} /> Mais elogiados do mês: {data.ranking.map((entry, index) => <span key={entry.memberId}>{["🥇", "🥈", "🥉"][index]} {entry.name.split(/\s+/)[0]} ({entry.count})</span>)}</p>}
       {data.kudos.length ? <KudosList items={kudosShown} onDelete={async (id) => { setError(""); try { await wallPost({ action: "deleteKudos", kudosId: id }); await load(); } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível apagar."); } }} />
-        : <p className="muted">Ninguém foi elogiado nos últimos 30 dias. Que tal começar? Reconheça um colega que ajudou você.</p>}
+        : <p className="muted">{season.enabled ? "Ninguém foi elogiado nos últimos 30 dias. Que tal agradecer quem ajudou você este ano?" : "Ninguém foi elogiado nos últimos 30 dias. Que tal começar? Reconheça um colega que ajudou você."}</p>}
       {data.kudos.length > kudosShown.length && <button className="notice-more" onClick={() => setShowAll(true)}>Ver todos ({data.kudos.length})</button>}
     </> : <div className="team-wall-polls">
       {data.polls.length ? data.polls.map((poll) => <PollCard key={poll.id} poll={poll} onChanged={load} />) : <p className="muted">Nenhuma enquete nas últimas duas semanas. Ex.: “Pizza ou japonês na sexta?”</p>}

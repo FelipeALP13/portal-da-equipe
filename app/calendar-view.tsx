@@ -12,6 +12,8 @@ import { monthLabel, shiftMonth } from "./time-entries";
 import { useAbsences } from "./use-absences";
 import { isoToLocal, localToIso } from "./agenda";
 import { expandAgenda, type AgendaEvent } from "./use-agenda";
+import { seasonDayMark } from "./season";
+import { useSeason } from "./use-season";
 
 type Schedule = { teams: { id: number; name: string; color: string; members: string[] }[]; weeks: { id: number; start: string; end: string; teamId: number }[] };
 type TaskRow = { id: number; title: string; status: string; dueDate: string | null; teamId: number | null; owners: number[]; support: number[] };
@@ -34,6 +36,7 @@ function todayInSaoPaulo() {
 /** Calendário único: prazos, ausências, escala e projetos numa visão de mês. */
 export default function CalendarView({ schedule, onOpenTask, onOpenProject, onOpenEvent }: { schedule: Schedule; onOpenTask: (taskId: number) => void; onOpenProject: (projectId: number) => void; onOpenEvent: (eventId: number) => void }) {
   const today = todayInSaoPaulo();
+  const season = useSeason();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selected, setSelected] = useState(today);
   const [visible, setVisible] = useState<Record<CalendarKind, boolean>>({ agenda: true, due: true, absence: true, schedule: true, project: true });
@@ -131,7 +134,9 @@ export default function CalendarView({ schedule, onOpenTask, onOpenProject, onOp
         {weekdays.map((day) => <span key={day} className="calendar-weekday">{day}</span>)}
         {grid.days.map((day, index) => {
           const events = calendar.get(day.date) ?? [];
-          return <button key={day.date} role="gridcell" className={`calendar-day ${day.inMonth ? "" : "outside"} ${index % 7 === 0 || index % 7 === 6 ? "weekend" : ""} ${day.date === today ? "today" : ""} ${day.date === selected ? "selected" : ""}`} onClick={() => setSelected(day.date)} aria-label={`${Number(day.date.slice(8))}: ${events.length} ${events.length === 1 ? "item" : "itens"}`}>
+          // Datas especiais do Natal (só durante o tema sazonal): enfeite discreto no canto, sem tirar compromissos.
+          const mark = season.enabled ? seasonDayMark(day.date) : null;
+          return <button key={day.date} role="gridcell" data-season-day={mark?.kind} title={mark?.label} className={`calendar-day ${day.inMonth ? "" : "outside"} ${index % 7 === 0 || index % 7 === 6 ? "weekend" : ""} ${day.date === today ? "today" : ""} ${day.date === selected ? "selected" : ""}`} onClick={() => setSelected(day.date)} aria-label={`${Number(day.date.slice(8))}${mark ? ` (${mark.label})` : ""}: ${events.length} ${events.length === 1 ? "item" : "itens"}`}>
             <span className="calendar-number">{Number(day.date.slice(8))}</span>
             {events.slice(0, 3).map((event) => <span key={event.id} className={`calendar-chip ${event.kind} ${event.tone ?? ""} ${event.late ? "late" : ""}`}>{event.label}</span>)}
             {events.length > 3 && <span className="calendar-more">+{events.length - 3} mais</span>}

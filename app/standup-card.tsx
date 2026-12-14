@@ -4,7 +4,7 @@
 // Cada time (ex.: Suporte e Desenvolvimento) tem a sua aba; a do seu time abre primeiro.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLiveRefresh } from "./live";
-import { isDailyDay } from "./standup-rules";
+import { NO_TEAM, inGroup, isDailyDay, standupGroups } from "./standup-rules";
 import ChevronDown from "lucide-react/icons/chevron-down";
 import MessageSquareText from "lucide-react/icons/message-square-text";
 import OctagonAlert from "lucide-react/icons/octagon-alert";
@@ -14,9 +14,6 @@ import { NavTabs } from "./nav-tabs";
 type Entry = { memberId: number; name: string; yesterday: string; today: string; blockers: string; updatedAt: string; teamIds?: number[] };
 type Data = { day: string; isDailyDay?: boolean; canWrite: boolean; mine: Entry | null; previousPlan: string; entries: Entry[]; missing: { id: number; name: string; teamIds?: number[] }[]; teams?: { id: number; name: string }[]; myTeams?: number[] };
 
-/** Aba de quem não está em nenhum time. */
-const NO_TEAM = 0;
-const inGroup = (teamIds: number[] | undefined, group: number | null) => group === null || (group === NO_TEAM ? !teamIds?.length : Boolean(teamIds?.includes(group)));
 
 const firstName = (name: string) => name.split(/\s+/)[0];
 
@@ -35,12 +32,7 @@ export function StandupCard() {
   const [picked, setPicked] = useState<number | null>(null);
 
   // Abas: um time por aba e, se alguém não estiver em time nenhum, "Sem time". Com um grupo só, não há abas.
-  const groups = useMemo(() => {
-    if (!data) return [];
-    const list = (data.teams ?? []).map((team) => ({ id: team.id, name: team.name }));
-    if ([...data.entries, ...data.missing].some((person) => !person.teamIds?.length)) list.push({ id: NO_TEAM, name: "Sem time" });
-    return list.length > 1 ? list : [];
-  }, [data]);
+  const groups = useMemo(() => standupGroups(data), [data]);
   const myGroup = groups.find((item) => data?.myTeams?.includes(item.id))?.id ?? (groups.some((item) => item.id === NO_TEAM) && !data?.myTeams?.length ? NO_TEAM : groups[0]?.id);
   const group = groups.length ? (groups.some((item) => item.id === picked) ? picked : myGroup ?? null) : null;
 

@@ -1,0 +1,92 @@
+/* Tema natalino sazonal (Advento e Tempo do Natal): camada visual independente, só enquanto <html data-season> existir.
+   Inspirado em um painel de Natal: fundo creme, menu verde-pinheiro com flocos, títulos serifados, cartões creme com
+   destaques vermelhos, verdes e dourados. Fora do período o atributo some e NADA daqui vale: nenhuma regra deste arquivo
+   existe sem "html[data-season...]". Não mexe nas cores de status, prazo e alerta (--danger-*, --warning-*, --success-*).
+   Gerado por um script a partir de desenhos originais; edite as cores aqui, não os desenhos. */
+
+/* ---- Cores: um tema só (creme, pinheiro, vermelho, dourado). Durante o Natal a tela usa o modo claro, qualquer que seja a escolha de claro/escuro da pessoa ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] {
+  --canvas: #efe5d0; --surface: #fbf6ea; --surface-alt: #f6eedc; --surface-sunken: #ece0c6;
+  --border: #e0d3b6; --border-subtle: #e9dec5; --border-strong: #c9b78d; --line: #e0d3b6;
+  --text: #24211a; --text-secondary: #4a4437; --text-tertiary: #554e40; --text-muted: #5c5546;
+  --brand: #1f4d3a; --brand-hover: #173d2d; --brand-text: #1f4d3a; --brand-soft: rgb(31 77 58 / .1); --brand-softer: rgb(31 77 58 / .06); --brand-muted: rgb(31 77 58 / .2); --on-brand: #fbf6ea;
+  --studio-blue: #a8322d; --studio-night: #1b3a2c;
+  --studio-card-shadow: 0 1px 2px rgb(70 50 15 / .07), 0 10px 26px -14px rgb(70 50 15 / .25);
+  --season-menu: #1c2a21; --season-menu-2: #16221a; --season-cream: #efe6d2;
+}
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] body { background: var(--canvas); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day:hover { background: var(--surface-alt); }
+
+/* ---- Menu lateral: verde-pinheiro, flocos discretos e a página atual numa pílula creme em itálico ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu {
+  border-color: rgb(255 255 255 / .06);
+  color: var(--season-cream);
+  background: linear-gradient(180deg, var(--season-menu), var(--season-menu-2));
+  box-shadow: 0 18px 40px -20px rgb(8 22 14 / .65);
+}
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu::before { position: absolute; inset: 0; z-index: 0; content: ""; pointer-events: none; border-radius: inherit; background-position: top left; background-size: 260px 420px; background-repeat: repeat; }
+html[data-season="advento"][data-season-ui][data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 420'%3E%3Cg transform='translate(40 60)' stroke='%23fff' stroke-opacity='0.07' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-7 0H7M-3.5 -6.09L3.5 6.09M-3.5 6.09L3.5 -6.09'/%3E%3Ccircle r='1.26' fill='%23fff' fill-opacity='0.07' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(190 150)' stroke='%23fff' stroke-opacity='0.05' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-10 0H10M-5 -8.7L5 8.7M-5 8.7L5 -8.7'/%3E%3Ccircle r='1.7999999999999998' fill='%23fff' fill-opacity='0.05' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(90 260)' stroke='%23fff' stroke-opacity='0.07' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-6 0H6M-3 -5.22L3 5.22M-3 5.22L3 -5.22'/%3E%3Ccircle r='1.08' fill='%23fff' fill-opacity='0.07' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(200 360)' stroke='%23fff' stroke-opacity='0.05' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-8 0H8M-4 -6.96L4 6.96M-4 6.96L4 -6.96'/%3E%3Ccircle r='1.44' fill='%23fff' fill-opacity='0.05' stroke='none'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-season="natal"][data-season-ui][data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 420'%3E%3Cg transform='translate(40 60)' stroke='%23fff' stroke-opacity='0.1' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-8 0H8M-4 -6.96L4 6.96M-4 6.96L4 -6.96'/%3E%3Ccircle r='1.44' fill='%23fff' fill-opacity='0.1' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(200 30)' stroke='%23fff' stroke-opacity='0.08' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-5 0H5M-2.5 -4.35L2.5 4.35M-2.5 4.35L2.5 -4.35'/%3E%3Ccircle r='0.8999999999999999' fill='%23fff' fill-opacity='0.08' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(150 120)' stroke='%23fff' stroke-opacity='0.08' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-12 0H12M-6 -10.44L6 10.44M-6 10.44L6 -10.44'/%3E%3Ccircle r='2.16' fill='%23fff' fill-opacity='0.08' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(60 190)' stroke='%23fff' stroke-opacity='0.1' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-6 0H6M-3 -5.22L3 5.22M-3 5.22L3 -5.22'/%3E%3Ccircle r='1.08' fill='%23fff' fill-opacity='0.1' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(210 240)' stroke='%23fff' stroke-opacity='0.08' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-9 0H9M-4.5 -7.83L4.5 7.83M-4.5 7.83L4.5 -7.83'/%3E%3Ccircle r='1.6199999999999999' fill='%23fff' fill-opacity='0.08' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(100 300)' stroke='%23fff' stroke-opacity='0.07' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-13 0H13M-6.5 -11.31L6.5 11.31M-6.5 11.31L6.5 -11.31'/%3E%3Ccircle r='2.34' fill='%23fff' fill-opacity='0.07' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(30 370)' stroke='%23fff' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-7 0H7M-3.5 -6.09L3.5 6.09M-3.5 6.09L3.5 -6.09'/%3E%3Ccircle r='1.26' fill='%23fff' fill-opacity='0.09' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(180 390)' stroke='%23fff' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M-6 0H6M-3 -5.22L3 5.22M-3 5.22L3 -5.22'/%3E%3Ccircle r='1.08' fill='%23fff' fill-opacity='0.09' stroke='none'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu > .premium-menu-body, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu > .premium-collapse, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu > .premium-user { position: relative; z-index: 1; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-brand-mark { color: #1f4d3a; background: var(--season-cream); box-shadow: 0 6px 14px -8px rgb(0 0 0 / .5); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-brand { color: #f6eedb; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-brand-copy small { color: rgb(239 230 210 / .66); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .nav-section-label { color: rgb(239 230 210 / .55); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button { color: #e9dfc6; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button:hover { color: #fff; background: rgb(255 255 255 / .08); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .nav-icon { color: #dccfb0; background: rgb(255 255 255 / .08); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button:hover .nav-icon { color: #fff; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .nav-indicator { background: var(--season-cream); box-shadow: none; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active { color: #1c2a21; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active .nav-icon { color: #1f4d3a; background: rgb(31 77 58 / .13); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active .nav-label { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: 18px; font-style: italic; font-weight: 400; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.contains-active { color: #fff; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.contains-active .nav-icon { color: var(--season-cream); background: rgb(255 255 255 / .16); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .nav-badge { color: var(--season-cream); background: rgb(255 255 255 / .14); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .sidebar-nav button.active .nav-badge { color: #fff; background: #a8352f; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-collapse { color: rgb(239 230 210 / .72); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-collapse:hover { color: #fff; background: rgb(255 255 255 / .08); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-user { background: rgb(255 255 255 / .08); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .premium-menu .premium-user:hover { background: rgb(255 255 255 / .14); }
+
+/* ---- Títulos de página em serifa (editorial), como no painel de referência ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 400; letter-spacing: -.01em; }
+@media (max-width: 1100px) { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 28px; white-space: nowrap; } }
+@media (max-width: 760px) { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 26px; } }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-page-head p { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: clamp(34px, 3.6vw, 50px); font-weight: 400; letter-spacing: -.01em; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .content:has(.task-board) .studio-page-head p { font-size: 32px; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-page-head small { letter-spacing: .14em; }
+/* Um enfeite miúdo depois do título das telas que não são a Visão geral (que já tem o cabeçalho ilustrado). */
+@media (min-width: 761px) {
+  html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] main:not([data-screen="hub"]) .topbar h1::after, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] main:not([data-screen="hub"]) .studio-page-head p::after { display: inline-block; width: 16px; height: 16px; margin-left: 10px; content: ""; vertical-align: 6px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='1.2' stroke-linejoin='round' d='M12 2.2l2.9 6.2 6.7.8-4.9 4.6 1.3 6.7L12 17.1l-6 3.4 1.3-6.7L2.4 9.2l6.7-.8z'/%3E%3C/svg%3E"); opacity: .9; }
+}
+
+/* ---- Chat: as cores próprias da conversa passam do azul para creme e pinheiro ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .community {
+  --cv-bg: #fbf6ea; --cv-nav: #f3ead6; --cv-soft: #f6eedc; --cv-pop: #fbf6ea; --cv-hover: #ede2c9; --cv-active: rgb(31 77 58 / .12); --cv-input: #efe5cc;
+  --cv-text: #3a3529; --cv-strong: #24211a; --cv-muted: #5c5546; --cv-faint: #5f5849; --cv-line: #e0d3b6; --cv-line-strong: #c9b78d;
+  --cv-canvas: #efe5d0; --cv-bubble: #fffaf0; --cv-bubble-mine: #d9ead9; --cv-bubble-line: rgb(70 50 15 / .08); --cv-shadow: 0 12px 32px rgb(70 50 15 / .16);
+}
+
+/* ---- Perfil (Meu perfil): o painel lateral passa do azul-marinho para o verde-pinheiro ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .account-side { background: radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / .1), transparent 70%), linear-gradient(175deg, #235943, #16221a); }
+
+/* ---- Legibilidade: contagens das abas, texto pequeno nos cartões coloridos e dias de outro mês no Calendário ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] :is(.nav-tabs, .tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period, .week-tray-tabs, .bell-filters, .member-tabs) > button > :is(b, small) { color: #3a3529; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] :is(.nav-tabs, .tasks-scope, .tasks-view-toggle, .section-tabs, .panel-tabs, .portal-reports-tabs, .filters, .report-period, .week-tray-tabs, .bell-filters, .member-tabs) > button:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) > :is(b, small) { color: #fbf6ea; background: rgb(0 0 0 / .24); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-focus li .copy small { color: rgb(255 255 255 / .94); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-focus > p { color: rgb(255 255 255 / .94); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day.outside, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .content .calendar-grid > .calendar-day.outside, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day.outside .calendar-chip, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day.outside .calendar-number { opacity: 1; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day.outside .calendar-number { color: #5c5546; }
+
+/* ---- Calendário: datas especiais com um enfeite discreto no canto (não escondem os compromissos) ---- */
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day] { position: relative; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day]::after { position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; content: ""; pointer-events: none; background: center / contain no-repeat; }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="vespera"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='1.2' stroke-linejoin='round' d='M12 2.2l2.9 6.2 6.7.8-4.9 4.6 1.3 6.7L12 17.1l-6 3.4 1.3-6.7L2.4 9.2l6.7-.8z'/%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="natal"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23b8403a'/%3E%3Cpath fill='%23fff' d='M12 4l4.4 6H14l3.6 5H6.4L10 10H7.6z'/%3E%3Crect x='11' y='15' width='2' height='3' fill='%23fff'/%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="virada"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23d9a93d'%3E%3Cpath d='M8 3l1.4 3.6L13 8l-3.6 1.4L8 13 6.6 9.4 3 8l3.6-1.4z'/%3E%3Cpath d='M17 11l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z'/%3E%3Ccircle cx='18' cy='5' r='1.6'/%3E%3Ccircle cx='6' cy='19' r='1.4'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="anonovo"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231f4d3a'/%3E%3Cg fill='%23e8bd5c'%3E%3Cpath d='M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z'/%3E%3Ccircle cx='18' cy='17' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="reis"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='1' stroke-linejoin='round' d='M3 18L2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 11z'/%3E%3Crect x='3' y='18.5' width='18' height='3' rx='1' fill='%23b98a2c'/%3E%3Ccircle cx='12' cy='11' r='1.3' fill='%23b8403a'/%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="fim"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%233f8f6a' stroke-width='1.8' stroke-linecap='round' fill='none'%3E%3Cpath d='M12 2v20M3.4 7l17.2 10M3.4 17l17.2-10'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2' fill='%233f8f6a'/%3E%3C/svg%3E"); }
+html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day="natal"] { background: color-mix(in srgb, #b8403a 7%, var(--surface)); }
+@media print { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .app-shell > aside.premium-menu::before, html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .calendar-day[data-season-day]::after { display: none; } }

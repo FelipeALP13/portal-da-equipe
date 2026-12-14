@@ -99,7 +99,7 @@ Só dá para estar em uma chamada por vez. Ao entrar em outra, o Portal pergunta
 
 Clique em **Fundo das conversas** (ícone de imagem no topo da conversa) para trocar o fundo atrás das mensagens:
 
-- escolha um fundo pronto: **Padrão**, **Liso**, **Pontos**, **Traço** ou **Degradê**;
+- escolha um fundo pronto: **Padrão**, **Liso**, **Pontos**, **Traço** ou **Degradê**. Entre 29 de novembro e 10 de janeiro também aparece o **Natal**, com flocos, estrelas e pinheiros bem suaves. Depois de 10 de janeiro ele sai da lista e, se estava escolhido, a conversa volta a mostrar o **Padrão**;
 - ou clique em **Sua foto** e escolha uma imagem do computador (PNG, JPG, GIF ou WebP de até 8 MB). Com foto, use **Foto mais suave** para deixar a foto mais clara ou mais escura atrás do texto.
 
 O fundo vale para todas as conversas, só para você, e acompanha você em qualquer computador ou celular onde entrar no Portal.

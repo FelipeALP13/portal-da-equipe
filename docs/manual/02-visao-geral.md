@@ -88,16 +88,32 @@ A daily fica **separada por time**: cada time (ex.: **Suporte** e **Desenvolvime
 
 Mostra aniversários e tempo de casa dos próximos 14 dias. Cada pessoa informa o aniversário (sem o ano) e a data de entrada na empresa em **Pessoas → editar perfil**. No dia, a equipe recebe aviso no sino e um post automático no chat.
 
-## Enfeites de Natal
+## Tema de Natal
 
-De **29 de novembro a 10 de janeiro** o Portal ganha enfeites discretos de Natal e, em 11 de janeiro, volta sozinho ao visual de sempre. Ninguém precisa ligar ou desligar nada, vale para todos e não muda o funcionamento das telas.
+De **29 de novembro a 10 de janeiro** o Portal veste um tema de Natal e, em 11 de janeiro, volta sozinho ao visual de sempre. É um tema só, de fundo creme, igual para todos: ele não tem versão clara e escura, e as letras foram conferidas para ficarem fáceis de ler. Ele liga sozinho, não muda o funcionamento das telas e não dá para mantê-lo depois de 10 de janeiro.
 
-- **De 29/11 a 23/12 (Advento)**: um fio de luzes dourado e verde no alto, uma estrela na marca do menu, um gorro verde na sua foto do topo e, na Visão geral, a mensagem **Entramos no clima de Natal** ao lado da data.
-- **De 24/12 a 10/01 (Natal)**: as luzes ganham vermelho, a marca do menu e a sua foto ganham um gorro vermelho, a Visão geral mostra uma fiada de bandeirinhas e a mensagem passa a ser **Boas festas!**.
+**Para voltar ao visual padrão** a qualquer momento: clique na sua foto no topo e, em **Tema**, escolha **Claro**, **Escuro** ou **Do aparelho** (ou use **Meu perfil → Aparência e avisos**). Para ver o Natal de novo, escolha **Natal**, que só aparece nessas opções de 29/11 a 10/01. A sua escolha de **Claro**, **Escuro** ou **Do aparelho** não é apagada pelo Natal: quando o tema acaba, o Portal volta exatamente como você deixou.
 
-Enquanto uma lista ou um gráfico carrega, pequenas luzes piscam no lugar do carregamento.
+O tema tem duas fases, que mudam sozinhas:
 
-Os enfeites ficam nas bordas das telas, funcionam nos temas claro e escuro e não mudam as cores de prazo, de status nem de alerta. No celular aparecem só as luzes. Quem usa "reduzir movimento" no aparelho não vê as luzes piscando. As datas seguem o horário de Brasília e a troca acompanha a meia-noite mesmo com o Portal aberto (pode levar alguns minutos para aparecer).
+- **De 29/11 a 23/12 (Advento)**: o preparo do Natal. Fundo creme, menu verde-pinheiro com flocos discretos, títulos em letra com serifa, um fio de luzes dourado e verde no alto, uma estrela na marca do menu, um gorro verde na sua foto, uma cena de pinheiros iluminados com estrela no alto da Visão geral e, ao lado da data, a contagem: **Faltam 14 dias para o Natal**.
+- **De 24/12 a 10/01 (Tempo do Natal)**: a versão completa. As luzes ganham vermelho, o menu tem mais flocos, a marca e a sua foto ganham um gorro vermelho, a cena da Visão geral ganha o gorro e os presentes e a mensagem muda a cada dia: **Amanhã é Natal!**, **Feliz Natal!**, a contagem até o ano novo, **Hoje é a virada do ano!** e **Feliz 2027!**. O **Calendário** marca as datas especiais.
+
+O que muda na tela:
+
+- **Menu lateral**: verde-pinheiro, com a página atual numa pílula creme e em itálico.
+- **Visão geral**: o cartão **Seu foco** em vermelho, o cartão **Chamados** em verde-pinheiro e o cabeçalho com a cena de Natal (em telas largas).
+- **Demais telas**: fundo creme, cartões em creme e destaques em verde-pinheiro. O título de cada tela ganha uma estrelinha.
+- **Calendário**: um enfeite discreto no canto de **24/12** (Véspera de Natal), **25/12** (Natal), **31/12** (Véspera de Ano Novo), **01/01** (Ano Novo), **06/01** (Dia de Reis) e **10/01** (último dia do Tempo do Natal). Os compromissos continuam aparecendo normalmente.
+- **Chat**: cores em creme e verde, e o fundo **Natal** em **Fundo das conversas** (veja [Fundo das conversas](09-chat.md#fundo-das-conversas)).
+- **Mural da equipe**: o texto convida a agradecer quem ajudou você no ano. Use **Elogiar colega**.
+- **Escala**: de 18/12 a 03/01 (recesso da equipe) aparece um aviso: voltamos em 04/01 e o suporte fica de plantão para quem precisar. Esse aviso aparece mesmo para quem voltou ao visual padrão.
+- **Sino**: em 24/12 e em 31/12 você recebe um aviso de boas festas do Portal, uma vez em cada data.
+- **Aba do navegador**: o ícone do Portal ganha uma estrelinha ou um gorro.
+- **Tela de entrada**: só o fio de luzes e a mensagem do dia acima do título; as cores da tela continuam as de sempre.
+- **Carregando**: enquanto uma lista ou um gráfico carrega, pequenas luzes piscam no lugar do carregamento.
+
+As cores de prazo, de status e de alerta não mudam. No celular aparecem as cores, o menu e as luzes, sem a cena grande. Quem usa "reduzir movimento" no aparelho não vê as luzes piscando. As datas seguem o horário de Brasília e a troca acompanha a meia-noite mesmo com o Portal aberto (pode levar alguns minutos para aparecer).
 
 ## Quem pode
 

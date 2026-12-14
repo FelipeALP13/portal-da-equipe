@@ -15,16 +15,6 @@ html[data-season] {
 }
 html[data-season="advento"] { --season-accent: var(--season-gold); }
 html[data-season="natal"] { --season-accent: var(--season-red); }
-html[data-season][data-theme="dark"] {
-  --season-red: #e5645d;
-  --season-green: #4fae86;
-  --season-gold: #e8bd5c;
-  --season-wire: rgb(79 174 134 / .5);
-  --season-advento-ink: #86d4ae;
-  --season-advento-soft: rgb(79 174 134 / .14);
-  --season-natal-ink: #f29d97;
-  --season-natal-soft: rgb(229 100 93 / .14);
-}
 
 /* ---- Luzes no alto do topo: um fio com lâmpadas penduradas, em duas camadas que piscam devagar, uma de cada vez ---- */
 html[data-season] .topbar::before,
@@ -106,11 +96,13 @@ html[data-season="natal"] .premium-brand::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath fill='%23c53a35' d='M5 20C6 11 12 4 22 5c-1 4 1 9 4 15z'/%3E%3Crect x='2' y='19' width='28' height='7' rx='3.5' fill='%23fff' stroke='%23e3dccf' stroke-width='.8'/%3E%3Ccircle cx='24' cy='5' r='3.6' fill='%23fff' stroke='%23e3dccf' stroke-width='.8'/%3E%3C/svg%3E");
 }
 
-/* ---- Visão geral: mensagem curta ao lado da data (só telas largas) ---- */
+/* ---- Mensagem do dia ao lado da data da Visão geral (telas largas): "Faltam 14 dias para o Natal", "Feliz Natal!"... ---- */
+html[data-season] .season-chip { display: none; }
 @media (min-width: 900px) {
   /* Posição absoluta sem coordenadas: a etiqueta fica logo depois do texto da data e não ocupa espaço, então nada se mexe. */
-  html[data-season] .studio-date::after {
+  html[data-season] .studio-date .season-chip {
     position: absolute;
+    display: inline-block;
     margin: 1px 0 0 10px;
     padding: 0 11px;
     border-radius: 999px;
@@ -119,25 +111,9 @@ html[data-season="natal"] .premium-brand::after {
     line-height: 19px;
     white-space: nowrap;
   }
-  /* A parte depois da barra é texto alternativo vazio: leitores de tela leem só a data. */
-  html[data-season="advento"] .studio-date::after { color: var(--season-advento-ink); background: var(--season-advento-soft); content: "✦  Entramos no clima de Natal"; content: "✦  Entramos no clima de Natal" / ""; }
-  html[data-season="natal"] .studio-date::after { color: var(--season-natal-ink); background: var(--season-natal-soft); content: "✦  Boas festas!"; content: "✦  Boas festas!" / ""; }
 }
-
-/* ---- Natal: uma fiada de bandeirinhas no canto vazio acima das ações da Visão geral ---- */
-@media (min-width: 1100px) {
-  html[data-season="natal"] .studio-head { position: relative; }
-  html[data-season="natal"] .studio-head::after {
-    position: absolute;
-    top: -30px;
-    right: 6px;
-    width: 188px;
-    height: 40px;
-    content: "";
-    pointer-events: none;
-    background: right top / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 40'%3E%3Cpath d='M2 5 Q94 33 186 5' fill='none' stroke='%23b98a2c' stroke-width='1.3'/%3E%3Cpath fill='%231f6a4c' d='M9 8.9L23 8.9L16 25.9z'/%3E%3Cpath fill='%23c53a35' d='M31 13.8L45 13.8L38 30.8z'/%3E%3Cpath fill='%23e8bd5c' d='M53 17.1L67 17.1L60 34.1z'/%3E%3Cpath fill='%231f6a4c' d='M75 18.8L89 18.8L82 35.8z'/%3E%3Cpath fill='%23c53a35' d='M97 18.8L111 18.8L104 35.8z'/%3E%3Cpath fill='%23e8bd5c' d='M119 17.3L133 17.3L126 34.3z'/%3E%3Cpath fill='%231f6a4c' d='M141 14.2L155 14.2L148 31.2z'/%3E%3Cpath fill='%23c53a35' d='M163 9.4L177 9.4L170 26.4z'/%3E%3C/svg%3E");
-  }
-}
+html[data-season] .season-chip[data-phase="advento"] { color: var(--season-advento-ink); background: var(--season-advento-soft); }
+html[data-season] .season-chip[data-phase="natal"] { color: var(--season-natal-ink); background: var(--season-natal-soft); }
 
 /* ---- Tela de entrada: só o fio de luzes no alto (o abajur e o cartão ficam como são) ---- */
 html[data-season] .lamp-login::before {
@@ -226,6 +202,22 @@ html[data-season] .loading-list span::after { background: linear-gradient(90deg,
 }
 @keyframes season-wave { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
+/* ---- Tela de entrada: a mensagem do dia acima do título, nas cores da própria tela (azul e claro) ---- */
+html[data-season] .season-chip.on-login { display: inline-block; align-self: flex-start; margin: 0 0 10px; padding: 3px 12px; border-radius: 999px; color: #dbe8ff; background: rgb(99 164 255 / .16); font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+
+/* ---- Aviso na Escala nos dias das festas ---- */
+/* Verde calmo (é um aviso, não um alerta: o vermelho lembraria erro). */
+html[data-season] .season-note { margin: 0 0 14px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--season-green) 32%, transparent); border-radius: var(--radius-md); color: var(--season-advento-ink); background: var(--season-advento-soft); font-size: var(--fs-sm); font-weight: 600; }
+
+/* ---- Fundo de conversa "Natal" (aparece para escolher só durante o período; fora dele o Padrão aparece no lugar) ---- */
+html[data-season] .community .cv-posts[data-wallpaper="natal"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231f6a4c' stroke-opacity='.2' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M22 14v20M13.3 19l17.4 10M13.3 29l17.4-10'/%3E%3Cpath d='M92 82v14M85.9 85.5l12.2 7M85.9 92.5l12.2-7'/%3E%3C/g%3E%3Cpath fill='%23c99a36' fill-opacity='.3' d='M84 30l2 4.6 4.9.5-3.7 3.3 1.1 4.8-4.3-2.5-4.3 2.5 1.1-4.8-3.7-3.3 4.9-.5z'/%3E%3Cpath fill='%231f6a4c' fill-opacity='.14' d='M46 70l9.5 14.5h-5.2l7.2 11H34.5l7.2-11h-5.2z'/%3E%3Crect x='44' y='95.5' width='4' height='5' fill='%231f6a4c' fill-opacity='.14'/%3E%3Cg fill='%23b3342f' fill-opacity='.18'%3E%3Ccircle cx='104' cy='22' r='1.5'/%3E%3Ccircle cx='8' cy='76' r='1.5'/%3E%3Ccircle cx='66' cy='12' r='1.3'/%3E%3Ccircle cx='12' cy='110' r='1.3'/%3E%3Ccircle cx='106' cy='108' r='1.5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 120px 120px; }
+
+/* ---- Estados vazios: uma estrela (Advento) ou uma bolinha (Natal) no canto da caixa ---- */
+html[data-season] .empty-state { position: relative; }
+html[data-season] .empty-state::before { position: absolute; top: 12px; right: 14px; width: 18px; height: 18px; content: ""; pointer-events: none; background: center / contain no-repeat; opacity: .9; }
+html[data-season="advento"] .empty-state::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='1.2' stroke-linejoin='round' d='M12 2.2l2.9 6.2 6.7.8-4.9 4.6 1.3 6.7L12 17.1l-6 3.4 1.3-6.7L2.4 9.2l6.7-.8z'/%3E%3C/svg%3E"); }
+html[data-season="natal"] .empty-state::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='9.5' y='1.5' width='5' height='4' rx='1' fill='%23e8bd5c' stroke='%23b98a2c' stroke-width='.8'/%3E%3Ccircle cx='12' cy='14.5' r='8' fill='%23c53a35'/%3E%3Cpath d='M7.2 12a5.2 5.2 0 0 1 4-3.6' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
 /* ---- Celular: só o fio de luzes (atrás dos botões do topo); sem mensagem nem raminho ---- */
 @media (max-width: 760px) {
   html[data-season] .premium-brand::after { top: -6px; left: -4px; }
@@ -241,6 +233,8 @@ html[data-season] .loading-list span::after { background: linear-gradient(90deg,
   html[data-season] .topbar::after,
   html[data-season] .premium-brand::after,
   html[data-season] .topbar-account::after,
+  html[data-season] .empty-state::before,
+  html[data-season] .season-chip,
   html[data-season] .loading-list span::before,
   html[data-season] .studio-skeleton::before,
   html[data-season] .studio-head::after,

@@ -55,6 +55,10 @@ No fim da semana, quem está no atendimento conta o que ficou pendente para a pr
 
 Quem assume lê e clica em **Li e estou ciente**.
 
+## Recesso de fim de ano
+
+De 18 de dezembro a 3 de janeiro, a tela da escala mostra um aviso: a equipe está em recesso, volta em 4 de janeiro e o suporte fica de plantão para quem precisar. É só um lembrete: ele não muda a escala, que continua mostrando quem está de plantão em cada semana.
+
 ## Quem pode
 
 | Ação | Administrador | Membro com "Editar escala" | Membro | Somente leitura |

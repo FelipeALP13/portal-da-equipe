@@ -117,7 +117,7 @@ Sim. Ele funciona no navegador do celular e pode ser instalado como aplicativo p
 No item **Ajuda**, no fim do menu lateral, ou buscando "ajuda" no **Ctrl+K**.
 
 **Por que o Portal está com luzes e enfeites de Natal?**
-É a decoração de fim de ano, de 29 de novembro a 10 de janeiro. Ela liga e desliga sozinha e não muda o funcionamento do Portal. Veja [Enfeites de Natal](02-visao-geral.md#enfeites-de-natal).
+É o tema de Natal, de 29 de novembro a 10 de janeiro. Ele liga e desliga sozinho e não muda o funcionamento do Portal. Para voltar ao visual padrão, clique na sua foto e escolha **Claro**, **Escuro** ou **Do aparelho** em **Tema**. Veja [Tema de Natal](02-visao-geral.md#tema-de-natal).
 
 **Onde vejo o que mudou no Portal?**
 Em [Novidades](novidades.md).

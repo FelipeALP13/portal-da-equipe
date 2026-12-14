@@ -13,6 +13,7 @@ import { BrandFooter } from "./brand-footer";
 import { LOGIN_DEFAULTS } from "./brand-theme";
 import { markTabSignedIn } from "./tab-session";
 import { Lamp, LampAir, LampControls, useLampSound } from "./lamp-scene";
+import { SeasonChip } from "./season-chip";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -119,6 +120,7 @@ export default function LoginScreen() {
               <span className="lamp-card-brand">{brand.name}</span>
               {brand.loginLamp && <span className="lamp-badge">Aceso</span>}
             </div>
+            <SeasonChip className="on-login" />
             <h1>{title[0]}<em>{title[1]}</em></h1>
             {!setupRequired && !challenge && brand.loginText && <p className="lamp-text">{brand.loginText}</p>}
             {setupRequired && <p className="lamp-text">Cadastre o administrador. Depois você cria os usuários da equipe e define cada permissão.</p>}

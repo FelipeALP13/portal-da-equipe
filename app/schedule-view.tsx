@@ -12,6 +12,7 @@ import Pencil from "lucide-react/icons/pencil";
 import Plus from "lucide-react/icons/plus";
 import Sparkles from "lucide-react/icons/sparkles";
 import UserPlus from "lucide-react/icons/user-plus";
+import { SeasonScheduleNote } from "./season-chip";
 import { type Schedule, isoDateInSaoPaulo, scheduleDate, weekLabel, findTeam, scheduleRangeLabel, LoadingRows } from "./dashboard-shared";
 
 export function ScheduleView({ schedule, loading, canEdit, onNewTeam, onEditTeam, onNewWeek, onEditWeek, onGenerate, onScheduleChanged }: { schedule: Schedule; loading: boolean; canEdit: boolean; onNewTeam: () => void; onEditTeam: (team: SupportTeam) => void; onNewWeek: () => void; onEditWeek: (week: SupportWeek) => void; onGenerate: () => void; onScheduleChanged?: () => void }) {
@@ -31,6 +32,7 @@ export function ScheduleView({ schedule, loading, canEdit, onNewTeam, onEditTeam
 
   return (
     <>
+      <SeasonScheduleNote />
       {canEdit && <div className="schedule-toolbar">
         <div><strong>Edição da escala</strong><small>As mudanças aparecem para toda a equipe na hora.</small></div>
         <div className="schedule-toolbar-actions">

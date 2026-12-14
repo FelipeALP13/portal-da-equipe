@@ -4,6 +4,7 @@ import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, or } from "dri
 import type { getDb } from "../db";
 import { agendaAttendees, agendaEvents, agendaReminders, celebrationAlerts, members, notifications, teamMembers, tickets } from "../db/schema";
 import { celebrationText, upcomingCelebrations } from "./team-tools";
+import { seasonGreeting, seasonGreetingPlan } from "./season";
 import { monitorJob } from "./system-monitor";
 import { reviewCycles, reviewManagers, reviewSubmissions } from "../db/schema";
 import { reviewDue, targetsFor } from "./review-tools";
@@ -134,6 +135,25 @@ export async function celebrationsJob(db: Db, now: Date) {
 }
 
 /**
+ * Boas festas: em 24/12 e em 31/12 (dentro do ciclo de Natal), um aviso no sino para a equipe toda, uma vez por ano e por aviso.
+ * Só a partir das 7h, como as comemorações.
+ */
+export async function seasonGreetingsJob(db: Db, now: Date) {
+  const local = isoToLocal(now.toISOString());
+  // Só olha a equipe nos dias de aviso: nos outros dias nem consulta o banco.
+  if (!seasonGreeting(local.day) || local.time < "07:00") return { sent: 0 };
+  const stamp = now.toISOString();
+  const people = await db.select({ id: members.id, name: members.name }).from(members).where(eq(members.active, true));
+  const plan = seasonGreetingPlan(local, people);
+  if (!plan) return { sent: 0 };
+  const claimed = await db.insert(celebrationAlerts).values({ key: plan.key, sentAt: stamp }).onConflictDoNothing().returning({ key: celebrationAlerts.key });
+  if (!claimed.length) return { sent: 0 };
+  const rows = plan.rows.map((row) => ({ ...row, kind: "celebration" as const, actorName: "Portal", createdAt: stamp }));
+  for (let index = 0; index < rows.length; index += 20) await db.insert(notifications).values(rows.slice(index, index + 20));
+  return { sent: rows.length };
+}
+
+/**
  * Avaliação trimestral: 2 dias antes do fim, lembra quem ainda tem avaliações pendentes (uma vez por ciclo);
  * sem ciclo aberto há 90 dias, lembra os administradores de abrir o próximo (uma vez por trimestre).
  */
@@ -216,7 +236,7 @@ export async function peopleJob(db: Db, now: Date) {
 /** Uma rodada completa. Cada parte é independente: o erro de uma não impede as outras. */
 export async function runJobs(db: Db, options: { now?: Date; includeJira?: boolean } = {}) {
   const now = options.now ?? new Date();
-  const result: { jira: { name: string; created: number; updated: number; comments: number; error: string | null }[]; late: unknown; agenda: unknown; recurring: unknown; celebrations: unknown; monitor: unknown; reviews: unknown; people: unknown; scheduled: unknown; housekeeping: unknown; errors: string[] } = { jira: [], late: null, agenda: null, recurring: null, celebrations: null, monitor: null, reviews: null, people: null, scheduled: null, housekeeping: null, errors: [] };
+  const result: { jira: { name: string; created: number; updated: number; comments: number; error: string | null }[]; late: unknown; agenda: unknown; recurring: unknown; celebrations: unknown; season: unknown; monitor: unknown; reviews: unknown; people: unknown; scheduled: unknown; housekeeping: unknown; errors: string[] } = { jira: [], late: null, agenda: null, recurring: null, celebrations: null, season: null, monitor: null, reviews: null, people: null, scheduled: null, housekeeping: null, errors: [] };
   if (options.includeJira !== false) {
     try {
       result.jira = (await syncDue(db, false, now)).map((entry) => ({ name: entry.name, created: entry.created, updated: entry.updated, comments: entry.comments, error: entry.error }));
@@ -228,6 +248,7 @@ export async function runJobs(db: Db, options: { now?: Date; includeJira?: boole
   try { result.agenda = await agendaRemindersJob(db, now); } catch (error) { result.errors.push(`Agenda: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.recurring = await recurringTasksJob(db, isoToLocal(now.toISOString()).day); } catch (error) { result.errors.push(`Repetições: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.celebrations = await celebrationsJob(db, now); } catch (error) { result.errors.push(`Comemorações: ${error instanceof Error ? error.message : "erro"}`); }
+  try { result.season = await seasonGreetingsJob(db, now); } catch (error) { result.errors.push(`Boas festas: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.reviews = await reviewsJob(db, now); } catch (error) { result.errors.push(`Avaliações: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.people = await peopleJob(db, now); } catch (error) { result.errors.push(`Pessoas: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.scheduled = await deliverScheduled(db, now); } catch (error) { result.errors.push(`Mensagens agendadas: ${error instanceof Error ? error.message : "erro"}`); }
