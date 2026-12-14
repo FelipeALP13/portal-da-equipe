@@ -52,7 +52,8 @@ html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .pre
 /* ---- Títulos de página em serifa (editorial), como no painel de referência ---- */
 html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 400; letter-spacing: -.01em; }
 @media (max-width: 1100px) { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 28px; white-space: nowrap; } }
-@media (max-width: 760px) { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 26px; } }
+/* No celular o título longo quebra em duas linhas, em vez de ser cortado. */
+@media (max-width: 760px) { html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .topbar h1 { font-size: 21px; line-height: 1.2; white-space: normal; } }
 html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-page-head p { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: clamp(34px, 3.6vw, 50px); font-weight: 400; letter-spacing: -.01em; }
 html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .content:has(.task-board) .studio-page-head p { font-size: 32px; }
 html[data-season][data-season-ui][data-skin="premium"][data-compose="nova"] .studio-page-head small { letter-spacing: .14em; }
