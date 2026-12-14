@@ -302,6 +302,14 @@ try {
   await expectStatus("somente leitura reabre", "viewer", "POST", "/api/standups", { action: "followup_update", id: created.id, status: "open" }, 403);
   const [{ results: [history] }] = sql(`select count(*) as total from panel_followup_events where followup_id = ${created.id};`);
   expect("histórico do encaminhamento (criação e conclusão)", "member", String(history.total), "2");
+
+  // Anexo de item que já não existe: mesmo que o arquivo tenha sobrado, não abre.
+  const attach = async () => { const form = new FormData(); form.set("ownerType", "task"); form.set("ownerId", String(record.id)); form.set("file", new File(["registro de teste"], "teste.txt", { type: "text/plain" })); const send = () => fetch(`${BASE}/api/attachments`, { method: "POST", body: form, headers: { Origin: BASE, Cookie: `estoque_session=${people.member.token}` } }); const response = await send().catch(async () => { await new Promise((resolve) => setTimeout(resolve, 1500)); return send(); }); return (await response.json()).attachment; };
+  const file = await attach();
+  await expectStatus("abrir anexo de demanda que existe", "member", "GET", `/api/attachments?id=${file.id}`, null, 200);
+  sql(`delete from tasks where id = ${record.id};`);
+  await expectStatus("abrir anexo de demanda que já não existe", "member", "GET", `/api/attachments?id=${file.id}`, null, 404);
+  await expectStatus("apagar o anexo de teste", "member", "POST", "/api/attachments", { action: "delete", id: file.id }, 200);
 } finally {
   cleanup();
 }

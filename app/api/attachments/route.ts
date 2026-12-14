@@ -70,6 +70,9 @@ export async function GET(request: Request) {
       const [row] = await db.select().from(attachments).where(eq(attachments.id, id)).limit(1);
       if (!row) return json({ error: "Arquivo não encontrado." }, 404);
       if (row.ownerType === "plan") { const refused = await planningDocumentsGuard(db, member, "view"); if (refused) return refused; }
+      // Recusa por padrão: tipo desconhecido ou item que já não existe não abre arquivo, mesmo que tenha sobrado.
+      const owner = ownerTypeOf(row.ownerType);
+      if (!owner || !(await ownerExists(db, owner, row.ownerId))) return json({ error: "Arquivo não encontrado." }, 404);
       const object = await bucket().get(row.storageKey);
       if (!object) return json({ error: "Arquivo não encontrado." }, 404);
       const type = ATTACHMENT_TYPES[extensionOf(row.fileName)];
