@@ -20,6 +20,8 @@ import {
 } from "./panel";
 import { usePanelData } from "./panel-data";
 import { NavTabs } from "./nav-tabs";
+import { useModules } from "./modules-context";
+import YearPlanPanel from "./year-plan-panel";
 import { ownerText, PanelRecords } from "./panel-records";
 import { PanelDeadlines } from "./panel-deadlines";
 import { PanelTeam } from "./panel-team";
@@ -39,7 +41,7 @@ function shortDate(value: string) {
 }
 
 const SAVED = "portal.panel";
-type Tab = "overview" | "daily" | "charts" | "team" | "deadlines" | "records" | "month" | "clients" | "quality";
+type Tab = "overview" | "daily" | "charts" | "team" | "deadlines" | "records" | "month" | "clients" | "quality" | "plan";
 /** Abas em que os filtros globais, o período e a atualização valem. */
 const usesFilters = (tab: Tab) => tab === "overview" || tab === "daily" || tab === "charts" || tab === "team" || tab === "deadlines" || tab === "records";
 type Choices = { filters: PanelFilters; period: PeriodKey; from: string; to: string; tab: Tab; indicator: IndicatorKey | null; stale: number; slice: Slice | null };
@@ -53,7 +55,8 @@ function saved(): Choices {
   try { return { ...empty, ...JSON.parse(window.sessionStorage.getItem(SAVED) ?? "{}") as Partial<Choices> }; } catch { return empty; }
 }
 
-export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProjects }: { onOpenTask: (taskId: number) => void; onOpenTicket: (ticketId: number) => void; onOpenProjects: () => void }) {
+export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProjects, onOpenPlan }: { onOpenTask: (taskId: number) => void; onOpenTicket: (ticketId: number) => void; onOpenProjects: () => void; onOpenPlan: () => void }) {
+  const { modules } = useModules();
   const { data, items, error, loading, updatedAt, now, today, refresh } = usePanelData();
   const [choices, setChoices] = useState<Choices>(saved);
   const { filters, period, indicator } = choices;
@@ -94,7 +97,9 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
   // Carga individual e acompanhamento por pessoa: administradores e líderes de time.
   const canSeePeople = data.me.isAdmin || data.me.isLead;
   // Aba Equipe salva por outra pessoa neste navegador não abre para quem não pode.
-  const tab: Tab = choices.tab === "team" && !canSeePeople ? "overview" : choices.tab;
+  // Planejamento Anual: só com o módulo ligado, para administradores e líderes (o servidor confere).
+  const canSeePlan = modules.planning && canSeePeople;
+  const tab: Tab = (choices.tab === "team" && !canSeePeople) || (choices.tab === "plan" && !canSeePlan) ? "overview" : choices.tab;
   const periodText = `${periodLabels[period]}: ${shortDate(range.from)} a ${shortDate(range.to)}`;
   const teamLabel = team ? teamsById.get(Number(team)) ?? "" : "Todos os times";
   const clients = data.clients;
@@ -191,7 +196,7 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
 
   return <div className="leadership-page">
     <div className="report-filters">
-      <div><p className="panel-intro">{tab === "overview" ? "Demandas e chamados num lugar só. Clique num número para ver os registros." : tab === "daily" ? "Roteiro da reunião diária: o que andou, o que travou e o que ficou combinado." : tab === "charts" ? "Como o trabalho andou no período e como está distribuído." : tab === "team" ? "Quem está com o quê, para equilibrar a carga e destravar." : tab === "deadlines" ? "O que está estourando, quanto demora e onde os registros param." : tab === "records" ? "Os registros por trás dos números, com os mesmos filtros." : tab === "month" ? "Resumo pronto do mês, com Excel completo para o fechamento ou a reunião." : tab === "clients" ? "Demandas e horas de cada cliente, para prestar contas ou faturar." : "Prazos de resposta e solução dos chamados, por cliente e mês."}</p></div>
+      <div><p className="panel-intro">{tab === "plan" ? "Andamento do Planejamento Anual e o que pede atenção." : tab === "overview" ? "Demandas e chamados num lugar só. Clique num número para ver os registros." : tab === "daily" ? "Roteiro da reunião diária: o que andou, o que travou e o que ficou combinado." : tab === "charts" ? "Como o trabalho andou no período e como está distribuído." : tab === "team" ? "Quem está com o quê, para equilibrar a carga e destravar." : tab === "deadlines" ? "O que está estourando, quanto demora e onde os registros param." : tab === "records" ? "Os registros por trás dos números, com os mesmos filtros." : tab === "month" ? "Resumo pronto do mês, com Excel completo para o fechamento ou a reunião." : tab === "clients" ? "Demandas e horas de cada cliente, para prestar contas ou faturar." : "Prazos de resposta e solução dos chamados, por cliente e mês."}</p></div>
       <div className="leadership-filters">
         {/* Só nas abas que usam estes dados: os relatórios do mês, por cliente e de qualidade buscam os deles ao abrir. */}
         {usesFilters(tab) && <>
@@ -202,15 +207,15 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
         {tab === "overview" && <button type="button" className="secondary-button" onClick={exportExcel} title="Baixa o painel em Excel com os filtros escolhidos"><Download size={15} /> Exportar Excel</button>}
       </div>
     </div>
-    <NavTabs className="panel-tabs" label="Relatórios do painel" value={tab} activeRef={showTab} onChange={(value) => choose({ tab: value, indicator: null, slice: null })} items={[{ key: "overview", label: "Visão geral" }, { key: "daily", label: "Modo Daily" }, { key: "charts", label: "Gráficos" }, ...(canSeePeople ? [{ key: "team" as const, label: "Equipe" }] : []), { key: "deadlines", label: "Prazos e gargalos" }, { key: "records", label: "Registros" }, { key: "month", label: "Relatório do mês" }, { key: "clients", label: "Por cliente" }, { key: "quality", label: "Qualidade do Suporte" }]} />
+    <NavTabs className="panel-tabs" label="Relatórios do painel" value={tab} activeRef={showTab} onChange={(value) => choose({ tab: value, indicator: null, slice: null })} items={[{ key: "overview", label: "Visão geral" }, { key: "daily", label: "Modo Daily" }, { key: "charts", label: "Gráficos" }, ...(canSeePeople ? [{ key: "team" as const, label: "Equipe" }] : []), { key: "deadlines", label: "Prazos e gargalos" }, { key: "records", label: "Registros" }, ...(canSeePlan ? [{ key: "plan" as const, label: "Planejamento" }] : []), { key: "month", label: "Relatório do mês" }, { key: "clients", label: "Por cliente" }, { key: "quality", label: "Qualidade do Suporte" }]} />
 
     {error && <div className="alert error" role="alert"><TriangleAlert size={16} /><span>{error} Mostrando os dados das {updatedLabel}.</span></div>}
     {!error && stale && <div className="alert info" role="status"><TriangleAlert size={16} /><span>Dados das {updatedLabel}: podem estar desatualizados. Clique em <strong>Atualizar</strong>.</span></div>}
-    {jiraAbandoned > 0 && <div className="alert info" role="status"><TriangleAlert size={16} /><span>{jiraAbandoned === 1 ? "1 chamado em aberto veio" : `${jiraAbandoned} chamados em aberto vieram`} do Jira, mas não há conta do Jira ativa: o que está aqui não é atualizado de lá.</span></div>}
-    {jiraProblems.length > 0 && <div className="alert info" role="status"><TriangleAlert size={16} /><span>Chamados do Jira podem estar desatualizados: {jiraProblems.map((item) => item.name).join(", ")} ({jiraProblems.some((item) => item.failing) ? "erro na busca; veja Chamados → Mais → Contas do Jira" : "sem busca recente"}).</span></div>}
+    {tab !== "plan" && jiraAbandoned > 0 && <div className="alert info" role="status"><TriangleAlert size={16} /><span>{jiraAbandoned === 1 ? "1 chamado em aberto veio" : `${jiraAbandoned} chamados em aberto vieram`} do Jira, mas não há conta do Jira ativa: o que está aqui não é atualizado de lá.</span></div>}
+    {tab !== "plan" && jiraProblems.length > 0 && <div className="alert info" role="status"><TriangleAlert size={16} /><span>Chamados do Jira podem estar desatualizados: {jiraProblems.map((item) => item.name).join(", ")} ({jiraProblems.some((item) => item.failing) ? "erro na busca; veja Chamados → Mais → Contas do Jira" : "sem busca recente"}).</span></div>}
 
-    <button type="button" className={`secondary-button panel-filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="painel-filtros" onClick={() => setFiltersOpen((value) => !value)}>Filtros{activeFilters > 0 ? ` (${activeFilters})` : ""}</button>
-    <div id="painel-filtros" className={`panel-filters ${filtersOpen ? "is-open" : ""}`} role="group" aria-label="Filtros do painel">
+    {tab !== "plan" && <button type="button" className={`secondary-button panel-filters-toggle ${filtersOpen ? "active" : ""}`} aria-expanded={filtersOpen} aria-controls="painel-filtros" onClick={() => setFiltersOpen((value) => !value)}>Filtros{activeFilters > 0 ? ` (${activeFilters})` : ""}</button>}
+    {tab !== "plan" && <div id="painel-filtros" className={`panel-filters ${filtersOpen ? "is-open" : ""}`} role="group" aria-label="Filtros do painel">
       {usesFilters(tab) ? <>
         <select aria-label="Período" value={period} onChange={(event) => choose({ period: event.target.value as PeriodKey })}>{(Object.keys(periodLabels) as PeriodKey[]).map((key) => <option key={key} value={key}>{periodLabels[key]}</option>)}</select>
         {period === "custom" && <><input type="date" aria-label="De" value={choices.from || range.from} onChange={(event) => choose({ from: event.target.value })} /><input type="date" aria-label="Até" value={choices.to || range.to} onChange={(event) => choose({ to: event.target.value })} /></>}
@@ -230,8 +235,9 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
         <select aria-label="Sem movimentação há" title="Quantos dias sem mudança ou comentário contam como parado" value={choices.stale} onChange={(event) => choose({ stale: Number(event.target.value) })}>{STALE_CHOICES.map((days) => <option key={days} value={days}>Parado: {days} dias</option>)}</select>
         {activeFilters > 0 && <button type="button" className="filters-clear" onClick={() => choose({ filters: noFilters })}>Limpar filtros ({activeFilters})</button>}
       </> : null}
-    </div>
+    </div>}
 
+    {tab === "plan" && <YearPlanPanel onOpenPlan={onOpenPlan} />}
     {tab === "month" && <MonthlyReportView tasks={teamTasks} clients={clients} people={people} teamId={team ? Number(team) : null} teamLabel={teamLabel} today={today} showPeople={canSeePeople} />}
     {tab === "quality" && <SupportQualityView teamId={team ? Number(team) : null} teamLabel={teamLabel} today={today} showPeople={canSeePeople} />}
     {tab === "clients" && <ClientsReport tasks={teamTasks} clients={clients} today={today} teamLabel={teamLabel} showPeople={canSeePeople} />}

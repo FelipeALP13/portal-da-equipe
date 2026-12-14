@@ -112,6 +112,14 @@ export function objectiveFlags(item: { ownerId: number | null; dueDate: string |
   return flags;
 }
 
+/** Avisar no sino? "soon" quando faltam até 7 dias, "late" quando o prazo passou. Concluída, cancelada e sem prazo não avisam. */
+export function planDueStage(item: { status: string; dueDate: string | null }, today: string): "soon" | "late" | null {
+  if (!item.dueDate || item.status === "done" || item.status === "canceled") return null;
+  if (item.dueDate < today) return "late";
+  const days = Math.round((Date.parse(`${item.dueDate}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+  return days <= 7 ? "soon" : null;
+}
+
 // ------------------------------------------------------------------------------------------------------ resumo por departamento
 
 export type SummaryRow = { teamId: number | null; status: InitiativeStatus; percent: number | null; flags: Flag[] };

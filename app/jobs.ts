@@ -2,7 +2,9 @@
 // Rodam enquanto alguém da equipe está com o Portal aberto (junto com a busca no Jira).
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
 import type { getDb } from "../db";
-import { agendaAttendees, agendaEvents, agendaReminders, celebrationAlerts, members, notifications, teamMembers, tickets } from "../db/schema";
+import { agendaAttendees, agendaEvents, agendaReminders, celebrationAlerts, members, notifications, planInitiatives, planObjectives, plans, teamMembers, tickets } from "../db/schema";
+import { planDueStage } from "./planning";
+import { loadModules } from "./modules-store";
 import { celebrationText, upcomingCelebrations } from "./team-tools";
 import { seasonGreeting, seasonGreetingPlan } from "./season";
 import { monitorJob } from "./system-monitor";
@@ -233,10 +235,45 @@ export async function peopleJob(db: Db, now: Date) {
   return { sent: rows.length };
 }
 
+/**
+ * Prazos do Planejamento Anual, uma vez por dia e só com o módulo ligado e o plano publicado: avisa o responsável da iniciativa
+ * (sem responsável, os líderes do time) quando faltam até 7 dias e quando o prazo passa. Cada aviso sai uma vez por prazo.
+ */
+export async function planDeadlinesJob(db: Db, now: Date) {
+  const day = isoToLocal(now.toISOString()).day;
+  const stamp = now.toISOString();
+  const claim = async (key: string) => (await db.insert(celebrationAlerts).values({ key, sentAt: stamp }).onConflictDoNothing().returning({ key: celebrationAlerts.key })).length > 0;
+  if (!(await loadModules(db)).planning || !(await claim(`plan-check:${day}`))) return { warned: 0 };
+  const rows = await db.select({ initiative: planInitiatives, teamId: planObjectives.teamId }).from(planInitiatives)
+    .innerJoin(planObjectives, eq(planObjectives.id, planInitiatives.objectiveId))
+    .innerJoin(plans, eq(plans.id, planObjectives.planId))
+    .where(and(eq(plans.status, "published"), isNotNull(planInitiatives.dueDate), inArray(planInitiatives.status, ["not_started", "in_progress"]))).limit(400);
+  const due = rows.flatMap((row) => { const stage = planDueStage(row.initiative, day); return stage ? [{ ...row, stage }] : []; });
+  if (!due.length) return { warned: 0 };
+  const [leads, active] = await Promise.all([
+    db.select({ teamId: teamMembers.teamId, memberId: teamMembers.memberId }).from(teamMembers).innerJoin(members, eq(teamMembers.memberId, members.id)).where(and(eq(teamMembers.isLead, true), eq(members.active, true))),
+    db.select({ id: members.id }).from(members).where(eq(members.active, true)),
+  ]);
+  const isActive = new Set(active.map((row) => row.id));
+  let warned = 0;
+  // Poucos por rodada (limite de consultas); os que sobrarem saem no dia seguinte.
+  for (const { initiative, teamId, stage } of due) {
+    if (warned >= 10) break;
+    const team = initiative.teamId ?? teamId;
+    const to = initiative.ownerId && isActive.has(initiative.ownerId) ? [initiative.ownerId] : leads.filter((row) => row.teamId === team).map((row) => row.memberId);
+    if (!to.length || !(await claim(`plan-due:${initiative.id}:${initiative.dueDate}:${stage}`))) continue;
+    const date = initiative.dueDate!.split("-").reverse().join("/");
+    const text = stage === "late" ? `Iniciativa atrasada (prazo ${date}): ${initiative.title}` : `Iniciativa com prazo em ${date}: ${initiative.title}`;
+    await db.insert(notifications).values(to.map((memberId) => ({ memberId, kind: "plan_due" as const, body: text.slice(0, 140), actorName: "Portal", createdAt: stamp })));
+    warned += 1;
+  }
+  return { warned };
+}
+
 /** Uma rodada completa. Cada parte é independente: o erro de uma não impede as outras. */
 export async function runJobs(db: Db, options: { now?: Date; includeJira?: boolean } = {}) {
   const now = options.now ?? new Date();
-  const result: { jira: { name: string; created: number; updated: number; comments: number; error: string | null }[]; late: unknown; agenda: unknown; recurring: unknown; celebrations: unknown; season: unknown; monitor: unknown; reviews: unknown; people: unknown; scheduled: unknown; housekeeping: unknown; errors: string[] } = { jira: [], late: null, agenda: null, recurring: null, celebrations: null, season: null, monitor: null, reviews: null, people: null, scheduled: null, housekeeping: null, errors: [] };
+  const result: { jira: { name: string; created: number; updated: number; comments: number; error: string | null }[]; late: unknown; agenda: unknown; recurring: unknown; celebrations: unknown; season: unknown; plan: unknown; monitor: unknown; reviews: unknown; people: unknown; scheduled: unknown; housekeeping: unknown; errors: string[] } = { jira: [], late: null, agenda: null, recurring: null, celebrations: null, season: null, plan: null, monitor: null, reviews: null, people: null, scheduled: null, housekeeping: null, errors: [] };
   if (options.includeJira !== false) {
     try {
       result.jira = (await syncDue(db, false, now)).map((entry) => ({ name: entry.name, created: entry.created, updated: entry.updated, comments: entry.comments, error: entry.error }));
@@ -249,6 +286,7 @@ export async function runJobs(db: Db, options: { now?: Date; includeJira?: boole
   try { result.recurring = await recurringTasksJob(db, isoToLocal(now.toISOString()).day); } catch (error) { result.errors.push(`Repetições: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.celebrations = await celebrationsJob(db, now); } catch (error) { result.errors.push(`Comemorações: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.season = await seasonGreetingsJob(db, now); } catch (error) { result.errors.push(`Boas festas: ${error instanceof Error ? error.message : "erro"}`); }
+  try { result.plan = await planDeadlinesJob(db, now); } catch (error) { result.errors.push(`Planejamento: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.reviews = await reviewsJob(db, now); } catch (error) { result.errors.push(`Avaliações: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.people = await peopleJob(db, now); } catch (error) { result.errors.push(`Pessoas: ${error instanceof Error ? error.message : "erro"}`); }
   try { result.scheduled = await deliverScheduled(db, now); } catch (error) { result.errors.push(`Mensagens agendadas: ${error instanceof Error ? error.message : "erro"}`); }

@@ -13,6 +13,7 @@ import Trash2 from "lucide-react/icons/trash-2";
 import Upload from "lucide-react/icons/upload";
 import X from "lucide-react/icons/x";
 import { askConfirm } from "./confirm-dialog";
+import YearPlanImport from "./year-plan-import";
 import { NavTabs } from "./nav-tabs";
 import { Flags, History, Links, Progress, Summary, type LinkView } from "./year-plan-follow";
 import { assignableTeams, matchesFilter, type Flag, type InitiativeFilter, type TeamSummary, initiativeStatusLabels, initiativeStatuses, MAX_CHECKLIST_TEXT, MAX_DESCRIPTION, MAX_TITLE, planStatusLabels, type InitiativeStatus, type PlanStatus } from "./planning";
@@ -52,6 +53,7 @@ export default function YearPlanView({ onOpenTask }: { onOpenTask?: (taskId: num
   const [open, setOpen] = useState<number | null>(null);
   const [filter, setFilter] = useState<InitiativeFilter>("all");
   const [showHistory, setShowHistory] = useState(false);
+  const [importing, setImporting] = useState(false);
   // Sobe a cada alteração, para o histórico aberto buscar de novo.
   const [version, setVersion] = useState(0);
 
@@ -91,6 +93,7 @@ export default function YearPlanView({ onOpenTask }: { onOpenTask?: (taskId: num
   return <div className="year-plan">
     <div className="tasks-toolbar">
       <NavTabs mode="choice" className="tasks-scope" label="Ano do plano" value={year} onChange={(value) => { setData(null); setYear(value); }} items={years.map((value) => ({ key: value, label: String(value) }))} />
+      {plan && !archived && me.canManagePlan && <button type="button" className="secondary-button" onClick={() => setImporting(true)}><Upload size={15} /> Importar planilha</button>}
       {canCreateObjective && <button className="primary-button" disabled={busy} onClick={() => setEditing({ kind: "objective", item: null })}><Plus size={16} /> Novo objetivo</button>}
     </div>
     {error && <div className="alert error"><span>{error}</span><button onClick={() => setError("")} aria-label="Fechar aviso"><X size={16} /></button></div>}
@@ -173,6 +176,7 @@ export default function YearPlanView({ onOpenTask }: { onOpenTask?: (taskId: num
         })}</ul>}
     </>}
 
+    {importing && plan && <YearPlanImport planId={plan.id} onClose={() => setImporting(false)} onDone={async () => { await load(); setVersion((value) => value + 1); }} />}
     {editing && plan && <PlanForm editing={editing} planId={plan.id} data={data} onClose={() => setEditing(null)} onSaved={async () => { setEditing(null); await load(); }} />}
   </div>;
 }

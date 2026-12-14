@@ -1,6 +1,7 @@
 "use client";
 
 import AttachmentsPanel from "./attachments-panel";
+import TaskPlanNote from "./task-plan-note";
 import RecurrencePanel, { type Recurrence } from "./recurrence-panel";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -341,6 +342,8 @@ export function TaskDrawer({ task, allTasks = [], onOpenTask, lookups, me, today
           <div className="mobile-only task-mobile-fields">{fields}</div>
 
           {error && <p className="modal-error task-drawer-error">{error}</p>}
+
+          <TaskPlanNote taskId={task.id} />
 
           <ChecklistPanel taskId={task.id} items={checklist} canEdit={me.canEdit} onChanged={(items) => { setChecklist(items); void onCommented(); }} />
 

@@ -11,6 +11,7 @@ import { goalProgress } from "../../review-tools";
 import { MODULE_OFF_MESSAGE } from "../../modules";
 import { loadModules } from "../../modules-store";
 import { inBatches, loadPlanningScope, logPlanEvent } from "../../planning-store";
+import { MAX_PLAN_IMPORT_ROWS, PLAN_COLUMNS, PLAN_IMPORT_CHUNK, planImport, type PlanRow } from "../../planning-import";
 import {
   averagePercent, initiativeFlags, initiativeProgress, initiativeStatusLabels, isInitiativeStatus, isLinkKind, isPlanStatus, MAX_CHECKLIST_ITEMS, MAX_CHECKLIST_TEXT,
   MAX_DESCRIPTION, MAX_INITIATIVES_PER_OBJECTIVE, MAX_LINKS_PER_INITIATIVE, MAX_OBJECTIVES_PER_PLAN, MAX_TITLE, objectiveFlags, parseYear, planStatusLabels, summarizeByTeam,
@@ -64,6 +65,62 @@ async function teamExists(db: Db, id: number | null) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ leitura
+
+/** As iniciativas do plano em que uma demanda está ligada, só as que a pessoa pode ver. */
+async function plansOfTask(db: Db, taskId: number | null) {
+  const member = await getSessionMember(db);
+  if (!member?.active || !taskId || !(await loadModules(db)).planning) return { items: [] };
+  const scope = await loadPlanningScope(db, member);
+  if (!scope.canView) return { items: [] };
+  const rows = await db.select({ year: plans.year, objective: planObjectives, initiative: planInitiatives }).from(planLinks)
+    .innerJoin(planInitiatives, eq(planInitiatives.id, planLinks.initiativeId))
+    .innerJoin(planObjectives, eq(planObjectives.id, planInitiatives.objectiveId))
+    .innerJoin(plans, eq(plans.id, planObjectives.planId))
+    .where(and(eq(planLinks.kind, "task"), eq(planLinks.refId, taskId))).limit(10);
+  return { items: rows.filter((row) => scope.canSeeObjective(row.objective) && scope.canSeeInitiative(row.initiative, row.objective)).map((row) => ({ year: row.year, objective: row.objective.title, initiative: row.initiative.title })) };
+}
+
+/** Importa linhas da planilha (só administrador). Sem `commit`, só confere; com, grava um lote pequeno. */
+async function importPlan(db: Db, member: Member, planId: number, body: Record<string, unknown>, now: string) {
+  const commit = body.commit === true;
+  const list = Array.isArray(body.rows) ? (body.rows as Record<string, unknown>[]) : [];
+  if (!list.length || list.length > (commit ? PLAN_IMPORT_CHUNK : MAX_PLAN_IMPORT_ROWS)) return json({ error: "Envie as linhas da planilha em lotes." }, 400);
+  const rows: PlanRow[] = list.map((row) => ({ line: Number(row?.line) || 0, ...(Object.fromEntries(PLAN_COLUMNS.map((column) => [column.key, String(row?.[column.key] ?? "").trim().slice(0, 200)])) as Omit<PlanRow, "line">) }));
+
+  const [teamRows, people, objectiveRows] = await Promise.all([
+    db.select({ id: teams.id, name: teams.name }).from(teams),
+    db.select({ id: members.id, name: members.name, email: members.email }).from(members).where(eq(members.active, true)),
+    db.select({ id: planObjectives.id, title: planObjectives.title, sortOrder: planObjectives.sortOrder }).from(planObjectives).where(eq(planObjectives.planId, planId)),
+  ]);
+  const initiativeRows = (await Promise.all(inBatches(objectiveRows.map((row) => row.id)).map((ids) => db.select({ id: planInitiatives.id, objectiveId: planInitiatives.objectiveId, title: planInitiatives.title }).from(planInitiatives).where(inArray(planInitiatives.objectiveId, ids))))).flat();
+  const itemRows = (await Promise.all(inBatches(initiativeRows.map((row) => row.id)).map((ids) => db.select({ initiativeId: planChecklistItems.initiativeId, text: planChecklistItems.text }).from(planChecklistItems).where(inArray(planChecklistItems.initiativeId, ids))))).flat();
+
+  const plan = planImport(rows, { teams: teamRows, people, objectives: objectiveRows, initiatives: initiativeRows, items: itemRows });
+  if (!commit || plan.errors.length) return json({ summary: plan.summary, errors: plan.errors.slice(0, 30), totalErrors: plan.errors.length }, commit ? 409 : 200);
+
+  const created = new Map<string, number>();
+  let order = Math.max(0, ...objectiveRows.map((row) => row.sortOrder));
+  for (const step of plan.steps) {
+    let objectiveId = step.objective.id ?? created.get(step.objective.key);
+    if (!objectiveId) {
+      const [saved] = await db.insert(planObjectives).values({ planId, title: step.objective.title, description: "", teamId: step.objective.teamId, ownerId: step.objective.ownerId, dueDate: step.objective.dueDate, sortOrder: ++order, createdAt: now, updatedAt: now }).returning({ id: planObjectives.id });
+      objectiveId = saved.id;
+      created.set(step.objective.key, objectiveId);
+    }
+    if (!step.initiative) continue;
+    let initiativeId = step.initiative.id ?? created.get(step.initiative.key);
+    if (!initiativeId) {
+      const [saved] = await db.insert(planInitiatives).values({ objectiveId, title: step.initiative.title, description: "", teamId: null, ownerId: step.initiative.ownerId, startDate: step.initiative.startDate, dueDate: step.initiative.dueDate, status: "not_started", sortOrder: step.line, createdAt: now, updatedAt: now }).returning({ id: planInitiatives.id });
+      initiativeId = saved.id;
+      created.set(step.initiative.key, initiativeId);
+    }
+    if (step.item?.create) await db.insert(planChecklistItems).values({ initiativeId, text: step.item.text, sortOrder: step.line });
+  }
+  await db.update(plans).set({ updatedAt: now }).where(eq(plans.id, planId));
+  const { objectives: o, initiatives: i, items: c } = plan.summary;
+  if (o + i + c) await logPlanEvent(db, { planId, entityType: "plan", entityId: planId, action: "imported", summary: `Importou da planilha: ${o} objetivo(s), ${i} iniciativa(s) e ${c} item(ns)`, actor: { id: member.id, name: member.name }, now });
+  return json({ summary: plan.summary, errors: [], totalErrors: 0 });
+}
 
 async function loadPlan(db: Db, scope: PlanningScope, year: number) {
   const [plan] = await db.select().from(plans).where(eq(plans.year, year)).limit(1);
@@ -138,10 +195,12 @@ async function loadPlan(db: Db, scope: PlanningScope, year: number) {
 export async function GET(request: Request) {
   try {
     const db = getDb();
+    const params = new URL(request.url).searchParams;
+    // Indicação na demanda: quem não vê o planejamento recebe uma lista vazia (sem registrar tentativa barrada).
+    if (params.has("taskId")) return json(await plansOfTask(db, idOf(params.get("taskId"))));
     const entered = await enter(db);
     if (entered instanceof Response) return entered;
     const { scope } = entered;
-    const params = new URL(request.url).searchParams;
     const year = parseYear(params.get("year")) ?? Number(todayInSaoPaulo().slice(0, 4));
 
     // Listas para ligar uma iniciativa (buscadas só quando a pessoa vai ligar): demandas em aberto ou concluídas, projetos e metas de time.
@@ -176,7 +235,7 @@ export async function POST(request: Request) {
     const entered = await enter(db);
     if (entered instanceof Response) return entered;
     const { member, scope } = entered;
-    const body = await readJsonBody(request);
+    const body = await readJsonBody(request, 400 * 1024);
     if (body instanceof Response) return body;
     const action = String(body.action ?? "");
     const now = new Date().toISOString();
@@ -233,6 +292,14 @@ export async function POST(request: Request) {
       await removeAttachmentsOf(db, "plan", deleted.id);
       await writeAudit(db, { actorUserId: member.userId, actorName: member.name, action: "plan_deleted", targetType: "plan", targetId: deleted.id, details: `Plano de ${deleted.year}` }).catch((error) => console.error("audit log failed", error));
       return json({ ok: true });
+    }
+
+    if (action === "importPlan") {
+      if (!scope.canManagePlan) return denied("Só administradores importam o plano.");
+      const planId = idOf(body.planId);
+      const [plan] = planId ? await db.select().from(plans).where(eq(plans.id, planId)).limit(1) : [];
+      if (!plan) return json({ error: "Plano não encontrado." }, 404);
+      return archived(plan) ?? importPlan(db, member, plan.id, body, now);
     }
 
     // ---- Objetivos

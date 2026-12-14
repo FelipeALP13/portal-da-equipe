@@ -103,3 +103,13 @@
   .year-plan .yp-summary .yp-progress { min-width: 0; }
   .year-plan .yp-row .yp-progress { order: 3; flex: 1 1 100%; }
 }
+
+/* ---- Painel (o que pede atenção) e indicação na demanda ---- */
+.year-plan .yp-attention { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.year-plan .yp-attention li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+.year-plan .yp-attention li > span:first-child { display: grid; min-width: 0; flex: 1 1 220px; gap: 3px; justify-items: start; }
+.year-plan .yp-attention small { color: var(--text-muted); font-size: var(--fs-xs); }
+.task-plan-note { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.task-plan-note li { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: var(--radius); color: var(--text-secondary); background: var(--brand-soft); font-size: var(--fs-sm); line-height: 1.45; }
+.task-plan-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--brand-text); }
+.task-plan-note small { color: var(--text-muted); }
