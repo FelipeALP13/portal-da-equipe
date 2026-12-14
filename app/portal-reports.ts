@@ -12,6 +12,24 @@ export const MAX_REPORT_TITLE = 120;
 export const MAX_REPORT_DETAILS = 3000;
 export const MAX_OPEN_REPORTS_PER_PERSON = 20;
 
+// Prints do relato. Cada imagem é uma gravação no armazenamento (o plano gratuito tem limite diário): por isso o teto é curto.
+export const MAX_REPORT_IMAGES = 5;
+export const MAX_REPORT_IMAGE_BYTES = 8 * 1024 * 1024;
+export const MAX_REPORT_TOTAL_BYTES = 20 * 1024 * 1024;
+export const REPORT_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp"] as const;
+const megabytes = (bytes: number) => bytes / 1024 / 1024;
+
+/** Confere um print antes de juntar aos que já existem no relato. Devolve a mensagem de erro (com o nome do arquivo) ou null. */
+export function reportImageProblem(fileName: string, size: number, existing: { count: number; bytes: number }) {
+  const extension = fileName.toLowerCase().split(".").pop() ?? "";
+  if (!(REPORT_IMAGE_EXTENSIONS as readonly string[]).includes(extension)) return `${fileName}: use uma imagem PNG, JPG, GIF ou WebP.`;
+  if (size <= 0) return `${fileName}: o arquivo está vazio.`;
+  if (size > MAX_REPORT_IMAGE_BYTES) return `${fileName}: a imagem passa de ${megabytes(MAX_REPORT_IMAGE_BYTES)} MB.`;
+  if (existing.count >= MAX_REPORT_IMAGES) return `${fileName}: cada relato aceita até ${MAX_REPORT_IMAGES} imagens.`;
+  if (existing.bytes + size > MAX_REPORT_TOTAL_BYTES) return `${fileName}: juntas, as imagens passam de ${megabytes(MAX_REPORT_TOTAL_BYTES)} MB.`;
+  return null;
+}
+
 export const isReportKind = (value: unknown): value is ReportKind => typeof value === "string" && (reportKinds as readonly string[]).includes(value);
 export const isReportStatus = (value: unknown): value is ReportStatus => typeof value === "string" && (reportStatuses as readonly string[]).includes(value);
 /** Ainda precisa de atenção (aparece em "Abertos"). */

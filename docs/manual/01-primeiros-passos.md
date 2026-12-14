@@ -158,8 +158,12 @@ Achou um erro ou tem uma ideia para o Portal? Conte por aqui, em vez de mandar n
 1. Abra **Ajuda** no menu e escolha a aba **Reportar problema**. Também dá pelo **+ Criar → Reportar problema no Portal** ou pela busca (**Ctrl + K**).
 2. Clique em **Reportar problema** e escolha **Erro ou algo estranho** ou **Sugestão de melhoria**.
 3. Preencha **O que aconteceu?** (ou **Qual a ideia?**) e, se quiser, os **Detalhes**: o que você fez antes, o que esperava e o que apareceu.
-4. Se ajudar, clique em **Anexar print** ou cole a imagem com **Ctrl + V**.
+4. Se ajudar, clique em **Anexar prints** (dá para escolher várias imagens de uma vez), cole com **Ctrl + V** ou arraste para a janela. Para juntar outras, clique em **Adicionar mais**; o **X** em cada miniatura tira a imagem antes do envio. Vale PNG, JPG, GIF ou WebP, até 5 imagens por relato, 8 MB cada e 20 MB no total (fotos muito grandes são reduzidas antes de ir).
 5. Clique em **Enviar**. O Portal guarda junto a tela em que você estava.
+
+Se algum print não for enviado, o relato já fica registrado e a janela continua aberta com o que faltou: clique em **Tentar de novo** ou em **Concluir assim mesmo**.
+
+No relato, clique numa miniatura para ver a imagem maior. Só quem relatou e os administradores abrem os prints.
 
 Os administradores recebem o aviso no sino. Quando eles mudam a situação (**Recebido**, **Em correção**, **Resolvido** ou **Não será feito**) ou respondem, você recebe o aviso. Seus relatos ficam em **Abertos** e, depois de decididos, em **Resolvidos e encerrados**. Enquanto ainda está **Recebido**, você pode **Tirar** o relato.
 

@@ -1,8 +1,9 @@
 // Problemas e sugestões do Portal: qualquer pessoa relata e acompanha os seus; administradores veem todos,
 // mudam a situação e respondem (quem relatou recebe aviso no sino).
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../db";
-import { members, notifications, portalReports } from "../../../db/schema";
+import { attachments, members, notifications, portalReports } from "../../../db/schema";
+import { removeAttachmentsOf } from "../../attachments-store";
 import { getSessionMember, type SessionMember } from "../../auth-session";
 import { writeAudit } from "../../audit";
 import { hasTrustedOrigin } from "../../request-security";
@@ -41,10 +42,20 @@ export async function GET() {
     if (!member?.active) return json({ error: "Entre com seu usuário e senha para acessar o sistema." }, 401);
     const admin = isAdmin(member);
     const rows = await db.select().from(portalReports).where(admin ? undefined : eq(portalReports.createdById, member.id)).orderBy(desc(portalReports.createdAt)).limit(300);
+    // Prints dos relatos que a pessoa pode ver (em lotes: o banco aceita poucos valores por consulta).
+    const files: { id: number; ownerId: number; fileName: string }[] = [];
+    for (let start = 0; start < rows.length; start += 50) {
+      const ids = rows.slice(start, start + 50).map((row) => row.id);
+      files.push(...await db.select({ id: attachments.id, ownerId: attachments.ownerId, fileName: attachments.fileName }).from(attachments).where(and(eq(attachments.ownerType, "portal_report"), inArray(attachments.ownerId, ids))).orderBy(asc(attachments.id)));
+    }
     const reports = sortReports(rows).map((row) => ({
       id: row.id, kind: row.kind, title: row.title, details: row.details, screen: row.screen,
       device: admin ? row.device : "", status: row.status, response: row.response,
-      imageUrl: row.imageKey ? `/api/media?key=${encodeURIComponent(row.imageKey)}` : null,
+      // Relatos antigos têm um print só (imageKey); os novos usam anexos, abertos só por quem relatou e administradores.
+      images: [
+        ...(row.imageKey ? [{ id: 0, fileName: "print.png", url: `/api/media?key=${encodeURIComponent(row.imageKey)}` }] : []),
+        ...files.filter((file) => file.ownerId === row.id).map((file) => ({ id: file.id, fileName: file.fileName, url: `/api/attachments?id=${file.id}` })),
+      ],
       createdByName: row.createdByName, mine: row.createdById === member.id, updatedByName: row.updatedByName,
       createdAt: row.createdAt, updatedAt: row.updatedAt,
       canDelete: row.status === "open" && (admin || row.createdById === member.id),
@@ -100,6 +111,7 @@ export async function POST(request: Request) {
     if (action === "delete") {
       if (!isOpenReport(row.status) || row.status !== "open") return json({ error: "Relatos em correção ou decididos ficam no histórico." }, 409);
       await db.delete(portalReports).where(eq(portalReports.id, row.id));
+      await removeAttachmentsOf(db, "portal_report", row.id);
       return json({ ok: true });
     }
 

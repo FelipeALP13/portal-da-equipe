@@ -649,7 +649,8 @@ export const auditLogs = sqliteTable("audit_logs", {
 export const attachments = sqliteTable("attachments", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   // "task_comment": arquivo de um comentário de demanda (ownerId = id do evento do comentário); separado dos anexos gerais.
-  ownerType: text("owner_type", { enum: ["task", "ticket", "task_comment", "plan"] }).notNull(),
+  // "portal_report": print de um relato de problema (ownerId = id do relato); só quem relatou e administradores abrem.
+  ownerType: text("owner_type", { enum: ["task", "ticket", "task_comment", "plan", "portal_report"] }).notNull(),
   ownerId: integer("owner_id").notNull(),
   storageKey: text("storage_key").notNull(),
   fileName: text("file_name").notNull(),

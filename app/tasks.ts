@@ -34,7 +34,7 @@ export const taskPriorityLabels: Record<TaskPriority, string> = {
 };
 
 /** Categorias das planilhas de Suporte e Desenvolvimento (lista unificada). */
-export const taskCategories = ["Atendimento", "Incidente", "Solicitação", "Bug", "Desenvolvimento", "Melhoria", "Análise", "Homologação", "Deploy", "Reunião", "Rotina interna", "Suporte", "Treinamento"] as const;
+export const taskCategories = ["Atendimento", "Incidente", "Solicitação", "Bug", "Desenvolvimento", "Melhoria", "Análise", "Homologação", "Deploy", "Reunião", "Rotina interna", "Suporte", "Treinamento", "Marketing/Design"] as const;
 
 export const TASK_CODE_PREFIX = "DEM";
 export const MAX_TITLE_LENGTH = 160;

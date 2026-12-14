@@ -4686,20 +4686,23 @@ select option:disabled { color: var(--text-muted); }
 .portal-report-status.doing { border-color: var(--brand-border); color: var(--brand-text); background: var(--brand-soft); }
 .portal-report-status.done { border-color: color-mix(in srgb, var(--success-solid) 35%, transparent); color: var(--success-text); background: var(--success-soft); }
 .portal-report-details { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; }
-.portal-report-image { justify-self: start; }
-.portal-report-image img { display: block; max-width: min(360px, 100%); max-height: 200px; border: 1px solid var(--border); border-radius: var(--radius); object-fit: contain; }
 .portal-report-meta { color: var(--text-muted); font-size: var(--fs-xs); }
 .portal-report-response { margin: 0; padding: 8px 10px; border-left: 3px solid var(--brand); border-radius: var(--radius-sm); color: var(--text-secondary); background: var(--brand-soft); font-size: var(--fs-sm); white-space: pre-wrap; }
 .portal-report-manage { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
 .portal-report-manage textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-sm); resize: vertical; }
 .portal-report-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .portal-report-actions button { display: inline-flex; align-items: center; gap: 6px; }
-.portal-report-attach { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.portal-report-attach > label.secondary-button { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.portal-report-attach { display: grid; gap: 10px; }
+.portal-report-attach-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.portal-report-attach .portal-report-attach-head label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; width: auto; white-space: nowrap; cursor: pointer; }
+.portal-report-attach-head label:focus-within { box-shadow: var(--focus-ring); }
+.portal-report-attach .portal-report-attach-head label.disabled { opacity: .55; cursor: default; }
 .portal-report-attach small { color: var(--text-muted); font-size: var(--fs-xs); }
-.portal-report-thumb { position: relative; display: inline-block; }
-.portal-report-thumb img { display: block; max-width: 220px; max-height: 120px; border: 1px solid var(--border); border-radius: var(--radius); }
-.portal-report-thumb button { position: absolute; top: 4px; right: 4px; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: white; background: rgba(15,23,42,.7); cursor: pointer; }
+.portal-report-attach .comment-pending { padding: 8px 8px 0 0; }
+.portal-report-attach .comment-pending li > button { box-sizing: border-box; width: 26px !important; min-width: 26px !important; height: 26px !important; min-height: 26px !important; padding: 0; }
+/* O campo de arquivo fica invisível, mas alcançável pelo teclado; sem isto ele herda a largura dos campos e alarga a janela. */
+.portal-report-attach .portal-report-attach-head label { position: relative; }
+.portal-report-attach input[type="file"] { position: absolute; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: 0; padding: 0; border: 0; opacity: 0; }
 @media (max-width: 760px) {
   .portal-reports-intro { flex-wrap: wrap; }
   .portal-reports-intro .primary-button { width: 100%; justify-content: center; }

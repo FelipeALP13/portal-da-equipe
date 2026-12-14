@@ -49,7 +49,7 @@ Atenção:
 2. Se quiser, clique em **Usar um modelo** para começar com categoria, time, prioridade e checklist prontos. Ou **Começar do zero**.
 3. Preencha o **Título da demanda**.
 4. Escolha os **Responsáveis** e, se houver, o **Resp. Suporte** (quem apoia). O Portal avisa se a pessoa está de férias ou ausente no período.
-5. Defina **Status**, **Prioridade**, **Cliente / Projeto**, **Categoria**, **Time**, **Projeto grande** e **Sprint**, se fizer sentido.
+5. Defina **Status**, **Prioridade**, **Cliente / Projeto**, **Categoria**, **Time**, **Projeto grande** e **Sprint**, se fizer sentido. A **Categoria** vem de uma lista pronta: Atendimento, Incidente, Solicitação, Bug, Desenvolvimento, Melhoria, Análise, Homologação, Deploy, Reunião, Rotina interna, Suporte, Treinamento e Marketing/Design. Os **Times** são criados em [Pessoas](11-pessoas.md).
 6. Defina o prazo. Os **Atalhos de prazo** preenchem datas comuns com um clique. Em **Período**, escolha **Manhã**, **Tarde** ou qualquer hora.
 7. Se quiser, informe **Horas estimadas** e a **Origem / Ticket** (ex.: "WhatsApp", "TICKET-663").
 8. Escreva a descrição e, se quiser, clique em **Adicionar checklist** (um passo por linha).

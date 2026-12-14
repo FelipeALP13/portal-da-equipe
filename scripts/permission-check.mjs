@@ -28,6 +28,8 @@ const now = new Date().toISOString();
 function cleanup() {
   sql(`delete from time_entries where note = '${MARK}';`);
   sql(`delete from tasks where title = '${MARK}';`);
+  sql(`delete from attachments where owner_type = 'portal_report' and owner_id in (select id from portal_reports where title = '${MARK}');`);
+  sql(`delete from portal_reports where title = '${MARK}';`);
   sql(`delete from teams where name = '${MARK}';`);
   sql(`delete from client_systems where name = '${MARK}';`);
   sql(`delete from goals where title = '${MARK}';`);
@@ -311,6 +313,28 @@ try {
   sql(`delete from tasks where id = ${record.id};`);
   await expectStatus("abrir anexo de demanda que já não existe", "member", "GET", `/api/attachments?id=${file.id}`, null, 404);
   await expectStatus("apagar o anexo de teste", "member", "POST", "/api/attachments", { action: "delete", id: file.id }, 200);
+
+  // Prints de relato de problema: só quem relatou (e administradores) enviam e abrem. Aqui o dono é o "Somente leitura".
+  const request = async (who, path, init) => { const send = () => fetch(BASE + path, { ...init, headers: { Origin: BASE, Cookie: `estoque_session=${people[who].token}`, ...init.headers } }); return send().catch(async () => { await new Promise((resolve) => setTimeout(resolve, 1500)); return send(); }); };
+  const reported = await (await request("viewer", "/api/portal-reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create", kind: "bug", title: MARK }) })).json();
+  const reportId = reported.report.id;
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
+  const print = async (who, name = "tela.png", bytes = png) => { const form = new FormData(); form.set("ownerType", "portal_report"); form.set("ownerId", String(reportId)); form.set("file", new File([new Uint8Array(bytes)], name)); const response = await request(who, "/api/attachments", { method: "POST", body: form }); return { status: response.status, data: await response.json().catch(() => ({})) }; };
+  expect("outra pessoa não envia print no relato alheio", "member", String((await print("member")).status), "404");
+  expect("print que não é imagem é recusado", "viewer", String((await print("viewer", "notas.txt", [1, 2, 3])).status), "400");
+  expect("print com conteúdo falso é recusado", "viewer", String((await print("viewer", "falso.png", [1, 2, 3, 4])).status), "400");
+  const sent = [];
+  for (let index = 0; index < 5; index++) sent.push(await print("viewer"));
+  expect("quem relatou envia cinco prints", "viewer", sent.map((item) => item.status).join(","), "201,201,201,201,201");
+  expect("o sexto print é recusado", "viewer", String((await print("viewer")).status), "400");
+  const printId = sent[0].data.attachment?.id;
+  await expectStatus("quem relatou abre o print", "viewer", "GET", `/api/attachments?id=${printId}`, null, 200);
+  await expectStatus("outra pessoa não abre o print", "member", "GET", `/api/attachments?id=${printId}`, null, 404);
+  await expectStatus("outra pessoa não lista os prints", "member", "GET", `/api/attachments?ownerType=portal_report&ownerId=${reportId}`, null, 404);
+  await expectStatus("outra pessoa não apaga o print", "member", "POST", "/api/attachments", { action: "delete", id: printId }, 404);
+  await expectStatus("sem login não abre o print", null, "GET", `/api/attachments?id=${printId}`, null, 401);
+  await expectStatus("quem relatou tira o relato", "viewer", "POST", "/api/portal-reports", { action: "delete", reportId }, 200);
+  await expectStatus("print some junto com o relato", "viewer", "GET", `/api/attachments?id=${printId}`, null, 404);
 } finally {
   cleanup();
 }

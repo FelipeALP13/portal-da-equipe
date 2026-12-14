@@ -221,7 +221,6 @@ html[data-theme="dark"] { --chart-grid: #263244; --chart-baseline: #495669; }
 :where(html[data-theme="dark"]) .cropper-frame { box-shadow: inset 0 0 0 2px rgba(19, 27, 40, .9); }
 :where(html[data-theme="dark"]) .cropper-view.circle .cropper-frame { box-shadow: 0 0 0 9999px rgba(15, 23, 42, .5), inset 0 0 0 2px rgba(19, 27, 40, .9); }
 :where(html[data-theme="dark"]) .primary-button.danger-button { color: #ffffff; }
-:where(html[data-theme="dark"]) .portal-report-thumb button { color: #ffffff; }
 :where(html[data-theme="dark"]) .kb-pdf-page canvas { background: #1a2028; }
 html[data-theme="dark"] { --canvas: #0d141f; }
 :where(html[data-theme="dark"]) body { background: #0d141f; }
