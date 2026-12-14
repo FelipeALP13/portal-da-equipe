@@ -93,8 +93,8 @@ html[data-skin="premium"][data-compose="nova"] .studio-actions button { min-heig
   background: radial-gradient(420px 300px at 100% 0, color-mix(in srgb, var(--brand) 85%, #fff 15%), transparent 62%), linear-gradient(160deg, var(--studio-blue), var(--studio-night)); box-shadow: var(--shadow-lg); }
 .studio-focus h3 { align-self: flex-start; margin: 0; color: #fff; font-size: 17px; font-weight: 600; }
 .studio-ring { position: relative; width: 168px; height: 168px; margin: 10px 0 8px; }
-.studio-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.studio-ring circle { fill: none; stroke: rgb(255 255 255 / .16); stroke-width: 11; }
+.studio-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.studio-ring > svg circle { fill: none; stroke: rgb(255 255 255 / .16); stroke-width: 11; }
 .studio-ring circle.value { stroke: #fff; stroke-linecap: round; transition: stroke-dasharray .7s ease; }
 .studio-ring > span { position: absolute; inset: 0; display: grid; place-items: center; }
 .studio-ring strong { font-family: var(--font-display); font-size: 46px; font-weight: 600; letter-spacing: -.03em; }
