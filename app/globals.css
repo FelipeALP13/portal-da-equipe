@@ -1549,7 +1549,8 @@ mark.mention { padding: 0 2px; border-radius: 4px; color: var(--brand-text); bac
 /* Integração com o Jira */
 .jira-badge { flex: 0 0 auto; padding: 1px 7px; border-radius: var(--radius-sm); color: var(--brand-text); background: var(--brand-muted); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
 .ticket-title .jira-badge { margin-right: 2px; }
-.jira-origin { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; padding: 9px 11px; border-radius: var(--radius); color: var(--text-secondary); background: #f0f5ff; font-size: var(--fs-sm); line-height: 1.45; }
+.jira-origin { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; padding: 9px 11px; border-radius: var(--radius); color: var(--text-secondary); background: var(--brand-soft); font-size: var(--fs-sm); line-height: 1.45; }
+.jira-origin-text { flex: 1 1 260px; min-width: 0; }
 .jira-origin a { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--brand-text); font-weight: 700; }
 .jira-modal { width: min(780px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
 .jira-body { padding: 4px 25px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
