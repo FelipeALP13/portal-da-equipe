@@ -284,7 +284,7 @@ export default function TasksView({ openRequest = null, onOpenRequestHandled, cr
         <option value="">Todas as categorias</option>
         {lookups.categories.map((category) => <option key={category} value={category}>{category}</option>)}
       </select>
-      {lookups.teams.length > 0 && <select aria-label="Filtrar por time" value={filters.team} onChange={(event) => setFilters({ ...filters, team: event.target.value })}>
+      {lookups.teams.length > 0 && <select className="team-select" aria-label="Filtrar por time" value={filters.team} onChange={(event) => setFilters({ ...filters, team: event.target.value })}>
         <option value="">Todos os times</option>
         {lookups.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
         <option value="none">Sem time</option>

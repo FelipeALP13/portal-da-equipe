@@ -222,7 +222,7 @@ export default function LeadershipView({ onOpenTask, onOpenTicket, onOpenProject
         <select aria-label="Tipo de registro" value={filters.kind} onChange={(event) => filter({ kind: event.target.value as PanelFilters["kind"] })}><option value="">Demandas e chamados</option><option value="task">Só demandas</option><option value="ticket">Só chamados</option></select>
         <select aria-label="Cliente" value={filters.client} onChange={(event) => filter({ client: event.target.value })}><option value="">Todos os clientes</option>{clientOptions.map((name) => <option key={name} value={name}>{name}</option>)}</select>
       </> : null}
-      <select aria-label="Time" value={filters.team} onChange={(event) => filter({ team: event.target.value })}><option value="">Todos os times</option>{teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}{usesFilters(tab) && <option value="none">Sem time</option>}</select>
+      <select className="team-select" aria-label="Time" value={filters.team} onChange={(event) => filter({ team: event.target.value })}><option value="">Todos os times</option>{teams.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}{usesFilters(tab) && <option value="none">Sem time</option>}</select>
       {usesFilters(tab) ? <>
         <select aria-label="Responsável" value={applied.person} onChange={(event) => filter({ person: event.target.value })}>
           <option value="">Todos os responsáveis</option>
