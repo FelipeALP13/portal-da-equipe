@@ -8,6 +8,7 @@ import type { Modules } from "./modules";
 const OPTIONS: { key: keyof Modules; label: string; description: string }[] = [
   { key: "copa", label: "Copa: estoque e compras", description: "Itens da copa, lista de compras, pedidos da equipe e relatórios." },
   { key: "maintenance", label: "Manutenção do escritório", description: "Pedidos de conserto e acompanhamento." },
+  { key: "planning", label: "Planejamento Anual", description: "Plano do ano com objetivos, iniciativas e documento oficial. Só administradores e líderes de time veem." },
 ];
 
 export function ModulesPanel() {

@@ -1,0 +1,62 @@
+/* Planejamento Anual (year-plan-view.tsx). Só tokens: acompanha o claro, o escuro e o tema de Natal. */
+.year-plan { display: grid; gap: 14px; }
+.year-plan .yp-plan, .year-plan .yp-documents, .year-plan .yp-objective { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.year-plan .yp-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.year-plan .yp-plan > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.year-plan h2, .year-plan h3, .year-plan h4 { margin: 0; }
+.year-plan h2 { font-size: var(--fs-xl); }
+.year-plan h3 { font-size: var(--fs-md); }
+.year-plan h4 { color: var(--text-muted); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
+.year-plan .yp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.year-plan .yp-pill { flex: 0 0 auto; padding: 3px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; color: var(--text-secondary); background: var(--surface-sunken); }
+.year-plan .yp-pill:is(.published, .in_progress) { color: var(--brand-text); background: var(--brand-soft); }
+.year-plan .yp-pill.done { color: var(--success-text); background: var(--success-soft); }
+.year-plan .yp-pill.canceled { color: var(--text-muted); text-decoration: line-through; }
+
+.year-plan .yp-documents { display: grid; gap: 10px; }
+.year-plan .yp-documents header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.year-plan .yp-documents header label { cursor: pointer; }
+.year-plan .yp-documents header label:focus-within { box-shadow: var(--focus-ring); }
+.year-plan .yp-documents p { margin: 0; }
+.year-plan .yp-documents ul, .year-plan .yp-objectives, .year-plan .yp-initiatives, .year-plan .yp-checklist ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.year-plan .yp-documents li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+.year-plan .yp-documents li > a:not(.yp-icon) { display: grid; min-width: 0; flex: 1; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.year-plan .yp-documents small { color: var(--text-muted); font-size: var(--fs-xs); }
+
+.year-plan .yp-objectives { gap: 14px; }
+.year-plan .yp-objective { display: grid; gap: 10px; }
+.year-plan .yp-objective > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.year-plan .yp-objective > .link-button { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 34px; }
+.year-plan .yp-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 5px 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.year-plan .yp-team { color: var(--text-secondary); font-weight: 700; }
+.year-plan .yp-text { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.5; white-space: pre-line; }
+.year-plan .yp-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-muted); background: var(--surface); cursor: pointer; }
+.year-plan .yp-icon:hover { color: var(--brand-text); border-color: var(--brand); }
+.year-plan .yp-icon.danger:hover { color: var(--danger-text); border-color: var(--danger-border); }
+
+.year-plan .yp-initiatives > li { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-alt); }
+.year-plan .yp-row { display: flex; width: 100%; min-height: 52px; align-items: center; gap: 10px; padding: 8px 12px; border: 0; color: var(--text); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.year-plan .yp-row svg { flex: 0 0 auto; transform: rotate(-90deg); transition: transform .15s; }
+.year-plan .yp-row[aria-expanded="true"] svg { transform: none; }
+.year-plan .yp-row:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.year-plan .yp-row-title { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.year-plan .yp-row-title strong { font-size: var(--fs-base); overflow-wrap: anywhere; }
+.year-plan .yp-row-title small { color: var(--text-muted); font-size: var(--fs-xs); }
+.year-plan .yp-detail { display: grid; gap: 12px; padding: 12px 14px 14px; border-top: 1px solid var(--border-subtle); background: var(--surface); }
+.year-plan .yp-detail p { margin: 0; }
+.year-plan .yp-checklist { display: grid; gap: 8px; }
+.year-plan .yp-checklist ul { gap: 2px; }
+.year-plan .yp-checklist li { display: flex; align-items: center; gap: 8px; }
+.year-plan .yp-checklist label { display: flex; min-height: 36px; flex: 1; align-items: center; gap: 10px; font-size: var(--fs-sm); cursor: pointer; }
+.year-plan .yp-checklist label input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--brand); }
+.year-plan .yp-checklist li.done span { color: var(--text-muted); text-decoration: line-through; }
+.year-plan .yp-checklist li .yp-icon { border-color: transparent; background: transparent; }
+.year-plan .yp-checklist small { color: var(--text-muted); }
+.year-plan .yp-checklist form { display: flex; flex-wrap: wrap; gap: 8px; }
+.year-plan .yp-checklist form input { min-width: 0; height: var(--control-h); flex: 1 1 200px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--surface); font: inherit; font-size: var(--fs-sm); }
+.yp-modal { width: min(640px, calc(100vw - 32px)); }
+@media (max-width: 560px) {
+  .year-plan .yp-objective, .year-plan .yp-plan, .year-plan .yp-documents { padding: 14px 12px; }
+  .year-plan .yp-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .year-plan .yp-row svg { transition: none; } }

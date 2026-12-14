@@ -3,6 +3,7 @@ import { readJsonBody } from "../../api-input";
 import { auditDenied, writeAudit } from "../../audit";
 import { getSessionMember } from "../../auth-session";
 import { loadModules, saveModules } from "../../modules-store";
+import { loadPlanningScope } from "../../planning-store";
 import { hasTrustedOrigin } from "../../request-security";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -11,7 +12,10 @@ export async function GET() {
   const db = getDb();
   const member = await getSessionMember(db);
   if (!member?.active) return json({ error: "Entre com seu usuário e senha." }, 401);
-  return json({ modules: await loadModules(db) });
+  const modules = await loadModules(db);
+  // Se o Planejamento Anual está ligado, diz se esta pessoa o vê (administrador ou líder), para o menu mostrar o item.
+  const canViewPlanning = modules.planning && (await loadPlanningScope(db, member)).canView;
+  return json({ modules, canViewPlanning });
 }
 
 export async function POST(request: Request) {

@@ -13,7 +13,7 @@ A **Administração** tem um menu próprio:
 | Pessoas | **Times** | Criar e editar times, integrantes e líderes |
 | Pessoas | **Perfis e permissões** | O que cada perfil pode fazer e quem tem ajuste próprio |
 | Sistema | **Marca** | Nome, logo e cor |
-| Sistema | **Módulos** | Ligar e desligar Copa e Manutenção |
+| Sistema | **Módulos** | Ligar e desligar Copa, Manutenção e Planejamento Anual |
 | Sistema | **Chamados** | Prazos de SLA e tipos de chamado |
 | Sistema | **Integrações** | Jira, agente de atendimento (N1) e assistente de IA |
 | Segurança e dados | **Auditoria** | Histórico de ações |
@@ -89,12 +89,12 @@ Em **Administração → Marca**, você muda a identidade do Portal. Nada muda p
 
 ### Módulos
 
-Em **Administração → Módulos**, o administrador liga ou desliga as partes opcionais do Portal: **Copa: estoque e compras** e **Manutenção do escritório**.
+Em **Administração → Módulos**, o administrador liga ou desliga as partes opcionais do Portal: **Copa: estoque e compras**, **Manutenção do escritório** e [**Planejamento Anual**](19-planejamento-anual.md).
 
 - Desligado, o módulo some do menu, da Visão geral, do **+ Criar** e da busca, para toda a equipe.
 - Nada é apagado: ao ligar de novo, os dados voltam como estavam.
 - Quem já está com o Portal aberto vê a mudança ao recarregar a página.
-- Numa instalação nova os dois vêm desligados. Em quem já usava o Portal, continuam ligados.
+- Numa instalação nova os três vêm desligados. Em quem já usava o Portal, Copa e Manutenção continuam ligados e o Planejamento Anual nasce desligado.
 
 ### Cópia de segurança
 

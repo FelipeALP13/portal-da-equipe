@@ -157,6 +157,11 @@ export function planningScope(member: PlanningMember, ledTeamIds: readonly numbe
 }
 export type PlanningScope = ReturnType<typeof planningScope>;
 
+/** Times que a pessoa pode escolher num objetivo ou iniciativa: todos para o administrador; para o líder, só os que lidera. */
+export function assignableTeams<T extends { id: number }>(isAdmin: boolean, ledTeamIds: readonly number[], teams: readonly T[]): T[] {
+  return isAdmin ? [...teams] : teams.filter((team) => ledTeamIds.includes(team.id));
+}
+
 // --------------------------------------------------------------------------------------------------------------- validação
 
 /** Ano pedido na tela: número inteiro de 2000 a 2100; qualquer outra coisa vira null. */
