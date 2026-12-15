@@ -65,6 +65,8 @@ export default defineConfig(async ({ command }) => {
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
+        // Só para testes isolados: PORTAL_ESTADO aponta outra pasta de estado (banco e arquivos locais). Sem a variável, nada muda.
+        ...(process.env.PORTAL_ESTADO ? { persistState: { path: process.env.PORTAL_ESTADO } } : {}),
         config: {
           ...localBindingConfig,
           ...(command === "serve"

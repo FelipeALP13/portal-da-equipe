@@ -16,6 +16,7 @@
     "test:permissions": "node scripts/permission-check.mjs",
     "test:a11y": "node scripts/a11y-check.mjs",
     "test:flows": "node scripts/flow-check.mjs",
+    "test:panel-scope": "node scripts/panel-scope-check.mjs",
     "typecheck": "tsc --noEmit -p .",
     "db:generate": "drizzle-kit generate"
   },

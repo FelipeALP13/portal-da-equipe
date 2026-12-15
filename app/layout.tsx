@@ -18,6 +18,7 @@ import "./scrollbars.css";
 import "./ticket-side.css";
 import "./year-plan.css";
 import "./select-list.css";
+import "./panel-routine.css";
 import "./season.css";
 import "./season-theme.css";
 import "./season-hub.css";

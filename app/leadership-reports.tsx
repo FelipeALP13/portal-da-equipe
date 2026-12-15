@@ -22,7 +22,7 @@ function useMonthEntries(month: string | null) {
     const { from, to } = monthRange(month);
     void (async () => {
       try {
-        const response = await fetch(`/api/time-entries?from=${from}&to=${to}`, { cache: "no-store" });
+        const response = await fetch(`/api/panel/hours?from=${from}&to=${to}`, { cache: "no-store" });
         const data = await response.json() as { entries?: TimeEntry[]; error?: string };
         if (!response.ok || !data.entries) throw new Error(data.error || "Não foi possível carregar as horas.");
         if (!cancelled) setState({ month, entries: data.entries, error: "" });

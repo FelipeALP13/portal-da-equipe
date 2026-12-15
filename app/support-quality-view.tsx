@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Download from "lucide-react/icons/download";
 import { MonthPicker } from "./leadership-reports";
 import { formatDuration, monthlyTrend, qualityReport, type QualityTicket } from "./support-quality";
@@ -15,34 +15,15 @@ const pct = (value: number | null) => (value === null ? "—" : percent.format(v
 const deadlines = { response: firstResponseHours, resolution: resolutionHours };
 
 /** Painel de qualidade do Suporte: prazos cumpridos e tempos, por cliente, pessoa, urgência e mês. */
-export default function SupportQualityView({ teamId, teamLabel, today, showPeople }: { showPeople: boolean; teamId: number | null; teamLabel: string; today: string }) {
+export default function SupportQualityView({ tickets, people: peopleList, teams, teamId, teamLabel, today, showPeople }: { showPeople: boolean; tickets: (QualityTicket & RatedTicket)[]; people: { id: number; name: string }[]; teams: { id: number; name: string }[]; teamId: number | null; teamLabel: string; today: string }) {
   const [month, setMonth] = useState<string | null>(today.slice(0, 7));
-  const [tickets, setTickets] = useState<(QualityTicket & RatedTicket)[] | null>(null);
-  const [people, setPeople] = useState<Map<number, string>>(new Map());
-  const [teamNames, setTeamNames] = useState<Map<number, string>>(new Map());
   const [rater, setRater] = useState<RaterFilter>("all");
-  const [error, setError] = useState("");
   const [now] = useState(() => Date.now());
+  // Os chamados, as pessoas e os times vêm do Painel (já restritos ao que a pessoa pode ver), não de uma busca própria.
+  const people = useMemo(() => new Map(peopleList.map((person) => [person.id, person.name])), [peopleList]);
+  const teamNames = useMemo(() => new Map(teams.map((team) => [team.id, team.name])), [teams]);
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const response = await fetch("/api/tickets", { cache: "no-store" });
-        const data = await response.json() as { tickets?: (QualityTicket & RatedTicket)[]; members?: { id: number; name: string }[]; teams?: { id: number; name: string }[]; error?: string };
-        if (!response.ok || !data.tickets) throw new Error(data.error || "Não foi possível carregar os chamados.");
-        if (cancelled) return;
-        setTickets(data.tickets);
-        setPeople(new Map((data.members ?? []).map((person) => [person.id, person.name])));
-        setTeamNames(new Map((data.teams ?? []).map((team) => [team.id, team.name])));
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Não foi possível carregar os chamados.");
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  const scoped = useMemo(() => (tickets ?? []).filter((ticket) => teamId === null || ticket.teamId === teamId), [tickets, teamId]);
+  const scoped = useMemo(() => tickets.filter((ticket) => teamId === null || ticket.teamId === teamId), [tickets, teamId]);
   const range = useMemo(() => (month ? monthRange(month) : { from: "2000-01-01", to: today }), [month, today]);
   const report = useMemo(() => qualityReport(scoped, { ...range, now, deadlines }), [scoped, range, now]);
   const trend = useMemo(() => monthlyTrend(scoped, (month ?? today).slice(0, 7), 6, now, deadlines), [scoped, month, today, now]);
@@ -81,8 +62,6 @@ export default function SupportQualityView({ teamId, teamLabel, today, showPeopl
     ]);
   }
 
-  if (error) return <div className="alert error"><span>{error}</span></div>;
-  if (!tickets) return <div className="loading-list"><span /><span /></div>;
 
   const table = <K,>(title: string, rows: { key: K; opened: number; resolved: number; responseRate: number | null; resolutionRate: number | null; avgResolutionMinutes: number | null }[], name: (key: K) => string) => <section className="report-card">
     <div className="report-card-head"><div><h3>{title}</h3><p>Abertos e prazos de quem abriu no período; resolvidos e tempo de quem foi resolvido no período.</p></div></div>

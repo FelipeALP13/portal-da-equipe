@@ -32,6 +32,10 @@ export type PanelItem = {
   /** Prazo para a evolução dos atrasados, mesmo já encerrado: o da demanda; no chamado, o de solução (ou o do Jira, se vence antes). */
   deadlineDay: string | null;
   source: "portal" | "jira" | "atendechat"; externalKey: string | null;
+  /** Minha rotina: responsável principal (o primeiro da demanda, o responsável do chamado) e os demais participantes. */
+  mainOwnerId?: number | null; participantIds?: number[];
+  /** Chamado resolvido que a pessoa logada abriu e ainda não avaliou. */
+  awaitingMyRating?: boolean;
 };
 
 /** Situação do prazo no Jira, quando ele não é o prazo mostrado (vazio para o que não é do Jira). */

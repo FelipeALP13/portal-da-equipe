@@ -32,7 +32,7 @@ export function PanelDaily({ items, allItems, filtering, people, absences, stale
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/standups?followups=1", { cache: "no-store" });
+      const response = await fetch("/api/panel/followups", { cache: "no-store" });
       const json = await response.json() as Loaded & { error?: string };
       if (!response.ok) throw new Error(json.error || "Não foi possível carregar os encaminhamentos.");
       setLoaded(json);

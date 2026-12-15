@@ -1,0 +1,8 @@
+/* Painel › Minha rotina: só ajusta espaços; as listas usam os estilos do Painel (attention-list, panel-history). */
+.panel-routine-note { margin: 0 0 4px; }
+.panel-routine-group h3 small, .panel-routine-bucket h4 small { margin-left: 6px; color: var(--text-muted); font-weight: 500; }
+.panel-routine-bucket { margin-top: 12px; }
+.panel-routine-bucket h4 { margin: 0 0 6px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.panel-routine-bucket.late h4 { color: var(--danger-text); }
+.panel-routine-later { margin-top: 12px; }
+.panel-routine-later summary { cursor: pointer; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 600; }

@@ -31,7 +31,7 @@ function History({ item }: { item: PanelItem }) {
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
-    void fetch(item.kind === "task" ? `/api/tasks?taskId=${item.id}` : `/api/tickets?ticketId=${item.id}`, { cache: "no-store" })
+    void fetch(`/api/panel/events?kind=${item.kind}&id=${item.id}`, { cache: "no-store" })
       .then(async (response) => {
         const json = await response.json() as { events?: NonNullable<typeof events>; error?: string };
         if (!response.ok) throw new Error(json.error || "Não foi possível carregar o histórico.");

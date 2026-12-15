@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Download from "lucide-react/icons/download";
 import { MonthPicker } from "./leadership-reports";
 import { monthlyNumbers, type MonthProject, type MonthTask, type MonthTicket } from "./monthly-report";
@@ -18,41 +18,19 @@ const fullDate = (day: string | null) => (day ? day.split("-").reverse().join("/
 const deadlines = { response: firstResponseHours, resolution: resolutionHours };
 
 /** Relatório do mês: um resumo pronto para o fechamento ou a reunião, com Excel completo. */
-export default function MonthlyReportView({ tasks, clients, people, teamId, teamLabel, today, showPeople }: { showPeople: boolean; tasks: MonthTask[]; clients: { id: number; name: string }[]; people: { id: number; name: string }[]; teamId: number | null; teamLabel: string; today: string }) {
+export default function MonthlyReportView({ tasks, tickets, projects, clients, people, teamId, teamLabel, today, showPeople }: { showPeople: boolean; tasks: MonthTask[]; tickets: TicketRow[]; projects: MonthProject[]; clients: { id: number; name: string }[]; people: { id: number; name: string }[]; teamId: number | null; teamLabel: string; today: string }) {
   const [month, setMonth] = useState<string | null>(today.slice(0, 7));
-  const [tickets, setTickets] = useState<TicketRow[] | null>(null);
-  const [projects, setProjects] = useState<MonthProject[]>([]);
-  const [error, setError] = useState("");
+  // Os chamados e os projetos vêm do Painel (já restritos ao que a pessoa pode ver), não de uma busca própria.
   const [now] = useState(() => Date.now());
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const [ticketResponse, projectResponse] = await Promise.all([fetch("/api/tickets", { cache: "no-store" }), fetch("/api/projects", { cache: "no-store" })]);
-        const ticketData = await ticketResponse.json() as { tickets?: TicketRow[]; error?: string };
-        if (!ticketResponse.ok || !ticketData.tickets) throw new Error(ticketData.error || "Não foi possível carregar os chamados.");
-        const projectData = projectResponse.ok ? await projectResponse.json() as { projects: MonthProject[] } : { projects: [] };
-        if (cancelled) return;
-        setTickets(ticketData.tickets);
-        setProjects(projectData.projects);
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Não foi possível carregar o relatório.");
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   const chosen = month ?? today.slice(0, 7);
   const clientName = useMemo(() => { const map = new Map(clients.map((client) => [client.id, client.name])); return (id: number | null) => (id === null ? "" : map.get(id) ?? ""); }, [clients]);
   const personName = useMemo(() => { const map = new Map(people.map((person) => [person.id, person.name])); return (id: number | null) => (id === null ? "Sem responsável" : map.get(id) ?? "Pessoa removida"); }, [people]);
-  const scopedTickets = useMemo(() => (tickets ?? []).filter((ticket) => teamId === null || ticket.teamId === teamId), [tickets, teamId]);
+  const scopedTickets = useMemo(() => tickets.filter((ticket) => teamId === null || ticket.teamId === teamId), [tickets, teamId]);
   const numbers = useMemo(() => monthlyNumbers({ month: chosen, today, tasks, tickets: scopedTickets, projects, clientName }), [chosen, today, tasks, scopedTickets, projects, clientName]);
   const quality = useMemo(() => qualityReport(scopedTickets, { from: numbers.from, to: numbers.to, now, deadlines }), [scopedTickets, numbers, now]);
   const satisfaction = useMemo(() => satisfactionSummary(scopedTickets, numbers.from, numbers.to), [scopedTickets, numbers]);
 
-  if (error) return <div className="alert error"><span>{error}</span></div>;
-  if (!tickets) return <div className="loading-list"><span /><span /></div>;
 
   function exportExcel() {
     const owners = (ids: number[]) => ids.map((id) => personName(id)).join(", ");

@@ -6,7 +6,25 @@
 
 O **Painel** junta os números da equipe para acompanhar o trabalho, prestar contas aos clientes e preparar reuniões. Substitui o dashboard da planilha da liderança.
 
-Abra **Painel** no menu. A tela tem as abas **Visão geral**, **Modo Daily**, **Gráficos**, **Equipe** (administradores e líderes de time), **Prazos e gargalos**, **Registros**, **Relatório do mês**, **Por cliente** e **Qualidade do Suporte**.
+Abra **Painel** no menu. A tela tem as abas **Visão geral**, **Minha rotina**, **Modo Daily**, **Gráficos**, **Equipe** (administradores e líderes de time), **Prazos e gargalos**, **Registros**, **Relatório do mês**, **Por cliente** e **Qualidade do Suporte**.
+
+## O que você vê no Painel
+
+No Painel, cada pessoa vê as demandas e os chamados que a regra abaixo permite. Os números, os filtros, os relatórios e o detalhe de cada registro usam só isso.
+
+- **Administradores** veem tudo.
+- **Líderes de time** veem o que é dos times que lideram: o que está no time deles ou com alguém desses times como responsável ou participante. Também veem o que é deles.
+- **Os demais** (perfil Membro ou Somente leitura) veem o que é deles, ou seja, em que são **responsáveis**, **participantes** (responsável adicional ou apoio), **quem abriu** o chamado ou **quem criou** a demanda. Veem também a **fila sem responsável** dos seus times, para poder assumir. **Não veem** o que está com outro colega.
+
+Casos que costumam gerar dúvida:
+
+- Demanda ou chamado **sem time** só aparece para quem está ligado a ele e para os administradores.
+- Quem faz parte de mais de um time vê a soma das regras de cada um.
+- Chamado vindo do **Jira** ou do **AtendeChat** não tem solicitante no Portal: aparece para o responsável e na fila do time.
+- Os **encaminhamentos** seguem a mesma regra: você vê os que são seus (responsável ou quem criou) e os ligados a registros que você vê.
+- Quem está **desativado** não vê nada.
+
+> Por enquanto, esta regra vale **só no Painel**. As telas **Demandas** e **Chamados**, a busca e os demais lugares continuam mostrando tudo, como antes. A mudança neles virá em outra etapa.
 
 ## Filtros
 
@@ -41,12 +59,22 @@ Botões:
 - **Resumo no WhatsApp**: abre o WhatsApp com o resumo da semana do time escolhido.
 - **Exportar Excel**: baixa o painel com os filtros escolhidos.
 
+## Minha rotina
+
+Mostra só o que é seu, em três grupos. O que está com o seu time, sem responsável, não entra aqui: fica na aba **Registros**.
+
+- **Sob minha responsabilidade**: você é o responsável principal (o primeiro responsável da demanda ou o responsável do chamado).
+- **Participo**: você é responsável adicional ou apoio de uma demanda.
+- **Esperam uma ação minha**: chamados resolvidos que você abriu e ainda não avaliou, e encaminhamentos da reunião em que você é o responsável.
+
+Cada um dos dois primeiros grupos separa **Atrasadas**, **Para hoje** e **Próximos 7 dias**. **Mais adiante e sem prazo** fica recolhido. A tela só mostra: para mudar algo, clique no registro e use a tela da demanda ou do chamado.
+
 ## Modo Daily
 
 Roteiro para a reunião diária. É diferente da [Daily de segunda](02-visao-geral.md#daily-de-segunda), em que cada pessoa escreve a própria semana.
 
 - **Resumo**: o que foi concluído e o que chegou desde o último dia útil, o que está em andamento, atrasado, bloqueado ou sem responsável, e os encaminhamentos vencidos. Clique num número para ver os registros. O período dos filtros não vale aqui.
-- **Encaminhamentos**: as decisões da reunião.
+- **Encaminhamentos**: as decisões da reunião que você pode ver (veja [O que você vê no Painel](#o-que-você-vê-no-painel)).
 - **Pontos de atenção**: atrasados, SLA estourado ou perto, bloqueados, urgentes sem responsável e parados, cada um com o motivo.
 - **Pessoa por pessoa** (administradores e líderes de time): clique no nome para ver o que está fazendo, concluiu, travou ou atrasou.
 
@@ -124,6 +152,8 @@ Demandas concluídas, em aberto, atrasadas e horas de cada cliente, para prestar
 
 Em **Por cliente**, o Excel traz os lançamentos com o nome de cada pessoa só para administradores e líderes de time.
 
+> Você vê as horas só das demandas que aparecem para você no Painel. O nome e a anotação de cada lançamento só aparecem para administradores, para líderes (quanto à equipe que lideram) e para quem fez o lançamento.
+
 > As horas importadas das planilhas antigas não têm data: aparecem só em **Tudo**. A partir da importação, cada lançamento entra no mês em que o trabalho foi feito.
 
 ## Qualidade do Suporte
@@ -142,8 +172,9 @@ Os prazos usados estão em [Chamados](05-chamados.md#prazos-sla). **Exportar Exc
 | Ação | Administrador | Membro | Somente leitura |
 | --- | --- | --- | --- |
 | Ver o painel (menos a aba **Equipe**) | Sim | Sim | Sim |
+| Ver, no Painel, demandas e chamados de outras pessoas | Todos | Só o que é seu e a fila do seu time (líder de time: também o dos times que lidera) | Só o que é seu e a fila do seu time (líder de time: também o dos times que lidera) |
 | Abrir a aba **Equipe** | Sim | Só líder de time | Só líder de time |
-| Ver os encaminhamentos | Sim | Sim | Sim |
+| Ver os encaminhamentos | Todos | Os seus e os ligados ao que você vê | Os seus e os ligados ao que você vê |
 | Registrar, editar e cancelar encaminhamentos | Sim | Só líder de time | Não |
 | Concluir e reabrir um encaminhamento | Sim | Líder de time ou o responsável | Não |
 | Ver carga e números por pessoa, e filtrar por qualquer responsável | Sim | Só líder de time | Só líder de time |
